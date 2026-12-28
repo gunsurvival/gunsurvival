@@ -38,6 +38,11 @@ export class PlayerView implements EntityView<PlayerLook> {
   private readonly mascot = new Sprite({ anchor: { x: 0.5, y: 0.78 }, scale: 0.17 });
   private runtime = 0;
   private readonly shield = new Graphics().circle(0, 0, RADIUS + 9).stroke({ width: 4, color: 0xffffff, alpha: 0.75 });
+  // A tint alone turns a cop black. Around them it can be told apart from afar.
+  private readonly colors = new Graphics()
+    .circle(0, 0, RADIUS + 9)
+    .fill(0xffffff)
+    .stroke({ width: 4, color: OUTLINE });
   private readonly crown = drawCrown();
   private readonly box: Sprite;
   private readonly legs = new Legs();
@@ -76,6 +81,7 @@ export class PlayerView implements EntityView<PlayerLook> {
     this.name.style.stroke = { color: OUTLINE, width: 4, join: "round" };
     this.root.addChild(
       this.legs.root,
+      this.colors,
       this.body,
       this.mascot,
       this.box,
@@ -126,7 +132,10 @@ export class PlayerView implements EntityView<PlayerLook> {
     if (health < this.health) this.flash = FLASH_MS;
     this.health = health;
     this.flash = Math.max(0, this.flash - elapsed);
-    this.face.tint = this.flash > 0 ? 0xff6b6b : painted ? 0xff9de6 : colorOf(player.tintText);
+    const tint = colorOf(player.tintText);
+    this.colors.tint = tint;
+    this.colors.visible = player.tintText !== "" && boxed === 0;
+    this.face.tint = this.flash > 0 ? 0xff6b6b : painted ? 0xff9de6 : paler(paler(tint));
 
     this.shieldAge += elapsed;
     this.shield.visible = player.protected !== 0 || player.root !== 0;
@@ -159,6 +168,11 @@ export class PlayerView implements EntityView<PlayerLook> {
   fire() {
     this.kick = KICK_MS;
   }
+}
+
+/** Half of a color, half white. */
+function paler(color: number): number {
+  return ((color & 0xfefefe) >> 1) + 0x7f7f7f;
 }
 
 function drawHand(): Graphics {

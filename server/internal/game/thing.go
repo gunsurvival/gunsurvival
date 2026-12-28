@@ -368,7 +368,7 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 		}), set: setRuntime},
 		"look":   {doc: "an emoji, \"sprite:...\", \"pic:...\", or \"\" for its own", none: noText, get: ofCustom(noText, func(c *Custom) starlark.Value { return starlark.String(c.Look) }), set: setCustom(aLook, func(c *Custom, v string) { c.Look = v })},
 		"label":  {doc: "text over its head, up to 24 characters", none: noText, get: zoneText, set: setLabel},
-		"tint":   {doc: "a color, or \"\"", none: noText, get: ofCustom(noText, func(c *Custom) starlark.Value { return starlark.String(c.Tint) }), set: setCustom(aColor, func(c *Custom, v string) { c.Tint = v })},
+		"tint":   {doc: "a color, or \"\". Players also get a ring of it, which shows teams well", none: noText, get: ofCustom(noText, func(c *Custom) starlark.Value { return starlark.String(c.Tint) }), set: setCustom(aColor, func(c *Custom, v string) { c.Tint = v })},
 		"team":   {doc: "players in the same one, 1..9, cannot hurt each other; 0 is none", none: zero, get: ofCustom(zero, func(c *Custom) starlark.Value { return starlark.MakeInt(c.Team) }), set: setCustom(within(0, 9), func(c *Custom, v float64) { c.Team = int(v) })},
 		"pace":   {doc: "times the normal speed, 0..4", none: number(1), get: ofCustom(number(1), func(c *Custom) starlark.Value { return number(float64(c.Pace) / 100) }), set: setCustom(within(0, 4), func(c *Custom, v float64) { c.Pace = percent(v) })},
 		"size":   {doc: "times the normal size, 0.3..3", none: number(1), get: ofCustom(number(1), func(c *Custom) starlark.Value { return number(float64(c.Size) / 100) }), set: setCustom(within(0.3, 3), func(c *Custom, v float64) { c.Size = percent(v) })},
