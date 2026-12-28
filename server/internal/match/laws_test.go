@@ -12,6 +12,7 @@ const wish = `name = "Heavy air"
 text = "Everybody walks slowly."
 icon = "🪨"
 clauses = ["Rolling still works."]
+guns = {"egg_gun": {"base": "uzi", "title": "Súng trứng"}, "mud_gun": {"base": "uzi"}}
 
 def on_start():
     pass
@@ -39,6 +40,10 @@ func TestTheWorldStopsBeforeANewLaw(t *testing.T) {
 	laws := m.rulebook().GetLaws()
 	if ends != 1 || len(laws) != 1 || !slices.Equal(laws[0].GetClauses(), []string{"Rolling still works."}) {
 		t.Fatalf("ended %d times with %v", ends, laws)
+	}
+
+	if guns := m.rulebook().GetGuns(); len(guns) != 2 || guns[0].GetName() != "Súng trứng" || guns[1].GetName() != "mud gun" {
+		t.Errorf("guns %v", guns)
 	}
 
 	// Nobody has to stand still for a repair, nor for a law that is broken.

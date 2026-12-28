@@ -9,6 +9,7 @@ package law
 
 import (
 	"maps"
+	"strings"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
@@ -49,11 +50,15 @@ type World struct {
 }
 
 // GunLook is how a gun and what it shoots look, "" for as always.
-type GunLook struct{ Name, Held, Bullet string }
+type GunLook struct{ Name, Title, Held, Bullet string }
+
+// Called is what players read, or "" for the guns that the game comes with.
+func (l *GunLook) Called() string { return called(l.Title, l.Name) }
 
 // Creature is a kind of creature. Those that the game comes with have their own minds.
 type Creature struct {
 	Name     string
+	Title    string
 	Look     string
 	Radius   float64
 	Health   int
@@ -69,6 +74,16 @@ type Creature struct {
 	Turns    bool // the picture turns to where it goes, instead of bouncing
 	// Changed tells that some law did.
 	Changed bool
+}
+
+// Called is what players read.
+func (c *Creature) Called() string { return called(c.Title, c.Name) }
+
+func called(title, name string) string {
+	if title != "" {
+		return title
+	}
+	return strings.ReplaceAll(name, "_", " ")
 }
 
 // Screen is what everybody sees the game through.

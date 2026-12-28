@@ -2,7 +2,6 @@ package match
 
 import (
 	"maps"
-	"strings"
 	"unicode/utf8"
 
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
@@ -143,13 +142,13 @@ func (m *match) rulebook() *pb.Rulebook {
 	}
 	for kind, look := range &b.GunLooks {
 		if look != (law.GunLook{}) {
-			book.Guns = append(book.Guns, &pb.GunLook{Kind: uint32(kind), Name: strings.ReplaceAll(look.Name, "_", " "), Held: look.Held, Bullet: look.Bullet})
+			book.Guns = append(book.Guns, &pb.GunLook{Kind: uint32(kind), Name: look.Called(), Held: look.Held, Bullet: look.Bullet})
 		}
 	}
 	for kind := range b.Creatures {
 		if c := &b.Creatures[kind]; c.Changed {
 			book.Creatures = append(book.Creatures, &pb.CreatureLook{
-				Kind: uint32(kind), Name: strings.ReplaceAll(c.Name, "_", " "), Look: c.Look, Radius: c.Radius, Turns: c.Turns,
+				Kind: uint32(kind), Name: c.Called(), Look: c.Look, Radius: c.Radius, Turns: c.Turns,
 			})
 		}
 	}

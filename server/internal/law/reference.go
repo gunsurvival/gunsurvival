@@ -38,7 +38,7 @@ func Reference(b *Book) string {
 
 	to.WriteString("\nguns = {\"<name>\": {...}}, where \"all\" stands for every gun\n")
 	describe(&to, gunKnobs, nil)
-	to.WriteString("  look: what is in the hands. bullet: what flies. base: for a new gun, the one it starts as\n")
+	to.WriteString("  look: what is in the hands. bullet: what flies. base: for a new gun, the one it starts as. title: what players read, such as \"Súng trứng\"; else it is <name>\n")
 	for kind := 1; kind < len(GunNames); kind++ {
 		g := gun{&b.Tuning.Guns[kind], &b.GunLooks[kind]}
 		fmt.Fprintf(&to, "  %s now:", GunNames[kind])
@@ -52,7 +52,7 @@ func Reference(b *Book) string {
 
 	to.WriteString("\ncreatures = {\"<name>\": {...}}\n")
 	describe(&to, creatureKnobs, nil)
-	fmt.Fprintf(&to, "  look, drops (list of things), gun (for mind \"shoot\"), mind: one of %s\n    guard stays around its owner and goes for whoever comes near; follow, circle: around their owner; charge: runs straight at somebody\n", strings.Join(Minds, ", "))
+	fmt.Fprintf(&to, "  look, title (what players read, such as \"Gà con\"; else it is <name>), drops (list of things), gun (for mind \"shoot\"), mind: one of %s\n    guard stays around its owner and goes for whoever comes near; follow, circle: around their owner; charge: runs straight at somebody\n", strings.Join(Minds, ", "))
 	var here []string
 	for i := range b.Creatures {
 		if c := &b.Creatures[i]; c.Name != "" && c.Radius > 0 {

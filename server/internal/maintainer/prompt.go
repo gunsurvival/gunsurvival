@@ -47,6 +47,7 @@ For small things in the background, the emoji that are drawn in the style of the
 Everything in the language of the wish itself, also if the laws in force are in another one, plain text, never an emoji.
 name: one to three words, at most 18 characters, that sum it up like a game mode: "Chicken guns", "Zombie tag", "Ngày tận thế". Not a sentence, not a joke, not the wish repeated.
 text: the law in one sentence of at most 120 characters, written like a law of a tournament: calm, exact, final. "Every bullet returns to whoever fired it."
+title: of each new gun and creature, because players read who killed them. One to three words.
 clauses: a list of up to four more sentences of at most 80 characters, if players need them to play by it: what is dangerous, what is new, what a key does now, how to win. Leave out what one sees anyway. "clauses" may be missing for a simple law.
 icon: the emblem of the law, large on the screen when it is announced. Draw it: "pic:<id>".
 comment: one short sentence to the author, in the dry humor of a tired open source maintainer. The only place for jokes.

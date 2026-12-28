@@ -74,13 +74,16 @@ func (l *Law) apply(b *Book, names *Names) {
 	}
 }
 
-func (c gunChange) apply(b *Book, kind rules.GunKind) {
+func (c *gunChange) apply(b *Book, kind rules.GunKind) {
 	g := gun{&b.Tuning.Guns[kind], &b.GunLooks[kind]}
 	for name, v := range c.numbers {
 		find(gunKnobs, name).set(&g, v)
 	}
 	if c.look.Name != "" {
-		g.look.Name = c.look.Name
+		g.look.Name, g.look.Title = c.look.Name, ""
+	}
+	if c.look.Title != "" {
+		g.look.Title = c.look.Title
 	}
 	if c.look.Held != "" {
 		g.look.Held = c.look.Held
@@ -90,7 +93,7 @@ func (c gunChange) apply(b *Book, kind rules.GunKind) {
 	}
 }
 
-func (c creatureChange) apply(to *Creature) {
+func (c *creatureChange) apply(to *Creature) {
 	to.Changed = true
 	for name, v := range c.numbers {
 		find(creatureKnobs, name).set(to, v)
@@ -103,6 +106,8 @@ func (c creatureChange) apply(to *Creature) {
 			to.Mind = text
 		case gunKey:
 			to.Gun = text
+		case titleKey:
+			to.Title = text
 		default:
 		}
 	}

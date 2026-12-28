@@ -70,6 +70,7 @@ const (
 	mindKey   = "mind"
 	gunKey    = "gun"
 	damageKey = "damage"
+	titleKey  = "title"
 )
 
 // allGuns stands for every gun there is.
@@ -313,8 +314,10 @@ func (r *reader) guns(l *Law, v starlark.Value) {
 				change.look.Held = r.look(value, at)
 			case "bullet":
 				change.look.Bullet = r.look(value, at)
+			case titleKey:
+				change.look.Title = r.words(value, at, maxName)
 			default:
-				set(r, gunKnobs, change.numbers, key, at, value, "base", lookKey, "bullet")
+				set(r, gunKnobs, change.numbers, key, at, value, "base", lookKey, "bullet", titleKey)
 			}
 		})
 		_, known := r.base.Guns[name]
@@ -344,10 +347,12 @@ func (r *reader) creatures(l *Law, v starlark.Value) {
 				change.texts[key] = r.oneOf(value, at, Minds)
 			case gunKey:
 				change.texts[key], _ = starlark.AsString(value)
+			case titleKey:
+				change.texts[key] = r.words(value, at, maxName)
 			case "drops":
 				change.drops = r.list(value, at)
 			default:
-				set(r, creatureKnobs, change.numbers, key, at, value, lookKey, mindKey, gunKey, "drops")
+				set(r, creatureKnobs, change.numbers, key, at, value, lookKey, mindKey, gunKey, titleKey, "drops")
 			}
 		})
 		if r.base.creature(name) < 0 {

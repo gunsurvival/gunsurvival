@@ -278,7 +278,7 @@ func (w *World) follow(self ecs.Entity, leader rules.Place) {
 }
 
 func (w *World) blameOf(b *Beast) Blame {
-	by := Blame{Cause: ByCreature, What: w.book.Creatures[b.Kind].Name}
+	by := Blame{Cause: ByCreature, What: w.book.Creatures[b.Kind].Called()}
 	if b.owner != nil {
 		by.Player = b.owner.ID
 	}
