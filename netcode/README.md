@@ -54,13 +54,15 @@ const connection = await connect(firstThatWorks(webTransport(infoUrl), webSocket
 - **Lost snapshots** are not sent again. The next one differs in more places.
 - **Uneven arrival** is hidden by two buffers that find their own length, one for inputs on the server and one
   for snapshots in the browser.
+- **Aiming at the past**: `Apply` is told how old the world on the player's screen was, so the game can look for
+  the target where the player saw it.
+
+`Capture` runs once per player, so a hidden enemy never reaches a cheater's computer.
 
 ## Not there yet
 
 - Returning to a seat after a lost connection. A player who reconnects is a new one, which hurts turn-based
   games on phones the most.
-- Snapshots that differ per player, for hidden players and for large worlds.
-- Shooting at what the player saw (lag compensation).
 
 ## License
 

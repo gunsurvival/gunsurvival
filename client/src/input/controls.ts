@@ -14,6 +14,8 @@ const directions = new Map<string, Direction>([
   ["ArrowRight", [1, 0]],
 ]);
 
+const SCROLL_PAUSE_MS = 120;
+
 /** Follows keyboard and mouse. The player is at the centre of the screen. */
 export function trackControls(surface: HTMLElement): Controls {
   const held = new Map<string, Direction>();
@@ -21,12 +23,15 @@ export function trackControls(surface: HTMLElement): Controls {
   let shooting = false;
   // Pressed since the last read, even if already released.
   let clicked = false;
-  let reload = false;
+  const pressed = new Set<string>();
+  let scrolledAt = 0;
 
   window.addEventListener("keydown", (e) => {
+    if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
     const direction = directions.get(e.code);
     if (direction) held.set(e.code, direction);
-    if (e.code === "KeyR") reload = true;
+    if (direction || e.code === "Space") e.preventDefault(); // neither scrolls nor clicks
+    if (!e.repeat) pressed.add(e.code);
   });
   window.addEventListener("keyup", (e) => held.delete(e.code));
   // Nothing is released any more once the window has lost focus.
@@ -47,12 +52,21 @@ export function trackControls(surface: HTMLElement): Controls {
     if (e.button === 0) shooting = false;
   });
   surface.addEventListener("contextmenu", (e) => e.preventDefault());
+  surface.addEventListener(
+    "wheel",
+    ({ timeStamp }) => {
+      // One turn of a wheel or one swipe is many events.
+      if (timeStamp - scrolledAt > SCROLL_PAUSE_MS) pressed.add("Wheel");
+      scrolledAt = timeStamp;
+    },
+    { passive: true },
+  );
 
   return {
     get aim() {
       return aim;
     },
-    read() {
+    read(slot) {
       let x = 0;
       let y = 0;
       for (const [dx, dy] of held.values()) {
@@ -64,9 +78,13 @@ export function trackControls(surface: HTMLElement): Controls {
         moveY: Math.sign(y),
         aim,
         shoot: Number(shooting || clicked),
-        reload: Number(reload),
+        reload: Number(pressed.has("KeyR")),
+        swap: Number(pressed.has("KeyQ") || pressed.has("Wheel") || pressed.has(slot === 0 ? "Digit2" : "Digit1")),
+        use: Number(pressed.has("KeyE") || pressed.has("KeyF")),
+        taunt: Number(pressed.has("KeyT") || pressed.has("Space")),
       };
-      clicked = reload = false;
+      clicked = false;
+      pressed.clear();
       return input;
     },
   };

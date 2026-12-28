@@ -1,27 +1,45 @@
-import { fromBinary } from "@bufbuild/protobuf";
+import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import type { Snapshot } from "@gunsurvival/netcode";
 import { type Connection, connect, type OpenTransport } from "@gunsurvival/netcode/net";
-import type { Entities } from "../game/match";
-import { ServerMessageSchema, type Welcome } from "../gen/gunsurvival/v1/game_pb";
+import type { Entities } from "../game/entities";
+import {
+  ClientMessageSchema,
+  type Obituary,
+  type Roster,
+  ServerMessageSchema,
+  type Welcome,
+} from "../gen/gunsurvival/v1/game_pb";
 
-type Handlers = {
-  /** Returns what to do with every snapshot from then on. */
-  onJoin(connection: Connection, welcome: Welcome): (snapshot: Snapshot<Entities>) => void;
-  onClose(): void;
+export type Handlers = {
+  onSnapshot(snapshot: Snapshot<Entities>): void;
+  onRoster(roster: Roster): void;
+  onObituary(obituary: Obituary): void;
 };
 
-/** Enters the game. Rejects if there is no connection. */
-export function join(open: OpenTransport, { onJoin, onClose }: Handlers): Promise<Connection> {
+/** Takes a seat to watch from. Rejects if there is no connection. */
+export function join(
+  open: OpenTransport,
+  onWelcome: (connection: Connection, welcome: Welcome) => Handlers,
+  onClose: () => void,
+): Promise<Connection> {
   return connect<Entities>(open, (connection) => {
-    let onSnapshot: ReturnType<Handlers["onJoin"]> | undefined;
+    let handlers: Handlers | undefined;
     return {
       onMessage(data) {
         const { payload } = fromBinary(ServerMessageSchema, data);
-        if (payload.case === "welcome") onSnapshot = onJoin(connection, payload.value);
+        if (payload.case === "welcome") handlers = onWelcome(connection, payload.value);
+        if (payload.case === "roster") handlers?.onRoster(payload.value);
+        if (payload.case === "obituary") handlers?.onObituary(payload.value);
       },
       // Snapshots can overtake the welcome.
-      onSnapshot: (snapshot) => onSnapshot?.(snapshot),
+      onSnapshot: (snapshot) => handlers?.onSnapshot(snapshot),
       onClose,
     };
   });
+}
+
+/** Enters the world. */
+export function play(connection: Connection, name: string) {
+  const message = create(ClientMessageSchema, { payload: { case: "play", value: { name } } });
+  connection.send(toBinary(ClientMessageSchema, message));
 }

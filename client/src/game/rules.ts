@@ -1,39 +1,62 @@
 /** What the player does during one tick. The names are those of the input fields in server/internal/match. */
-export type Input = { moveX: number; moveY: number; aim: number; shoot: number; reload: number };
-
-/** A player as the server sends them. Flags are 0 or 1. */
-export type Player = {
-  id: number;
-  x: number;
-  y: number;
+export type Input = {
+  moveX: number;
+  moveY: number;
   aim: number;
-  /** 0 is dead. */
-  health: number;
-  ammo: number;
-  /** Ticks that the gun is still busy. */
-  wait: number;
-  reloading: number;
-  protected: number;
+  shoot: number;
+  reload: number;
+  swap: number;
+  use: number;
+  taunt: number;
 };
 
 export type Point = { x: number; y: number };
-export type Rock = Point & { radius: number };
-
-export const PLAYER_RADIUS = 40;
-export const MAX_HEALTH = 100;
+export type Circle = Point & { radius: number };
 
 // The order of the numbers in the shared buffer: server/cmd/rules.
-const PLAYER = ["x", "y", "aim", "health", "ammo", "wait", "reloading", "protected"] as const;
-const INPUT = ["moveX", "moveY", "aim", "shoot", "reload"] as const;
+const PREDICTED = [
+  "x",
+  "y",
+  "aim",
+  "slot",
+  "wait",
+  "reloading",
+  "shots",
+  "protected",
+  "boxed",
+  "gun0",
+  "loaded0",
+  "spare0",
+  "gun1",
+  "loaded1",
+  "spare1",
+] as const;
+const INPUT = ["moveX", "moveY", "aim", "shoot", "reload", "swap"] as const;
+const INPUT_AT = 16;
+const ANGLES_AT = INPUT_AT + 8;
 const BUFFER_SIZE = 1024;
+
+/** The part of the player that their own inputs change. Flags are 0 or 1, times are in ticks. */
+export type Predicted = { [Name in (typeof PREDICTED)[number]]: number };
+
+/** A place on a bullet's way. */
+export type FlightPoint = Point & { bounced: boolean };
+
+export const PLAYER_RADIUS = 40;
+export const CRATE_RADIUS = 42;
+export const MAX_HEALTH = 100;
+export const TICKS_PER_SECOND = 60;
 
 type Exports = {
   memory: WebAssembly.Memory;
   _initialize(): void;
   buffer(): number;
-  load(seed: number): number;
+  load(seed: number): void;
+  setCrates(count: number): void;
   step(): number;
-  flight(x: number, y: number, angle: number): number;
+  flight(x: number, y: number, angle: number, gun: number): number;
+  magazine(gun: number): number;
+  reload(gun: number): number;
 };
 
 /**
@@ -42,43 +65,70 @@ type Exports = {
  */
 export class Rules {
   readonly mapSize: number;
-  readonly rocks: Rock[];
+  readonly rocks: Circle[];
+  readonly bushes: Circle[];
   private readonly wasm: Exports;
 
   constructor(module: WebAssembly.Module, mapSeed: number) {
     this.wasm = new WebAssembly.Instance(module).exports as Exports;
     this.wasm._initialize();
-    const count = this.wasm.load(mapSeed);
+    this.wasm.load(mapSeed);
     const numbers = this.buffer();
-    this.mapSize = numbers[0] ?? 0;
-    this.rocks = Array.from({ length: count }, (_, i) => {
-      const [x = 0, y = 0, radius = 0] = numbers.subarray(1 + 3 * i);
+    const [size = 0, rocks = 0, bushes = 0] = numbers;
+    const circles = Array.from({ length: rocks + bushes }, (_, i) => {
+      const [x = 0, y = 0, radius = 0] = numbers.subarray(3 + 3 * i);
       return { x, y, radius };
     });
+    this.mapSize = size;
+    this.rocks = circles.slice(0, rocks);
+    this.bushes = circles.slice(rocks);
   }
 
-  /** Plays one tick of input. */
-  step(player: Player, input: Input): { player: Player; fired: boolean } {
+  /** Crates are in the way too, and only the server knows where they stand now. */
+  setCrates(crates: Point[]) {
     const numbers = this.buffer();
-    PLAYER.forEach((name, i) => {
+    crates.forEach(({ x, y }, i) => {
+      numbers[2 * i] = x;
+      numbers[2 * i + 1] = y;
+    });
+    this.wasm.setCrates(crates.length);
+  }
+
+  /** Plays one tick of input. Returns the angle of every bullet that was fired in it. */
+  step<P extends Predicted>(player: P, input: Input): { player: P; fired: number[] } {
+    const numbers = this.buffer();
+    PREDICTED.forEach((name, i) => {
       numbers[i] = player[name];
     });
     INPUT.forEach((name, i) => {
-      numbers[PLAYER.length + i] = input[name];
+      numbers[INPUT_AT + i] = input[name];
     });
-    const fired = this.wasm.step() !== 0;
-    const after = { ...player };
-    PLAYER.forEach((name, i) => {
-      after[name] = numbers[i] ?? 0;
+    const fired = this.wasm.step();
+    const after: P = { ...player };
+    PREDICTED.forEach((name, i) => {
+      Object.assign(after, { [name]: numbers[i] ?? 0 });
     });
-    return { player: after, fired };
+    return { player: after, fired: [...numbers.subarray(ANGLES_AT, ANGLES_AT + fired)] };
   }
 
   /** Where a bullet fired from x, y is after every tick, until it hits a rock or falls. */
-  flight(x: number, y: number, angle: number): Point[] {
-    const count = this.wasm.flight(x, y, angle);
+  flight(x: number, y: number, angle: number, gun: number): FlightPoint[] {
+    const count = this.wasm.flight(x, y, angle, gun);
     const numbers = this.buffer();
-    return Array.from({ length: count }, (_, i) => ({ x: numbers[2 * i] ?? 0, y: numbers[2 * i + 1] ?? 0 }));
+    return Array.from({ length: count }, (_, i) => {
+      const [px = 0, py = 0, bounced = 0] = numbers.subarray(3 * i);
+      return { x: px, y: py, bounced: bounced !== 0 };
+    });
+  }
+
+  /** How many rounds a gun holds. */
+  magazine(gun: number): number {
+    return this.wasm.magazine(gun);
+  }
+
+  /** How many ticks a gun takes to reload. */
+  reloadTicks(gun: number): number {
+    return this.wasm.reload(gun);
   }
 
   /** A new view each time: the old one breaks when the memory grows. */

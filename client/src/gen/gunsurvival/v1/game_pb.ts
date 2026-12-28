@@ -2,15 +2,15 @@
 // @generated from file gunsurvival/v1/game.proto (package gunsurvival.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJGCg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSABCCQoHcGF5bG9hZCIbCgdXZWxjb21lEhAKCG1hcF9zZWVkGAEgASgNQkxaSmdpdGh1Yi5jb20vZ3Vuc3Vydml2YWwvZ3Vuc3Vydml2YWwvc2VydmVyL2dlbi9ndW5zdXJ2aXZhbC92MTtndW5zdXJ2aXZhbHYxYgZwcm90bzM");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSKeAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIAEIJCgdwYXlsb2FkIkAKDUNsaWVudE1lc3NhZ2USJAoEcGxheRgBIAEoCzIULmd1bnN1cnZpdmFsLnYxLlBsYXlIAEIJCgdwYXlsb2FkIhQKBFBsYXkSDAoEbmFtZRgBIAEoCSIbCgdXZWxjb21lEhAKCG1hcF9zZWVkGAEgASgNIkYKBlJvc3RlchIsCgdlbnRyaWVzGAEgAygLMhsuZ3Vuc3Vydml2YWwudjEuUm9zdGVyRW50cnkSDgoGbGVhZGVyGAIgASgNIkYKC1Jvc3RlckVudHJ5EgoKAmlkGAEgASgNEgwKBG5hbWUYAiABKAkSDQoFa2lsbHMYAyABKA0SDgoGc3RyZWFrGAQgASgNInAKCE9iaXR1YXJ5Eg4KBnZpY3RpbRgBIAEoDRIOCgZraWxsZXIYAiABKA0SJAoFY2F1c2UYAyABKA4yFS5ndW5zdXJ2aXZhbC52MS5DYXVzZRILCgNndW4YBCABKA0SEQoJZGV0aHJvbmVkGAUgASgIKogBCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIOCgpDQVVTRV9XT0xGEAQSEAoMQ0FVU0VfU1BJREVSEAUSDwoLQ0FVU0VfQ0xPV04QBkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -28,6 +28,18 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
      */
     value: Welcome;
     case: "welcome";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Roster roster = 2;
+     */
+    value: Roster;
+    case: "roster";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Obituary obituary = 3;
+     */
+    value: Obituary;
+    case: "obituary";
   } | { case: undefined; value?: undefined };
 };
 
@@ -37,6 +49,48 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
  */
 export const ServerMessageSchema: GenMessage<ServerMessage> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 0);
+
+/**
+ * @generated from message gunsurvival.v1.ClientMessage
+ */
+export type ClientMessage = Message<"gunsurvival.v1.ClientMessage"> & {
+  /**
+   * @generated from oneof gunsurvival.v1.ClientMessage.payload
+   */
+  payload: {
+    /**
+     * @generated from field: gunsurvival.v1.Play play = 1;
+     */
+    value: Play;
+    case: "play";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message gunsurvival.v1.ClientMessage.
+ * Use `create(ClientMessageSchema)` to create a new message.
+ */
+export const ClientMessageSchema: GenMessage<ClientMessage> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 1);
+
+/**
+ * Enters the world. Until then a player only watches.
+ *
+ * @generated from message gunsurvival.v1.Play
+ */
+export type Play = Message<"gunsurvival.v1.Play"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Play.
+ * Use `create(PlaySchema)` to create a new message.
+ */
+export const PlaySchema: GenMessage<Play> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 2);
 
 /**
  * Always the first message on a connection.
@@ -57,5 +111,156 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
  * Use `create(WelcomeSchema)` to create a new message.
  */
 export const WelcomeSchema: GenMessage<Welcome> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 1);
+  messageDesc(file_gunsurvival_v1_game, 3);
+
+/**
+ * Everyone who plays, after every change.
+ *
+ * @generated from message gunsurvival.v1.Roster
+ */
+export type Roster = Message<"gunsurvival.v1.Roster"> & {
+  /**
+   * @generated from field: repeated gunsurvival.v1.RosterEntry entries = 1;
+   */
+  entries: RosterEntry[];
+
+  /**
+   * Who wears the crown, 0 for nobody.
+   *
+   * @generated from field: uint32 leader = 2;
+   */
+  leader: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Roster.
+ * Use `create(RosterSchema)` to create a new message.
+ */
+export const RosterSchema: GenMessage<Roster> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 4);
+
+/**
+ * @generated from message gunsurvival.v1.RosterEntry
+ */
+export type RosterEntry = Message<"gunsurvival.v1.RosterEntry"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint32 kills = 3;
+   */
+  kills: number;
+
+  /**
+   * Kills since the last death.
+   *
+   * @generated from field: uint32 streak = 4;
+   */
+  streak: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.RosterEntry.
+ * Use `create(RosterEntrySchema)` to create a new message.
+ */
+export const RosterEntrySchema: GenMessage<RosterEntry> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 5);
+
+/**
+ * Somebody died.
+ *
+ * @generated from message gunsurvival.v1.Obituary
+ */
+export type Obituary = Message<"gunsurvival.v1.Obituary"> & {
+  /**
+   * @generated from field: uint32 victim = 1;
+   */
+  victim: number;
+
+  /**
+   * 0 if no player did it. Can be the victim.
+   *
+   * @generated from field: uint32 killer = 2;
+   */
+  killer: number;
+
+  /**
+   * @generated from field: gunsurvival.v1.Cause cause = 3;
+   */
+  cause: Cause;
+
+  /**
+   * GunKind in server/internal/rules.
+   *
+   * @generated from field: uint32 gun = 4;
+   */
+  gun: number;
+
+  /**
+   * The victim wore the crown.
+   *
+   * @generated from field: bool dethroned = 5;
+   */
+  dethroned: boolean;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Obituary.
+ * Use `create(ObituarySchema)` to create a new message.
+ */
+export const ObituarySchema: GenMessage<Obituary> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 6);
+
+/**
+ * @generated from enum gunsurvival.v1.Cause
+ */
+export enum Cause {
+  /**
+   * @generated from enum value: CAUSE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CAUSE_BULLET = 1;
+   */
+  BULLET = 1,
+
+  /**
+   * @generated from enum value: CAUSE_RICOCHET = 2;
+   */
+  RICOCHET = 2,
+
+  /**
+   * @generated from enum value: CAUSE_BLAST = 3;
+   */
+  BLAST = 3,
+
+  /**
+   * @generated from enum value: CAUSE_WOLF = 4;
+   */
+  WOLF = 4,
+
+  /**
+   * @generated from enum value: CAUSE_SPIDER = 5;
+   */
+  SPIDER = 5,
+
+  /**
+   * @generated from enum value: CAUSE_CLOWN = 6;
+   */
+  CLOWN = 6,
+}
+
+/**
+ * Describes the enum gunsurvival.v1.Cause.
+ */
+export const CauseSchema: GenEnum<Cause> = /*@__PURE__*/
+  enumDesc(file_gunsurvival_v1_game, 0);
 

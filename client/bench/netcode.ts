@@ -10,8 +10,8 @@ import {
   webSocket,
 } from "@gunsurvival/netcode/net";
 import { type Controls, type Frame, Match } from "../src/game/match";
-import { PLAYER_RADIUS, type Player, Rules } from "../src/game/rules";
-import { join as joinGame } from "../src/net/join";
+import { MAX_HEALTH, PLAYER_RADIUS, Rules } from "../src/game/rules";
+import { join as joinGame, play } from "../src/net/join";
 
 const FIRST_PORT = 8790;
 const WARM_UP_MS = 3000;
@@ -20,8 +20,11 @@ const FRAME_MS = 1000 / 60;
 const LAP_MS = 8000;
 const WALK_SPEED = 300; // PlayerSpeed in server/internal/rules
 const BULLET_SPEED = 1500; // of the revolver, in the same place
+const HITS_TO_KILL = 4;
 
 type Position = { x: number; y: number };
+
+const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0 };
 
 const rulesModule = await WebAssembly.compile(
   await Bun.file(joinPath(import.meta.dir, "../src/game/rules.wasm")).arrayBuffer(),
@@ -32,7 +35,7 @@ const circling: Controls = {
   aim: 0,
   read() {
     const angle = (performance.now() / LAP_MS) * 2 * Math.PI;
-    return { moveX: Math.cos(angle), moveY: Math.sin(angle), aim: 0, shoot: 0, reload: 0 };
+    return { ...idle, moveX: Math.cos(angle), moveY: Math.sin(angle) };
   },
 };
 
@@ -41,8 +44,7 @@ class Shooter implements Controls {
   aim = 0;
   private last: (Position & { at: number }) | undefined;
 
-  look({ self, players }: Frame, at: number) {
-    const target = players.find((p) => p.id !== self?.id);
+  look({ self, player: [target] }: Frame, at: number) {
     const { last } = this;
     this.last = target && { x: target.x, y: target.y, at };
     if (!self || !target || !last) return;
@@ -56,20 +58,26 @@ class Shooter implements Controls {
   }
 
   read() {
-    return { moveX: 0, moveY: 0, aim: this.aim, shoot: 1, reload: 0 };
+    return { ...idle, aim: this.aim, shoot: 1 };
   }
 }
 
 async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind: LinkKind, controls: C) {
   const ready = Promise.withResolvers<Match>();
-  const connection = await joinGame(simulateNetwork(webSocket(url), profile, kind), {
-    onJoin(room, { mapSeed }) {
+  const connection = await joinGame(
+    simulateNetwork(webSocket(url), profile, kind),
+    (room, { mapSeed }) => {
       const match = new Match(room, new Rules(rulesModule, mapSeed));
       ready.resolve(match);
-      return (snapshot) => match.receive(snapshot, performance.now());
+      play(room, "");
+      return {
+        onSnapshot: (snapshot) => match.receive(snapshot, performance.now()),
+        onRoster() {},
+        onObituary() {},
+      };
     },
-    onClose() {},
-  });
+    () => {},
+  );
   const match = await ready.promise;
   return {
     id: match.selfId,
@@ -132,23 +140,25 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind, po
   let before: { sent: number; received: number } | undefined;
   let hitsSeen = 0;
   let hitsCounted = 0;
-  let last: Player | undefined;
+  let lastHealth = 0;
 
   const start = performance.now();
   await new Promise<void>((resolve) => {
     const timer = setInterval(() => {
       const now = performance.now();
-      const real = walker.frame().players.find((p) => p.id === walker.id);
+      const { self } = walker.frame();
+      const real = self && self.health > 0 ? self : undefined;
       const view = watcher.frame();
       watcher.controls.look(view, now);
-      const seen = view.players.find((p) => p.id === walker.id);
+      const seen = view.player.find((p) => p.id === walker.id);
       if (real) trail.push({ x: real.x, y: real.y, at: now });
-      const lost = last ? last.health - (seen?.health ?? 0) : 0;
-      last = seen ?? (last && { ...last, health: 0 });
+      const health = seen?.health ?? 0; // who is dead is not sent
+      const lost = lastHealth - health;
+      lastHealth = health;
       if (now - start < WARM_UP_MS) return;
       before ??= { sent: walker.traffic.sent, received: watcher.traffic.received };
       hitsSeen += view.effects.filter((e) => e.kind === "hit").length;
-      if (lost > 0) hitsCounted += lost / 25;
+      if (lost > 0) hitsCounted += (lost / MAX_HEALTH) * HITS_TO_KILL;
       own.add(real, now);
       other.add(seen, now);
       if (seen) delays.push(now - nearest(trail.slice(-150), seen).at);

@@ -1,9 +1,7 @@
 import { type Field, type Kind, type Numbered, Prediction, round, type Snapshot, Timeline } from "@gunsurvival/netcode";
-import { type Bullet, type BulletRecord, Bullets, type Effect } from "./bullets";
-import type { Input, Player, Rules } from "./rules";
-
-/** Every kind of entity that the server sends: realtime in server/internal/match. */
-export type Entities = { player: Player; bullet: BulletRecord };
+import { type Bullet, Bullets, type Effect } from "./bullets";
+import { type Beast, BeastKind, type Entities, type Happening, type Player, type Self } from "./entities";
+import { CRATE_RADIUS, type Input, PLAYER_RADIUS, type Point, type Rules } from "./rules";
 
 /** What the server said about this room when the player joined. */
 type Room = { player: number; tickRate: number; inputFields: Field[]; kinds: Kind[] };
@@ -11,20 +9,26 @@ type Room = { player: number; tickRate: number; inputFields: Field[]; kinds: Kin
 /** What the player holds and points at. */
 export type Controls = {
   readonly aim: number;
-  /** Everything since the last call, so that a short click is never lost. */
-  read(): Input;
+  /**
+   * Everything since the last call, so that a short click is never lost.
+   * @param slot which of the two guns is in hand
+   */
+  read(slot: number): Input;
 };
 
-export type Frame = {
+type Seen = Omit<Entities, "self" | "focus" | "bullet" | "happening">;
+
+export type Frame = { [Name in keyof Seen]: Seen[Name][] } & {
   /** To send, with what was on screen at the time. */
   inputs: Numbered<Input>[];
   saw: number;
-  /** The player's own character, dead or alive. Undefined for a moment after joining. */
-  self: Player | undefined;
-  /** Everyone alive, also the player. */
-  players: Player[];
+  camera: Point;
+  /** The player's own character, dead or alive. Undefined while watching. */
+  self: Self | undefined;
   bullets: Bullet[];
   effects: Effect[];
+  /** What was not there yet in the last frame. */
+  happenings: Happening[];
 };
 
 // A character that the server puts further away than this was moved on purpose.
@@ -32,14 +36,23 @@ const MAX_SLIDE = 200;
 // Bullets do not run further ahead than this, whatever the connection.
 const MAX_LEAD_TICKS = 40;
 
+const BEAST_RADIUS: Record<number, number> = {
+  [BeastKind.Wolf]: 34,
+  [BeastKind.Spider]: 24,
+  [BeastKind.Clown]: 40,
+  [BeastKind.Runaway]: CRATE_RADIUS,
+};
+const GRAVE_RADIUS = 34;
+
 /** The world as this player sees it: their own character right now, everyone else slightly in the past. */
 export class Match {
   readonly selfId: number;
   private readonly others: Timeline<Entities>;
   private readonly bullets: Bullets;
-  private self: Prediction<Player, Input> | undefined;
+  private self: Prediction<Self, Input> | undefined;
   private newest = { tick: 0, inputSeq: 0 };
-  private fired = false;
+  private fired: number[] = [];
+  private heard = new Set<number>();
 
   constructor(
     private readonly room: Room,
@@ -53,7 +66,8 @@ export class Match {
   receive(snapshot: Snapshot<Entities>, now: number) {
     this.others.push(snapshot, now);
     this.newest = snapshot;
-    const own = snapshot.entities.player.find((p) => p.id === this.selfId);
+    this.rules.setCrates(snapshot.entities.crate);
+    const [own] = snapshot.entities.self;
     if (!own) return;
     this.self ??= this.predict(own, now);
     this.self.reconcile(own, snapshot.inputSeq, now);
@@ -63,26 +77,44 @@ export class Match {
   frame(now: number, controls: Controls): Frame {
     const seen = this.others.sample(now);
     const saw = this.others.tick;
-    const players = (seen?.player ?? []).filter((p) => p.id !== this.selfId && p.health > 0);
-    if (!this.self) return { inputs: [], saw, self: undefined, players, bullets: [], effects: [] };
-
-    const inputs = this.self.advance(
-      now,
-      () => controls.read(),
-      (seq, player) => {
-        if (this.fired) this.bullets.fire(seq, player);
-      },
-    );
+    const inputs =
+      this.self?.advance(
+        now,
+        () => controls.read(this.self?.state(now).slot ?? 0),
+        (seq, player) => {
+          if (this.fired.length > 0) this.bullets.fire(seq, player, this.fired, heldGun(player));
+        },
+      ) ?? [];
     // Aim follows the mouse at once, not once per tick.
-    const self = { ...this.self.state(now), aim: controls.aim };
-    if (self.health > 0) players.push(self);
+    const self = this.self && { ...this.self.state(now), aim: controls.aim };
+    const alive = self && self.health > 0 ? self : undefined;
+
+    const player = (seen?.player ?? []).filter((p) => p.id !== this.selfId);
+    const { crate = [], grave = [], item = [], beast = [] } = seen ?? {};
+    const { bullets, effects } = this.bullets.frame(seen?.bullet ?? [], {
+      ownTick: this.self?.tick(now) ?? 0,
+      seenTick: saw,
+      lead: this.lead(now),
+      self: alive && { x: alive.x, y: alive.y, radius: PLAYER_RADIUS },
+      targets: [
+        ...player.map(asTarget),
+        ...beast.map(asBeastTarget),
+        ...crate.map(({ x, y }) => ({ x, y, radius: CRATE_RADIUS, flesh: false })),
+        ...grave.map(({ x, y }) => ({ x, y, radius: GRAVE_RADIUS, flesh: false })),
+      ],
+    });
+    const camera = alive ?? seen?.focus[0] ?? { x: this.rules.mapSize / 2, y: this.rules.mapSize / 2 };
+    const happenings = this.newHappenings(seen?.happening ?? []);
     return {
-      inputs,
-      saw,
-      self,
-      players,
-      ...this.bullets.frame(this.self.tick(now), seen?.bullet ?? [], saw, this.lead(now), players),
+      ...{ inputs, saw, self, player, crate, grave, item, beast, bullets, effects, happenings },
+      camera: { x: camera.x, y: camera.y },
     };
+  }
+
+  private newHappenings(listed: Happening[]): Happening[] {
+    const fresh = listed.filter(({ id }) => !this.heard.has(id));
+    this.heard = new Set(listed.map(({ id }) => id));
+    return fresh;
   }
 
   /** How many ticks the player's own character is ahead of the world on screen. */
@@ -93,12 +125,14 @@ export class Match {
     return Math.max(0, Math.min(present - this.others.tick, MAX_LEAD_TICKS));
   }
 
-  private predict(start: Player, now: number) {
+  private predict(start: Self, now: number) {
     const { tickRate, inputFields } = this.room;
-    return new Prediction<Player, Input>(
+    return new Prediction<Self, Input>(
       {
         tickRate,
         step: (before, input) => {
+          this.fired = [];
+          if (before.health === 0) return before;
           const { player, fired } = this.rules.step(before, input);
           this.fired = fired;
           return player;
@@ -112,3 +146,17 @@ export class Match {
     );
   }
 }
+
+export function heldGun({ slot, gun0, gun1 }: Self): number {
+  return slot === 0 ? gun0 : gun1;
+}
+
+const asTarget = ({ x, y, boxed, protected: safe }: Player) => ({
+  ...{ x, y, radius: PLAYER_RADIUS },
+  flesh: boxed === 0 && safe === 0,
+});
+
+const asBeastTarget = ({ x, y, kind }: Beast) => ({
+  ...{ x, y, radius: BEAST_RADIUS[kind] ?? PLAYER_RADIUS },
+  flesh: kind !== BeastKind.Runaway,
+});

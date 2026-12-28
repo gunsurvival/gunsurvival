@@ -2,59 +2,67 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 // Written by the server's TestRulesMatchFixture.
 import fixture from "../../../server/internal/rules/testdata/rules.json";
-import { type Player, Rules } from "./rules";
+import { type Predicted, Rules } from "./rules";
 
 const module = new WebAssembly.Module(await Bun.file(join(import.meta.dir, "rules.wasm")).bytes());
 const rules = new Rules(module, fixture.seed);
+
+const start: Predicted = {
+  ...{ x: fixture.start[0] ?? 0, y: fixture.start[1] ?? 0, aim: 0, slot: 0, wait: 0, reloading: 0, shots: 0 },
+  ...{ protected: 1, boxed: 0, gun0: 1, loaded0: 6, spare0: 0, gun1: 3, loaded1: 2, spare1: 4 },
+};
+const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0 };
+
+function expectClose(got: number[], want: number[]) {
+  expect(got.length).toBe(want.length);
+  got.forEach((value, i) => {
+    expect(value).toBeCloseTo(want[i] ?? Number.NaN, 6);
+  });
+}
 
 // If one of these fails, rules.wasm is probably older than server/internal/rules: run make rules.
 test("makes the server's map", () => {
   expect(rules.rocks.length).toBe(fixture.rocks.length);
   rules.rocks.forEach(({ x, y, radius }, i) => {
-    const [rockX = 0, rockY = 0, rockRadius = 0] = fixture.rocks[i] ?? [];
-    expect(x).toBeCloseTo(rockX, 6);
-    expect(y).toBeCloseTo(rockY, 6);
-    expect(radius).toBeCloseTo(rockRadius, 6);
+    expectClose([x, y, radius], fixture.rocks[i] ?? []);
   });
+  expect(rules.bushes.length).toBeGreaterThan(0);
 });
 
 test("walks and shoots like the server", () => {
-  const [x = 0, y = 0] = fixture.start;
-  let player: Player = { id: 1, x, y, aim: 0, health: 100, ammo: 6, wait: 0, reloading: 0, protected: 1 };
-  let shots = 0;
-  fixture.play.forEach(({ ticks, move_x: moveX, move_y: moveY, aim, shoot, reload }, i) => {
+  rules.setCrates(fixture.crates.map(([x = 0, y = 0]) => ({ x, y })));
+  let player = start;
+  const angles: number[] = [];
+  fixture.play.forEach(({ ticks, move_x: moveX, move_y: moveY, aim, shoot, reload, swap }, i) => {
+    const input = { ...idle, moveX, moveY, aim, shoot: Number(shoot), reload: Number(reload), swap: Number(swap) };
     for (let tick = 0; tick < ticks; tick++) {
-      const after = rules.step(player, { moveX, moveY, aim, shoot: Number(shoot), reload: Number(reload) });
+      const after = rules.step(player, input);
       player = after.player;
-      if (after.fired) shots++;
+      angles.push(...after.fired);
     }
-    const got = [player.x, player.y, player.health, player.ammo, player.wait, player.reloading, player.protected];
-    fixture.players[i]?.forEach((want, field) => {
-      expect(got[field]).toBeCloseTo(want, 6);
-    });
-    expect(shots).toBe(fixture.shots[i] ?? -1);
+    expectClose(Object.values(player), fixture.players[i] ?? []);
   });
+  expectClose(angles, fixture.angles);
+  rules.setCrates([]);
 });
 
 test("bullets fly like the server's", () => {
-  for (const { x, y, angle, path } of fixture.flights) {
-    const got = rules.flight(x, y, angle);
-    expect(got.length).toBe(path.length);
-    got.forEach((at, i) => {
-      expect(at.x).toBeCloseTo(path[i]?.[0] ?? Number.NaN, 6);
-      expect(at.y).toBeCloseTo(path[i]?.[1] ?? Number.NaN, 6);
-    });
+  for (const { x, y, angle, gun, path } of fixture.flights) {
+    const got = rules.flight(x, y, angle, gun);
+    expectClose(
+      got.flatMap((at) => [at.x, at.y, Number(at.bounced)]),
+      path.flat(),
+    );
   }
 });
 
 test("the WebAssembly memory does not grow with every step", () => {
-  const [x = 0, y = 0] = fixture.start;
-  let player: Player = { id: 1, x, y, aim: 0, health: 100, ammo: 6, wait: 0, reloading: 0, protected: 1 };
+  let player = start;
   const { memory } = Reflect.get(rules, "wasm") as { memory: WebAssembly.Memory };
   const before = memory.buffer.byteLength;
   for (let i = 0; i < 200_000; i++) {
-    player = rules.step(player, { moveX: 1, moveY: 0.2, aim: 0, shoot: 1, reload: 0 }).player;
-    if (i % 100 === 0) rules.flight(x, y, i);
+    player = rules.step(player, { ...idle, moveX: 1, moveY: 0.2, shoot: 1 }).player;
+    if (i % 100 === 0) rules.flight(start.x, start.y, i, 1);
   }
   expect(memory.buffer.byteLength).toBe(before);
 });

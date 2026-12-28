@@ -1,37 +1,97 @@
 import { Container, Graphics } from "pixi.js";
-import type { Effect } from "../game/bullets";
+import { Gun } from "../game/entities";
+import type { Point } from "../game/rules";
 
-const looks = {
-  shot: { ms: 60, draw: () => new Graphics().star(14, 0, 5, 22, 9).fill(0xffe08a) },
-  impact: { ms: 160, draw: () => new Graphics().star(0, 0, 6, 14, 5).fill(0xd7dbe0) },
-  hit: { ms: 200, draw: () => new Graphics().star(0, 0, 7, 24, 9).fill(0xe5484d) },
-};
+type Particle = { graphics: Graphics; vx: number; vy: number; spin: number; age: number; ms: number; grow: number };
 
-/** Short flashes that belong to no entity. */
+const WOOD = [0xb5651d, 0x8a4413, 0xd08a45];
+
+/** Short flashes and flying bits that belong to no entity. */
 export class Effects {
   readonly root = new Container();
-  private readonly running: { graphics: Graphics; age: number; ms: number }[] = [];
+  private readonly particles: Particle[] = [];
 
-  add({ kind, x, y, angle }: Effect) {
-    const { ms, draw } = looks[kind];
-    const graphics = draw();
-    graphics.position.set(x, y);
-    graphics.rotation = angle;
-    this.root.addChild(graphics);
-    this.running.push({ graphics, age: 0, ms });
+  shot({ x, y }: Point, angle: number, gun: number) {
+    if (gun === Gun.PaintGun) return;
+    const size = { [Gun.AWP]: 40, [Gun.Shotgun]: 38, [Gun.Bazooka]: 46, [Gun.Uzi]: 18, [Gun.Gatling]: 22 }[gun] ?? 26;
+    const flash = new Graphics().star(size * 0.7, 0, 5, size, size * 0.4).fill(0xffe08a);
+    flash.rotation = angle;
+    this.add(flash, x, y, { ms: 60 });
+  }
+
+  sparks({ x, y }: Point, angle: number) {
+    this.burst(x, y, 5, [0xd7dbe0, 0xffe08a], { speed: 0.16, size: 4, ms: 220, angle: angle + Math.PI, spread: 1.4 });
+  }
+
+  blood({ x, y }: Point, angle: number) {
+    this.burst(x, y, 8, [0xe5484d, 0xb3262b], { speed: 0.2, size: 5, ms: 320, angle, spread: 1.6 });
+  }
+
+  splinters({ x, y }: Point, count: number) {
+    this.burst(x, y, count, WOOD, { speed: 0.3, size: 9, ms: 480 });
+  }
+
+  confetti({ x, y }: Point) {
+    this.burst(x, y, 34, [0xed1c24, 0x22b14c, 0x1f9fd0, 0xffd23f, 0xe85dc0], { speed: 0.42, size: 7, ms: 900 });
+  }
+
+  explosion({ x, y }: Point) {
+    this.add(new Graphics().circle(0, 0, 90).fill(0xffe08a), x, y, { ms: 130, grow: 1.2 });
+    this.add(new Graphics().circle(0, 0, 120).fill({ color: 0xff7b2e, alpha: 0.8 }), x, y, { ms: 260, grow: 0.7 });
+    this.add(new Graphics().circle(0, 0, 150).stroke({ width: 12, color: 0xffffff, alpha: 0.7 }), x, y, {
+      ms: 320,
+      grow: 0.6,
+    });
+    this.burst(x, y, 26, [0x3b3f45, 0xff7b2e, 0x6b7078], { speed: 0.5, size: 13, ms: 700 });
+  }
+
+  puff({ x, y }: Point, color: number) {
+    this.burst(x, y, 9, [color], { speed: 0.1, size: 12, ms: 600 });
   }
 
   update(elapsed: number) {
-    for (const effect of [...this.running]) {
-      effect.age += elapsed;
-      const left = 1 - effect.age / effect.ms;
+    for (const p of [...this.particles]) {
+      p.age += elapsed;
+      const left = 1 - p.age / p.ms;
       if (left <= 0) {
-        effect.graphics.destroy();
-        this.running.splice(this.running.indexOf(effect), 1);
+        p.graphics.destroy();
+        this.particles.splice(this.particles.indexOf(p), 1);
         continue;
       }
-      effect.graphics.alpha = left;
-      effect.graphics.scale.set(1.3 - 0.5 * left);
+      p.graphics.alpha = Math.min(1, left * 1.6);
+      p.graphics.x += p.vx * elapsed * left;
+      p.graphics.y += p.vy * elapsed * left;
+      p.graphics.rotation += p.spin * elapsed;
+      p.graphics.scale.set(1 + p.grow * (1 - left));
     }
+  }
+
+  private burst(
+    x: number,
+    y: number,
+    count: number,
+    colors: number[],
+    look: { speed: number; size: number; ms: number; angle?: number; spread?: number },
+  ) {
+    const { speed, size, ms, angle = 0, spread = 2 * Math.PI } = look;
+    for (let i = 0; i < count; i++) {
+      const s = size * (0.5 + Math.random());
+      const bit = new Graphics().rect(-s / 2, -s / 3, s, s / 1.5).fill(colors[i % colors.length] ?? 0xffffff);
+      const direction = angle + (Math.random() - 0.5) * spread;
+      const v = speed * (0.4 + Math.random());
+      const vx = Math.cos(direction) * v;
+      this.add(bit, x, y, {
+        ms: ms * (0.6 + Math.random() * 0.6),
+        vx,
+        vy: Math.sin(direction) * v,
+        spin: (Math.random() - 0.5) * 0.02,
+      });
+    }
+  }
+
+  private add(graphics: Graphics, x: number, y: number, how: Partial<Particle> & { ms: number }) {
+    graphics.position.set(x, y);
+    this.root.addChild(graphics);
+    this.particles.push({ graphics, vx: 0, vy: 0, spin: 0, age: 0, grow: 0, ...how });
   }
 }

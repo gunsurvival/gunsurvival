@@ -1,6 +1,7 @@
 package match
 
 import (
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -10,19 +11,48 @@ import (
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 )
 
-func TestInputsReachThePlayerWhoSentThem(t *testing.T) {
+// host keeps what is broadcast.
+type host struct{ messages []*pb.ServerMessage }
+
+func (*host) Send(netcode.PlayerID, []byte) {}
+func (*host) Do(func())                     {}
+func (h *host) Broadcast(data []byte) {
+	message := &pb.ServerMessage{}
+	if err := proto.Unmarshal(data, message); err != nil {
+		panic(err)
+	}
+	h.messages = append(h.messages, message)
+}
+
+func TestPlayersComeInByNameAndMoveOnTheirOwn(t *testing.T) {
 	t.Parallel()
-	m := &match{world: game.NewWorld(5)}
-	var welcome []byte
+	h := &host{}
+	m := &match{host: h, world: game.NewWorld(5)}
 	for _, id := range []netcode.PlayerID{1, 2} {
-		var err error
-		if welcome, err = m.Join(id); err != nil {
+		welcome, err := m.Join(id)
+		if err != nil {
 			t.Fatal(err)
 		}
+		var message pb.ServerMessage
+		if err = proto.Unmarshal(welcome, &message); err != nil || message.GetWelcome().GetMapSeed() != 5 {
+			t.Fatalf("bad welcome: %v, %v", &message, err)
+		}
 	}
-	var msg pb.ServerMessage
-	if err := proto.Unmarshal(welcome, &msg); err != nil || msg.GetWelcome().GetMapSeed() != 5 {
-		t.Fatalf("bad welcome: %v, %v", &msg, err)
+	if m.world.See(1).Self != nil {
+		t.Fatal("plays without asking to")
+	}
+	for id, name := range []string{"Bean", "\n"} {
+		data, err := proto.Marshal(&pb.ClientMessage{Payload: &pb.ClientMessage_Play{Play: &pb.Play{Name: name}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.Receive(netcode.PlayerID(id+1), data)
+	}
+	m.Receive(1, []byte("nonsense"))
+	m.Step()
+	entries := h.messages[len(h.messages)-1].GetRoster().GetEntries()
+	if len(entries) != 2 || entries[0].GetName() != "Bean" || entries[1].GetName() == "" {
+		t.Fatalf("roster %v", entries)
 	}
 
 	// The values are listed in the order of the fields in realtime.
@@ -32,18 +62,35 @@ func TestInputsReachThePlayerWhoSentThem(t *testing.T) {
 	for i, f := range fields {
 		in[i] = values[f.Name]
 	}
-	first, second := *m.world.Players()[0], *m.world.Players()[1]
+	first, second := *m.world.See(1).Self, *m.world.See(2).Self
 	m.Apply(2, in, 0)
-	if now := m.world.Players()[0]; *now != first {
+	if now := m.world.See(1).Self; now.Place != first.Place {
 		t.Fatalf("the wrong player moved: %+v", now)
 	}
-	now := m.world.Players()[1]
-	if now.X == second.X || now.Y == second.Y || now.Aim != 2 || now.Ammo != second.Ammo-1 || len(m.world.Bullets()) != 1 {
+	now := m.world.See(2)
+	if now.Self.Place == second.Place || now.Self.Aim != 2 || now.Self.Slots[0].Loaded != second.Slots[0].Loaded-1 || len(now.Bullets) != 1 {
 		t.Fatalf("got %+v", now)
 	}
+}
 
-	m.Leave(1)
-	if players := m.world.Players(); len(players) != 1 || players[0].ID != 2 {
-		t.Fatalf("%d players left", len(players))
+func TestNamesAreFitForDisplay(t *testing.T) {
+	t.Parallel()
+	for name, want := range map[string]string{
+		"  Khoa   Đậu ":                 "Khoa Đậu",
+		"a\u202eb\u0000c\n\td":          "abc d",
+		"an extremely long name indeed": "an extremely lon",
+		"\xff\xfe!":                     "!",
+	} {
+		if got := cleanName(name, 1); got != want {
+			t.Errorf("%q became %q, want %q", name, got, want)
+		}
+	}
+	if got := cleanName(" \u200b ", 3); !slices.Contains(nicknames, got) {
+		t.Errorf("an empty name became %q", got)
+	}
+	for _, name := range nicknames {
+		if len(name) > maxNameLength {
+			t.Errorf("%q is too long", name)
+		}
 	}
 }

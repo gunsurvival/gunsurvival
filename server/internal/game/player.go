@@ -3,92 +3,172 @@ package game
 import (
 	"math"
 
+	"github.com/mlange-42/ark/ecs"
+
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
 const (
 	respawnTicks = 3 * rules.TickRate
 	protectTicks = 2 * rules.TickRate
+	paintedTicks = 9 * rules.TickRate
+	tauntTicks   = rules.TickRate
 
 	// maxBehind limits lag compensation to 150 ms. With a worse connection you have to aim
 	// ahead for the rest, so that others are not hit long after they reached cover.
 	maxBehind = 150 * rules.TickRate / 1000
 
-	// Players are spawned away from others: the best of this many places.
-	spawnTries = 10
+	// Whoever stands still this long is hidden in a bush, or takes for a crate in one.
+	stillTicks = 15
+	// Whoever makes a noise is not hidden for this long.
+	shotNoise = 70
+	hurtNoise = 40
+	// This close a hidden player is seen.
+	sniffDistance = 130
+	rustleEvery   = 22
 )
 
-type PlayerID uint32
+// Input is what a player did during one tick.
+type Input struct {
+	rules.Input
 
+	Use   bool // pick up or put on what lies here
+	Taunt bool
+}
+
+// Player is what makes an entity somebody's own, besides their hands.
 type Player struct {
-	rules.Player
-
-	ID PlayerID
-
+	seat *Seat
 	// timer counts down to coming back while dead, and to losing the protection after that.
 	timer int
-	// trail is where the player was after recent ticks, by tick.
-	trail [maxBehind + 1]point
+	// still counts the ticks without a step.
+	still   int
+	noise   int
+	painted int
+	taunted int
+	using   bool
 }
 
-type point struct{ x, y float64 }
-
-func (p *Player) remember(tick uint32) { p.trail[tick%uint32(len(p.trail))] = point{p.X, p.Y} }
-
-func (p *Player) at(tick uint32) point { return p.trail[tick%uint32(len(p.trail))] }
-
-// hurt tells whether it killed the player.
-func (p *Player) hurt(damage int) bool {
-	if p.Health == 0 || p.Protected {
-		return false
-	}
-	p.Health = max(0, p.Health-damage)
-	if p.Health > 0 {
-		return false
-	}
-	p.timer = respawnTicks
-	return true
+func (w *World) newPlayer(s *Seat) ecs.Entity {
+	make1 := ecs.NewMap5[Thing, rules.Place, rules.Hands, Body, Health](w.ecs)
+	make2 := ecs.NewMap3[Trail, Player, OnDeath](w.ecs)
+	e := make1.NewEntity(w.newThing(), &rules.Place{}, &rules.Hands{}, &Body{rules.PlayerRadius}, &Health{Max: rules.MaxHealth})
+	make2.Add(e, &Trail{}, &Player{seat: s}, &OnDeath{(*World).playerDied})
+	w.spawn(e)
+	return e
 }
 
-func (w *World) spawn(p *Player) {
-	x, y := w.freePlace()
-	p.Player = rules.NewPlayer(x, y)
-	p.Protected = true
-	p.timer = protectTicks
-	for i := range p.trail {
-		p.trail[i] = point{x, y}
+func (w *World) spawn(e ecs.Entity) {
+	at := w.freePlace(rules.PlayerRadius)
+	*w.place.Get(e) = at
+	hands := rules.NewHands()
+	hands.Protected = true
+	*w.hands.Get(e) = hands
+	w.health.Get(e).Now = rules.MaxHealth
+	p := w.player.Get(e)
+	*p = Player{seat: p.seat, timer: protectTicks}
+	trail := w.trail.Get(e)
+	for i := range trail {
+		trail[i] = at
 	}
 }
 
-// freePlace is not in a rock, and as far from living players as a few tries find.
-func (w *World) freePlace() (x, y float64) {
-	if len(w.Map.Rocks) == 0 {
-		return w.Map.Size / 2, w.Map.Size / 2
+// Apply plays what the player did in one tick. A player moves only through inputs,
+// never between them, so a client that replays its inputs gets the same result.
+// Inputs come from untrusted clients: non-finite numbers are ignored and the movement
+// vector is capped at length 1. The player saw the world as it was behind ticks ago.
+func (w *World) Apply(id PlayerID, in Input, behind int) {
+	s := w.seat(id)
+	if !w.alive(s) || !finite(in.MoveX) || !finite(in.MoveY) || !finite(in.Aim) {
+		return
 	}
-	const edge = 2 * rules.PlayerRadius
-	farthest := -1.0
-	for range spawnTries {
-		tryX := edge + w.rng.Float64()*(w.Map.Size-2*edge)
-		tryY := edge + w.rng.Float64()*(w.Map.Size-2*edge)
-		if !w.Map.Free(tryX, tryY, rules.PlayerRadius) {
+	at, hands, p := w.place.Get(s.entity), w.hands.Get(s.entity), w.player.Get(s.entity)
+	ground := *w.Map
+	if w.disguised(s) {
+		ground.Crates = nil // they are one of these themselves
+		for _, c := range w.Map.Crates {
+			if c != *at {
+				ground.Crates = append(ground.Crates, c)
+			}
+		}
+	}
+	before := *at
+	fired := rules.Step(at, hands, in.Input, &ground)
+	if *at == before {
+		p.still++
+	} else {
+		p.still = 0
+	}
+	p.using = p.using || in.Use
+	if in.Taunt && p.taunted == 0 {
+		p.taunted = tauntTicks
+		p.noise = shotNoise
+		w.happen(Taunt, *at)
+	}
+	if fired > 0 {
+		p.noise = shotNoise
+		gun := hands.Held().Gun
+		for i := range fired {
+			w.shoot(s.entity, *at, hands.PelletAngle(i), gun, Blame{Player: id, Gun: gun}, behind)
+		}
+		w.flush()
+	}
+}
+
+func (w *World) stepPlayers() {
+	for _, s := range w.seats {
+		if s.entity == (ecs.Entity{}) {
 			continue
 		}
-		if d := w.nearestPlayer(tryX, tryY); d > farthest {
-			x, y, farthest = tryX, tryY, d
+		p := w.player.Get(s.entity)
+		p.noise = max(0, p.noise-1)
+		p.painted = max(0, p.painted-1)
+		p.taunted = max(0, p.taunted-1)
+		if w.alive(s) && p.still == 0 && w.tick%rustleEvery == 0 {
+			if at := *w.place.Get(s.entity); w.Map.InBush(at) {
+				w.happen(Rustle, at)
+			}
+		}
+		if p.timer == 0 {
+			continue
+		}
+		p.timer--
+		switch {
+		case p.timer > 0:
+		case !w.alive(s):
+			w.spawn(s.entity)
+		default:
+			w.hands.Get(s.entity).Protected = false
 		}
 	}
-	if farthest < 0 {
-		return w.freePlace() // every try was in a rock
-	}
-	return x, y
 }
 
-func (w *World) nearestPlayer(x, y float64) float64 {
-	nearest := 2 * w.Map.Size
-	for _, p := range w.players {
-		if p.Health > 0 {
-			nearest = min(nearest, math.Hypot(x-p.X, y-p.Y))
-		}
+func (w *World) playerDied(self ecs.Entity, by Blame) {
+	p, at := w.player.Get(self), *w.place.Get(self)
+	victim := p.seat
+	p.timer = respawnTicks
+	w.news = append(w.news, News{Victim: victim.ID, By: by, Dethroned: w.leader == victim.ID})
+	w.rosterChanged = true
+	victim.Streak = 0
+	victim.watching = by.Player
+	if killer := w.seat(by.Player); killer != nil && killer != victim {
+		killer.Kills++
+		killer.Streak++
 	}
-	return nearest
+	w.crown()
+	w.happen(Death, at)
+	w.bury(victim.ID, at, w.lootOf(self))
 }
+
+// hidden players are in a bush and gave nobody a reason to look.
+func (w *World) hidden(s *Seat) bool {
+	p := w.player.Get(s.entity)
+	return p.still >= stillTicks && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
+}
+
+// disguised players look like a crate to everyone, until they move.
+func (w *World) disguised(s *Seat) bool {
+	return w.alive(s) && w.hands.Get(s.entity).Boxed && w.player.Get(s.entity).still >= stillTicks
+}
+
+func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

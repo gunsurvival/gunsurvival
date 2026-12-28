@@ -9,11 +9,61 @@ option go_package = "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v
 message ServerMessage {
   oneof payload {
     Welcome welcome = 1;
+    Roster roster = 2;
+    Obituary obituary = 3;
   }
+}
+
+message ClientMessage {
+  oneof payload {
+    Play play = 1;
+  }
+}
+
+// Enters the world. Until then a player only watches.
+message Play {
+  string name = 1;
 }
 
 // Always the first message on a connection.
 message Welcome {
   // The client makes the same map from it as the server: server/internal/rules.
   uint32 map_seed = 1;
+}
+
+// Everyone who plays, after every change.
+message Roster {
+  repeated RosterEntry entries = 1;
+  // Who wears the crown, 0 for nobody.
+  uint32 leader = 2;
+}
+
+message RosterEntry {
+  uint32 id = 1;
+  string name = 2;
+  uint32 kills = 3;
+  // Kills since the last death.
+  uint32 streak = 4;
+}
+
+// Somebody died.
+message Obituary {
+  uint32 victim = 1;
+  // 0 if no player did it. Can be the victim.
+  uint32 killer = 2;
+  Cause cause = 3;
+  // GunKind in server/internal/rules.
+  uint32 gun = 4;
+  // The victim wore the crown.
+  bool dethroned = 5;
+}
+
+enum Cause {
+  CAUSE_UNSPECIFIED = 0;
+  CAUSE_BULLET = 1;
+  CAUSE_RICOCHET = 2;
+  CAUSE_BLAST = 3;
+  CAUSE_WOLF = 4;
+  CAUSE_SPIDER = 5;
+  CAUSE_CLOWN = 6;
 }

@@ -1,23 +1,14 @@
-import { PLAYER_RADIUS, type Player, type Point, type Rules } from "./rules";
-
-/** A bullet as the server sends it: where and when it began, never where it is. */
-export type BulletRecord = {
-  id: number;
-  x: number;
-  y: number;
-  angle: number;
-  owner: number;
-  /** The tick of its birth, modulo BORN_WRAPS. */
-  born: number;
-  /** After how many ticks it ended, 0 while it flies. */
-  ended: number;
-};
+import type { BulletRecord } from "./entities";
+import type { Circle, FlightPoint, Point, Rules } from "./rules";
 
 /** A bullet to draw. */
-export type Bullet = Point & { id: string; angle: number };
+export type Bullet = Point & { id: string; angle: number; gun: number };
 
-/** Something that happened in this frame, for sparks, flashes and sounds. */
-export type Effect = Point & { kind: "shot" | "impact" | "hit"; angle: number };
+/** Something that bullets did in this frame, for flashes and sounds. */
+export type Effect = Point & { kind: "shot" | "impact" | "hit"; angle: number; gun: number; own: boolean };
+
+/** Something that stops bullets. Those without `flesh` only spark. */
+export type Target = Circle & { flesh: boolean };
 
 const BORN_WRAPS = 256; // bornWraps in server/internal/match
 // Bullets of others catch up with the present over this many ticks.
@@ -26,10 +17,24 @@ const CATCH_UP_TICKS = 12;
 // server/internal/game), give or take a tick or two. On a slower connection a hit on screen may
 // not be one, so then only the server tells.
 const COMPENSATED_TICKS = 9 + 2;
-// How finely a flight is checked for players in the way, in ticks.
+// How finely a flight is checked for things in the way, in ticks.
 const CHECK_EVERY = 0.25;
 
-type Flight = { path: Point[]; age: number; over: boolean };
+type Flight = { path: FlightPoint[]; age: number; over: boolean; gun: number; own: boolean };
+
+/** What bullets need to know about the world on screen. */
+export type Surroundings = {
+  /** The player's own tick on screen. */
+  ownTick: number;
+  /** The tick of the world on screen. */
+  seenTick: number;
+  /** How many ticks the player is ahead of that world. */
+  lead: number;
+  /** The player, if alive. */
+  self: Circle | undefined;
+  /** Everything else that stops bullets, as on screen. */
+  targets: Target[];
+};
 
 /**
  * Draws every bullet from its first tick alone, by the same rules as the server.
@@ -40,70 +45,83 @@ type Flight = { path: Point[]; age: number; over: boolean };
  * little faster at first.
  */
 export class Bullets {
-  private readonly own = new Map<number, Flight>();
+  private readonly own = new Map<number, Flight & { fired: number }>();
   private readonly others = new Map<number, Flight & { lead: number }>();
   private effects: Effect[] = [];
+  private lastId = 0;
 
   constructor(
     private readonly rules: Rules,
     private readonly selfId: number,
   ) {}
 
-  /** @param tick the player's own tick in which it was fired */
-  fire(tick: number, { x, y, aim }: Player) {
-    const path = this.rules.flight(x, y, aim);
-    this.own.set(tick, { path, age: 0, over: false });
-    this.effects.push({ kind: "shot", x: path[0]?.x ?? x, y: path[0]?.y ?? y, angle: aim });
+  /** @param tick the player's own tick in which they were fired */
+  fire(tick: number, from: Point, angles: number[], gun: number) {
+    for (const angle of angles) {
+      const path = this.rules.flight(from.x, from.y, angle, gun);
+      this.own.set(this.lastId++, { path, age: 0, over: false, gun, own: true, fired: tick });
+    }
+    this.flash(from, angles[0] ?? 0, gun, true);
   }
 
-  /**
-   * @param ownTick the player's own tick on screen
-   * @param seen the bullets of the world on screen, as of the tick `seenTick`
-   * @param lead how many ticks the player is ahead of that world
-   * @param players everyone alive, as on screen
-   */
-  frame(ownTick: number, seen: BulletRecord[], seenTick: number, lead: number, players: Player[]) {
-    const enemies = lead <= COMPENSATED_TICKS ? players.filter((p) => p.id !== this.selfId) : [];
-    for (const [tick, flight] of this.own) {
-      this.fly(flight, ownTick - tick, enemies);
-      if (flight.over) this.own.delete(tick);
+  /** @param seen the bullets of the world on screen */
+  frame(seen: BulletRecord[], { ownTick, seenTick, lead, self, targets }: Surroundings) {
+    const inTheWay = targets.filter((t) => !t.flesh || lead <= COMPENSATED_TICKS);
+    const me = self ? [{ ...self, flesh: true }] : [];
+    for (const [id, flight] of this.own) {
+      // A rock can send a bullet back to its owner.
+      this.fly(flight, ownTick - flight.fired, inTheWay, me);
+      if (flight.over) this.own.delete(id);
     }
 
-    const self = players.filter((p) => p.id === this.selfId);
     const present = new Set<number>();
+    const shooters = new Set<string>();
     for (const bullet of seen) {
       if (bullet.owner === this.selfId) continue;
       present.add(bullet.id);
       const age = modulo(Math.floor(seenTick) - bullet.born, BORN_WRAPS) + (seenTick % 1);
       let flight = this.others.get(bullet.id);
       if (!flight) {
-        flight = { path: this.rules.flight(bullet.x, bullet.y, bullet.angle), age: 0, over: false, lead };
+        const { x, y, angle, gun } = bullet;
+        flight = { path: this.rules.flight(x, y, angle, gun), age: 0, over: false, lead, gun, own: false };
         this.others.set(bullet.id, flight);
-        const [muzzle = bullet] = flight.path;
-        this.effects.push({ kind: "shot", x: muzzle.x, y: muzzle.y, angle: bullet.angle });
+        // All pellets of a shot make one flash and one bang.
+        const shot = `${bullet.owner} ${bullet.born} ${x} ${y}`;
+        if (!shooters.has(shot)) this.flash(bullet, angle, gun, false);
+        shooters.add(shot);
       }
       if (flight.over) continue;
       if (bullet.ended > 0) flight.path.length = Math.min(flight.path.length, bullet.ended + 1);
-      this.fly(flight, age + flight.lead * Math.min(1, age / CATCH_UP_TICKS), self);
+      this.fly(flight, age + flight.lead * Math.min(1, age / CATCH_UP_TICKS), me, []);
     }
     for (const id of this.others.keys()) if (!present.has(id)) this.others.delete(id);
 
     const effects = this.effects;
     this.effects = [];
-    const bullets = [...draw("own", this.own), ...draw("other", this.others)];
-    return { bullets, effects };
+    return { bullets: [...draw("own", this.own), ...draw("other", this.others)], effects };
   }
 
-  /** Moves a bullet on, up to a rock or the first player it touches. */
-  private fly(flight: Flight, to: number, players: Player[]) {
-    const last = flight.path.length - 1;
+  private flash(from: Point, angle: number, gun: number, own: boolean) {
+    const [muzzle = from] = this.rules.flight(from.x, from.y, angle, gun);
+    this.effects.push({ kind: "shot", x: muzzle.x, y: muzzle.y, angle, gun, own });
+  }
+
+  /**
+   * Moves a bullet on, up to a rock or the first thing it touches.
+   *
+   * @param afterBounce what it can hit only after a rock
+   */
+  private fly(flight: Flight, to: number, targets: Target[], afterBounce: Target[]) {
+    const { path, gun, own } = flight;
+    const last = path.length - 1;
     for (let age = flight.age; ; age = Math.min(age + CHECK_EVERY, to, last)) {
-      const at = pointAt(flight.path, age);
-      const hit = players.find((p) => Math.hypot(p.x - at.x, p.y - at.y) < PLAYER_RADIUS);
+      const at = pointAt(path, age);
+      const reachable = path[Math.floor(age)]?.bounced ? [...targets, ...afterBounce] : targets;
+      const hit = reachable.find((t) => Math.hypot(t.x - at.x, t.y - at.y) < t.radius);
       flight.age = Math.max(flight.age, age);
       if (hit || age >= last) {
         flight.over = true;
-        this.effects.push({ kind: hit && !hit.protected ? "hit" : "impact", ...at, angle: angleAt(flight.path, age) });
+        this.effects.push({ kind: hit?.flesh ? "hit" : "impact", ...at, angle: angleAt(path, age), gun, own });
         return;
       }
       if (age >= to) return;
@@ -114,7 +132,12 @@ export class Bullets {
 function draw(owner: string, flights: Map<number, Flight>): Bullet[] {
   return [...flights]
     .filter(([, { over }]) => !over)
-    .map(([id, { path, age }]) => ({ id: `${owner}${id}`, ...pointAt(path, age), angle: angleAt(path, age) }));
+    .map(([id, { path, age, gun }]) => ({
+      id: `${owner}${id}`,
+      ...pointAt(path, age),
+      angle: angleAt(path, age),
+      gun,
+    }));
 }
 
 function pointAt(path: Point[], age: number): Point {

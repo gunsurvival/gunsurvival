@@ -40,7 +40,7 @@ func (g *Game) Receive(p netcode.PlayerID, message []byte)       { g.host.Send(p
 func (g *Game) Apply(_ netcode.PlayerID, input []float64, _ int) { g.applied <- input[0] }
 func (*Game) Step()                                              {}
 
-func (*Game) Capture(s *netcode.Snapshot) {
+func (*Game) Capture(_ netcode.PlayerID, s *netcode.Snapshot) {
 	for id := range uint32(entities) {
 		s.Add(0, id+1, float64(id%100))
 	}

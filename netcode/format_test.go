@@ -63,7 +63,7 @@ func TestSnapshotsMatchFixture(t *testing.T) {
 		{Name: "the acknowledged one is unknown", Ack: 7, Tick: 1012, Entities: []fixtureEntity{player(1, 3000, 0, 1, 75)}},
 		{Name: "nobody", Ack: 1012, Tick: 1014, Entities: []fixtureEntity{}},
 	}}
-	e := snapshotEncoder{player: 1}
+	e := snapshotEncoder{}
 	for i := range got.Cases {
 		c := &got.Cases[i]
 		s := newSnapshot(got.Kinds, c.Tick)
@@ -71,7 +71,7 @@ func TestSnapshotsMatchFixture(t *testing.T) {
 			s.Add(entity.Kind, entity.ID, entity.Values...)
 		}
 		s.sort()
-		s.inputSeqs = map[PlayerID]uint32{1: c.InputSeq}
+		s.inputSeq = c.InputSeq
 		c.Bytes = e.encode(s, c.Ack)
 		// The file holds what a client should get: rounded, and in order.
 		c.Entities = c.Entities[:0:0]
@@ -188,7 +188,7 @@ func BenchmarkSnapshot(b *testing.B) {
 	kinds := testKinds()
 	for _, players := range []int{10, 50, 100, 200} {
 		b.Run(fmt.Sprintf("players=%d", players), func(b *testing.B) {
-			e := snapshotEncoder{player: 1}
+			e := snapshotEncoder{}
 			var bytes int
 			tick := uint32(0)
 			for b.Loop() {

@@ -1,0 +1,179 @@
+package game
+
+import (
+	"math"
+
+	"github.com/mlange-42/ark/ecs"
+
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
+)
+
+// Clients show at most this much around the player, whatever the screen: half a width and
+// half a height. The rest is for what comes into view until the next snapshots.
+const (
+	viewX = 800 + 250
+	viewY = 450 + 250
+	// Sounds come from further away.
+	earshot = 1500
+)
+
+// View is all that one player may know. What is not in it never leaves the server.
+type View struct {
+	Self  *Self // nil while they watch
+	Focus rules.Place
+
+	Players    []SeenPlayer
+	Bullets    []*Bullet
+	Crates     []SeenCrate
+	Graves     []SeenGrave
+	Items      []SeenItem
+	Beasts     []SeenBeast
+	Happenings []SeenHappening
+}
+
+// Self is what only the player themselves gets to know.
+type Self struct {
+	rules.Place
+	rules.Hands
+
+	ID      PlayerID
+	Health  int
+	Painted bool
+	Crowned bool
+	Hidden  bool
+	// Respawn is in ticks, 0 while alive.
+	Respawn int
+}
+
+type SeenPlayer struct {
+	rules.Place
+
+	ID                                 PlayerID
+	Aim                                float64
+	Health                             int
+	Gun                                rules.GunKind
+	Protected, Boxed, Painted, Crowned bool
+}
+
+type SeenCrate struct {
+	Thing
+	rules.Place
+}
+
+type SeenGrave struct {
+	Thing
+	rules.Place
+	Grave
+}
+
+type SeenItem struct {
+	Thing
+	rules.Place
+
+	Kind ItemKind
+	Gun  rules.GunKind
+}
+
+type SeenBeast struct {
+	Thing
+	rules.Place
+
+	Kind   BeastKind
+	Aim    float64
+	Health float64 // as a share
+}
+
+type SeenHappening struct {
+	Thing
+	rules.Place
+
+	What What
+}
+
+// See looks at the world with the eyes of one player.
+func (w *World) See(id PlayerID) *View {
+	viewer := w.seat(id)
+	if viewer == nil {
+		return &View{}
+	}
+	v := &View{Focus: w.focus(viewer)}
+	near := func(at rules.Place) bool {
+		return math.Abs(at.X-v.Focus.X) < viewX && math.Abs(at.Y-v.Focus.Y) < viewY
+	}
+	if viewer.entity != (ecs.Entity{}) {
+		v.Self = w.self(viewer)
+	}
+	for _, s := range w.seats {
+		w.seePlayer(v, viewer, s, near)
+	}
+	for q := w.bullets.Query(); q.Next(); {
+		// Where it began may be far off when it arrives.
+		if b := q.Get(); near(b.From) || near(b.flying.Place) {
+			copied := *b
+			v.Bullets = append(v.Bullets, &copied)
+		}
+	}
+	for q := w.crates.Query(); q.Next(); {
+		if t, at, _ := q.Get(); near(*at) {
+			v.Crates = append(v.Crates, SeenCrate{*t, *at})
+		}
+	}
+	for q := w.graves.Query(); q.Next(); {
+		if t, at, g := q.Get(); near(*at) {
+			v.Graves = append(v.Graves, SeenGrave{*t, *at, *g})
+		}
+	}
+	for q := w.items.Query(); q.Next(); {
+		if t, at, i := q.Get(); near(*at) {
+			v.Items = append(v.Items, SeenItem{*t, *at, i.Kind, i.Held.Gun})
+		}
+	}
+	for q := w.beasts.Query(); q.Next(); {
+		if t, at, b, h := q.Get(); near(*at) {
+			v.Beasts = append(v.Beasts, SeenBeast{*t, *at, b.Kind, b.Aim, float64(h.Now) / float64(h.Max)})
+		}
+	}
+	for q := w.happenings.Query(); q.Next(); {
+		if t, at, h := q.Get(); at.Distance(v.Focus) < earshot {
+			v.Happenings = append(v.Happenings, SeenHappening{*t, *at, h.What})
+		}
+	}
+	return v
+}
+
+func (w *World) self(s *Seat) *Self {
+	p := w.player.Get(s.entity)
+	self := &Self{
+		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
+		Health: w.health.Get(s.entity).Now, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+	}
+	if w.alive(s) {
+		self.Hidden = w.hidden(s) || w.disguised(s)
+	} else {
+		self.Respawn = p.timer
+	}
+	return self
+}
+
+func (w *World) seePlayer(v *View, viewer, s *Seat, near func(rules.Place) bool) {
+	if s == viewer || !w.alive(s) {
+		return
+	}
+	at := *w.place.Get(s.entity)
+	if !near(at) {
+		return
+	}
+	p, hands := w.player.Get(s.entity), w.hands.Get(s.entity)
+	if w.disguised(s) {
+		// The ID is the entity's own, so it looks like any other crate.
+		v.Crates = append(v.Crates, SeenCrate{*w.thing.Get(s.entity), at})
+		return
+	}
+	if w.hidden(s) && (!w.alive(viewer) || at.Distance(v.Focus) > sniffDistance) {
+		return
+	}
+	v.Players = append(v.Players, SeenPlayer{
+		ID: s.ID, Place: at, Aim: hands.Aim, Health: w.health.Get(s.entity).Now, Gun: hands.Held().Gun,
+		Protected: hands.Protected, Boxed: hands.Boxed, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+	})
+}

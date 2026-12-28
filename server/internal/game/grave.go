@@ -1,0 +1,47 @@
+package game
+
+import (
+	"math"
+
+	"github.com/mlange-42/ark/ecs"
+
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
+)
+
+const (
+	graveHealth   = 70
+	graveRadius   = 34
+	graveLifetime = 60 * rules.TickRate
+	hauntedShare  = 0.3 // of graves have spiders in them
+	// Epitaphs is how many inscriptions clients know.
+	Epitaphs = 24
+)
+
+// Grave keeps what its owner carried, until somebody shoots it.
+type Grave struct {
+	Owner   PlayerID
+	Epitaph int
+	loot    []Item
+}
+
+func (w *World) bury(owner PlayerID, at rules.Place, loot []Item) {
+	w.later(func() {
+		e := ecs.NewMap6[Thing, rules.Place, Body, Health, Grave, OnDeath](w.ecs).NewEntity(
+			w.newThing(), &at, &Body{graveRadius}, &Health{graveHealth, graveHealth},
+			&Grave{Owner: owner, Epitaph: w.rng.IntN(Epitaphs), loot: loot}, &OnDeath{(*World).graveBroke})
+		w.lifetime.Add(e, &Lifetime{graveLifetime})
+	})
+}
+
+func (w *World) graveBroke(self ecs.Entity, _ Blame) {
+	at, grave := *w.place.Get(self), w.grave.Get(self)
+	w.happen(CrateBroke, at)
+	w.dropLoot(at, grave.loot)
+	if w.chance(hauntedShare) {
+		for i := range 3 {
+			sin, cos := math.Sincos(float64(i) * 2)
+			w.newBeast(Spider, rules.Place{X: at.X + cos*30, Y: at.Y + sin*30})
+		}
+	}
+	w.remove(self)
+}

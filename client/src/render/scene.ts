@@ -1,31 +1,58 @@
 import { type Application, Container, Sprite } from "pixi.js";
 import type { Bullet } from "../game/bullets";
-import type { Frame } from "../game/match";
-import type { Player, Rules } from "../game/rules";
+import { type Beast, type Crate, type Grave, type Item, type Self, What } from "../game/entities";
+import { type Frame, heldGun } from "../game/match";
+import { PLAYER_RADIUS, type Point, type Rules } from "../game/rules";
+import { BeastView } from "./beast-view";
 import { BulletView } from "./bullet-view";
+import { Bushes } from "./bushes";
 import { Effects } from "./effects";
 import { EntityLayer } from "./entity-layer";
 import { createGround } from "./ground";
-import { PlayerView } from "./player-view";
+import { PaintedScreen, Stains } from "./paint";
+import { type PlayerLook, PlayerView } from "./player-view";
 import type { Textures } from "./textures";
+import { CrateView, GraveView, ItemView } from "./thing-views";
+
+// Everybody sees this much of the world at most, whatever their screen: viewX and viewY in
+// server/internal/game/view.go, which sends no more than a little around it.
+const VIEW = { width: 1600, height: 900 };
+// The camera glides when it changes from one player to another.
+const GLIDE_MS = 160;
+
+/** What people wrote on things: names, and inscriptions on graves. */
+export type Labels = { nameOf(player: number): string; epitaph(owner: number, epitaph: number): string };
 
 /** The world on screen, with the camera on the player's own character. */
 export class Scene {
   private readonly world = new Container();
-  private readonly players: EntityLayer<Player>;
+  private readonly players: EntityLayer<PlayerLook, PlayerView>;
   private readonly bullets: EntityLayer<Bullet>;
+  private readonly crates: EntityLayer<Crate, CrateView>;
+  private readonly graves: EntityLayer<Grave>;
+  private readonly items: EntityLayer<Item>;
+  private readonly beasts: EntityLayer<Beast>;
+  private readonly bushes: Bushes;
   private readonly effects = new Effects();
+  private readonly stains = new Stains();
+  private readonly paintedScreen = new PaintedScreen();
+  private camera: Point | undefined;
+  private shake = 0;
 
   constructor(
     private readonly app: Application,
     textures: Textures,
-    selfId: number,
-    { mapSize, rocks }: Rules,
+    private readonly selfId: number,
+    { mapSize, rocks, bushes }: Rules,
+    private readonly labels: Labels,
   ) {
-    this.players = new EntityLayer(
-      ({ id }) => new PlayerView(id === selfId ? textures.self : textures.enemy, textures.revolver),
-    );
-    this.bullets = new EntityLayer(() => new BulletView(textures.bullet));
+    this.players = new EntityLayer(({ id }) => new PlayerView(textures, id === selfId));
+    this.bullets = new EntityLayer(({ gun }) => new BulletView(textures, gun));
+    this.crates = new EntityLayer(() => new CrateView(textures));
+    this.graves = new EntityLayer(({ owner, epitaph }) => new GraveView(textures, labels.epitaph(owner, epitaph)));
+    this.items = new EntityLayer((item) => new ItemView(textures, item));
+    this.beasts = new EntityLayer(({ kind }) => new BeastView(textures, kind));
+    this.bushes = new Bushes(bushes, textures.bush);
     const rockLayer = new Container();
     for (const { x, y, radius } of rocks) {
       const rock = new Sprite({ texture: textures.rock, anchor: 0.5, position: { x, y } });
@@ -36,21 +63,118 @@ export class Scene {
     // Drawn in this order, bottom first.
     this.world.addChild(
       createGround(mapSize, mapSize, textures.litter),
+      this.stains.root,
+      this.graves.root,
+      this.items.root,
+      this.crates.root,
       this.bullets.root,
+      this.beasts.root,
       this.players.root,
       rockLayer,
+      this.bushes.root,
       this.effects.root,
     );
-    app.stage.addChild(this.world);
+    app.stage.addChild(this.world, this.paintedScreen.root);
   }
 
   /** @param elapsed since the last frame, in milliseconds */
-  draw({ self, players, bullets, effects }: Frame, elapsed: number) {
-    this.players.draw(players, elapsed);
+  draw(frame: Frame, elapsed: number) {
+    const { self, player, crate, grave, item, beast, bullets, camera } = frame;
+    const alive = self && self.health > 0 ? self : undefined;
+    const looks = player.map((p): PlayerLook => ({ ...p, name: this.labels.nameOf(p.id) }));
+    if (alive) looks.push(lookOf(alive));
+    this.players.draw(looks, elapsed);
     this.bullets.draw(bullets, elapsed);
-    for (const effect of effects) this.effects.add(effect);
+    this.crates.draw(crate, elapsed);
+    this.graves.draw(grave, elapsed);
+    this.items.draw(item, elapsed);
+    this.beasts.draw(beast, elapsed);
+    this.show(frame);
+    for (const { id, x, y, painted } of looks) if (painted) this.stains.walk(id, x, y);
+    this.stains.update(elapsed);
     this.effects.update(elapsed);
-    if (self) this.world.pivot.set(self.x, self.y);
-    this.world.position.set(this.app.screen.width / 2, this.app.screen.height / 2);
+    this.bushes.update(alive, elapsed);
+
+    const { width, height } = this.app.screen;
+    this.paintedScreen.update(alive?.painted === 1, width, height, elapsed);
+    this.moveCamera(camera, alive !== undefined, elapsed);
   }
+
+  private show({ effects, happenings, camera }: Frame) {
+    for (const effect of effects) {
+      if (effect.kind === "shot") {
+        this.effects.shot(effect, effect.angle, effect.gun);
+        this.kickNearest(effect);
+      } else if (effect.kind === "hit") this.effects.blood(effect, effect.angle);
+      else this.effects.sparks(effect, effect.angle);
+    }
+    for (const happening of happenings) {
+      switch (happening.what) {
+        case What.Explosion: {
+          this.effects.explosion(happening);
+          const far = Math.hypot(happening.x - camera.x, happening.y - camera.y);
+          this.shake = Math.max(this.shake, 1 - far / 1100);
+          break;
+        }
+        case What.Rustle:
+          this.bushes.rustle(happening);
+          break;
+        case What.Taunt:
+          this.effects.puff(happening, 0x9bc53d);
+          break;
+        case What.CrateHit:
+          this.effects.splinters(happening, 5);
+          this.hitCrate(happening);
+          break;
+        case What.CrateBroke:
+          this.effects.splinters(happening, 22);
+          break;
+        case What.Splat:
+          this.stains.add(happening.x, happening.y, 34);
+          break;
+        case What.Bite:
+          this.effects.blood(happening, Math.random() * 6);
+          break;
+        case What.Death:
+          this.effects.confetti(happening);
+          break;
+      }
+    }
+  }
+
+  /** The gun of whoever stands at the muzzle jumps back. */
+  private kickNearest({ x, y, own }: Point & { own: boolean }) {
+    if (own) {
+      this.players.get(this.selfId)?.fire();
+      return;
+    }
+    this.players.each((view) => {
+      if (Math.hypot(view.root.x - x, view.root.y - y) < PLAYER_RADIUS * 1.6) view.fire();
+    });
+  }
+
+  private hitCrate({ x, y }: Point) {
+    this.crates.each((view) => {
+      if (Math.hypot(view.root.x - x, view.root.y - y) < 12) view.hit();
+    });
+  }
+
+  private moveCamera(to: Point, alive: boolean, elapsed: number) {
+    const { width, height } = this.app.screen;
+    const at = this.camera ?? to;
+    // One's own character stays in the middle, or aiming would be off.
+    const near = Math.hypot(to.x - at.x, to.y - at.y) < 60;
+    const part = alive && near ? 1 : 1 - Math.exp(-elapsed / GLIDE_MS);
+    this.camera = { x: at.x + (to.x - at.x) * part, y: at.y + (to.y - at.y) * part };
+    this.shake = Math.max(0, this.shake - elapsed / 450);
+    const jolt = this.shake ** 2 * 26;
+    this.world.pivot.set(this.camera.x, this.camera.y);
+    this.world.scale.set(Math.max(width / VIEW.width, height / VIEW.height));
+    this.world.position.set(width / 2 + (Math.random() - 0.5) * jolt, height / 2 + (Math.random() - 0.5) * jolt);
+  }
+}
+
+/** The player themselves, drawn like the others. Their name they know. */
+function lookOf(self: Self): PlayerLook {
+  return { ...self, gun: heldGun(self), name: "" };
 }

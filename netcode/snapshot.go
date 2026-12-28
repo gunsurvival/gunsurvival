@@ -17,14 +17,13 @@ type entity struct {
 	values []uint32 // raw, one for each field of the kind
 }
 
-// Snapshot is one moment of the world. It never changes once the simulation has
-// filled it, so all clients share it.
+// Snapshot is one moment of the world as one player may know it.
 type Snapshot struct {
 	kinds    []Kind
 	tick     uint32
 	entities [][]entity // by kind, ordered by ID
-	// inputSeqs is the last input of each player that the snapshot includes.
-	inputSeqs map[PlayerID]uint32
+	// inputSeq is the player's last input that the snapshot includes.
+	inputSeq uint32
 }
 
 func newSnapshot(kinds []Kind, tick uint32) *Snapshot {
@@ -55,9 +54,8 @@ func (s *Snapshot) sort() {
 // snapshot that client is known to have. A lost snapshot is never sent again; the
 // next one simply differs in more places.
 type snapshotEncoder struct {
-	player PlayerID
-	sent   [keptSnapshots]*Snapshot
-	next   int
+	sent [keptSnapshots]*Snapshot
+	next int
 }
 
 // encode writes: tick, how many ticks older the base is (0 for none), the player's own
@@ -75,7 +73,7 @@ func (e *snapshotEncoder) encode(s *Snapshot, ack uint32) []byte {
 	} else {
 		w.number(s.tick - base.tick)
 	}
-	w.number(s.inputSeqs[e.player])
+	w.number(s.inputSeq)
 	for kind, k := range s.kinds {
 		var old []entity
 		if base != nil {

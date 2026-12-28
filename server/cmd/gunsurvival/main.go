@@ -21,7 +21,7 @@ import (
 func main() {
 	addr := flag.String("addr", ":8787", "listen address: TCP for the page and WebSocket, UDP for WebTransport")
 	static := flag.String("static", "", "directory with the built client (empty: do not serve it)")
-	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements") //nolint:gosec // any number will do
+	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	if err := run(log, *addr, *static, uint32(*seed)); err != nil { //nolint:gosec // any number will do

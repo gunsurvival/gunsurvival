@@ -22,16 +22,19 @@ type inputJSON struct {
 	Aim    float64 `json:"aim"`
 	Shoot  bool    `json:"shoot"`
 	Reload bool    `json:"reload"`
+	Swap   bool    `json:"swap"`
 }
 
 type fixture struct {
 	Seed  uint32       `json:"seed"`
 	Rocks [][3]float64 `json:"rocks"`
-	Start [2]float64   `json:"start"`
+	// Crates stand there during Play.
+	Crates [][2]float64 `json:"crates"`
+	Start  [2]float64   `json:"start"`
 	// Play is one player's session; after each part they are as in Players.
 	Play    []inputJSON `json:"play"`
-	Players [][]float64 `json:"players"` // x, y, health, ammo, wait, reloading, protected
-	Shots   []int       `json:"shots"`   // so far
+	Players [][]float64 `json:"players"` // the numbers of cmd/rules
+	Angles  []float64   `json:"angles"`  // of every bullet
 	Flights []flight    `json:"flights"`
 }
 
@@ -39,7 +42,8 @@ type flight struct {
 	X     float64      `json:"x"`
 	Y     float64      `json:"y"`
 	Angle float64      `json:"angle"`
-	Path  [][2]float64 `json:"path"`
+	Gun   GunKind      `json:"gun"`
+	Path  [][3]float64 `json:"path"` // x, y, bounced
 }
 
 // The client's rules.test.ts replays the same file with its WebAssembly copy of this
@@ -53,40 +57,46 @@ func TestRulesMatchFixture(t *testing.T) {
 		Start: [2]float64{rock.X - rock.Radius - 100, rock.Y + 5},
 		Play: []inputJSON{
 			{Ticks: 90, MoveX: 1, Aim: 0.5},                            // into the rock and around it
-			{Ticks: 200, MoveX: -0.3, MoveY: 30, Aim: -2, Shoot: true}, // empties the gun and reloads
+			{Ticks: 200, MoveX: -0.3, MoveY: 30, Aim: -2, Shoot: true}, // empties the revolver and reloads
+			{Ticks: 1, Swap: true},
+			{Ticks: 120, Aim: 1, Shoot: true}, // the shotgun, slower and in a cone
 			{Ticks: 1, Reload: true},
-			{Ticks: 30, Shoot: true},
+			{Ticks: 400, MoveX: 1, Shoot: true}, // until there is no spare ammo either
 			{Ticks: 1500, MoveX: -1, MoveY: -1}, // into the corner
 		},
 	}
 	for _, r := range m.Rocks {
 		got.Rocks = append(got.Rocks, [3]float64{r.X, r.Y, r.Radius})
 	}
-	p := NewPlayer(got.Start[0], got.Start[1])
-	p.Protected = true
-	shots := 0
+	at := Place{got.Start[0], got.Start[1]}
+	m.Crates = []Place{{at.X - 30, at.Y + 300}, {at.X + 200, at.Y + 400}}
+	for _, c := range m.Crates {
+		got.Crates = append(got.Crates, [2]float64{c.X, c.Y})
+	}
+	h := NewHands()
+	h.Protected = true
+	h.Slots[1] = Held{Gun: Shotgun, Loaded: 2, Spare: 4}
 	for _, in := range got.Play {
 		for range in.Ticks {
-			if p.Step(Input{MoveX: in.MoveX, MoveY: in.MoveY, Aim: in.Aim, Shoot: in.Shoot, Reload: in.Reload}, m) {
-				shots++
+			fired := Step(&at, &h, Input{MoveX: in.MoveX, MoveY: in.MoveY, Aim: in.Aim, Shoot: in.Shoot, Reload: in.Reload, Swap: in.Swap}, m)
+			for i := range fired {
+				got.Angles = append(got.Angles, h.PelletAngle(i))
 			}
 		}
-		got.Players = append(got.Players, []float64{
-			p.X, p.Y, float64(p.Health), float64(p.Ammo), float64(p.Wait), number(p.Reloading), number(p.Protected),
-		})
-		got.Shots = append(got.Shots, shots)
+		got.Players = append(got.Players, numbers(at, &h))
 	}
 	for _, f := range []flight{
-		{X: rock.X - 400, Y: rock.Y + 20, Angle: 0},                   // bounces
-		{X: rock.X, Y: rock.Y - rock.Radius - 40, Angle: math.Pi / 2}, // starts at a rock
-		{X: 60, Y: 60, Angle: -2.5},                                   // leaves the map
-		{X: 1500, Y: 1500, Angle: 1},
+		{X: rock.X - 400, Y: rock.Y + 20, Angle: 0, Gun: Revolver},                   // bounces
+		{X: rock.X - 400, Y: rock.Y + 20, Angle: 0, Gun: Bazooka},                    // does not
+		{X: rock.X, Y: rock.Y - rock.Radius - 40, Angle: math.Pi / 2, Gun: Revolver}, // starts at a rock
+		{X: 60, Y: 60, Angle: -2.5, Gun: AWP},                                        // leaves the map
+		{X: 1500, Y: 1500, Angle: 1, Gun: AWP},
 	} {
-		b := NewBullet(f.X, f.Y, f.Angle)
-		f.Path = [][2]float64{{b.X, b.Y}}
+		b := NewBullet(Place{f.X, f.Y}, f.Angle, f.Gun)
+		f.Path = [][3]float64{{b.X, b.Y, 0}}
 		for flying := true; flying; {
 			flying = b.Step(m)
-			f.Path = append(f.Path, [2]float64{b.X, b.Y})
+			f.Path = append(f.Path, [3]float64{b.X, b.Y, number(b.Bounced)})
 		}
 		got.Flights = append(got.Flights, f)
 	}
@@ -161,44 +171,67 @@ func number(b bool) float64 {
 	return 0
 }
 
+func numbers(at Place, h *Hands) []float64 {
+	n := append(make([]float64, 0, 15), at.X, at.Y, h.Aim, float64(h.Slot), float64(h.Wait), number(h.Reloading), float64(h.Shots), number(h.Protected), number(h.Boxed))
+	for _, held := range h.Slots {
+		n = append(n, float64(held.Gun), float64(held.Loaded), float64(held.Spare))
+	}
+	return n
+}
+
 func TestNobodyEntersARock(t *testing.T) {
 	t.Parallel()
 	m := NewMap(fixtureSeed)
-	p := NewPlayer(PlayerRadius, PlayerRadius)
+	at, h := Place{PlayerRadius, PlayerRadius}, NewHands()
 	angle := 0.7
 	for tick := range 60 * TickRate {
 		if tick%200 == 0 {
 			angle += 2.4
 		}
-		p.Step(Input{MoveX: math.Cos(angle), MoveY: math.Sin(angle)}, m)
-		if !m.Free(p.X, p.Y, PlayerRadius-1e-6) {
-			t.Fatalf("inside a rock at %v, %v", p.X, p.Y)
+		Step(&at, &h, Input{MoveX: math.Cos(angle), MoveY: math.Sin(angle)}, m)
+		if !m.Free(at, PlayerRadius-1e-6) {
+			t.Fatalf("inside a rock at %v", at)
 		}
-		if p.X < PlayerRadius || p.Y < PlayerRadius || p.X > m.Size-PlayerRadius || p.Y > m.Size-PlayerRadius {
-			t.Fatalf("outside the map at %v, %v", p.X, p.Y)
+		if at.X < PlayerRadius || at.Y < PlayerRadius || at.X > m.Size-PlayerRadius || at.Y > m.Size-PlayerRadius {
+			t.Fatalf("outside the map at %v", at)
 		}
 	}
 }
 
 func TestDiagonalIsNotFaster(t *testing.T) {
 	t.Parallel()
-	m := NewMap(0)
-	p := NewPlayer(1000, 1000)
+	at, h := Place{1000, 1000}, NewHands()
 	for range TickRate {
-		p.Step(Input{MoveX: 50, MoveY: 50}, m)
+		Step(&at, &h, Input{MoveX: 50, MoveY: 50}, NewMap(0))
 	}
-	if d := math.Hypot(p.X-1000, p.Y-1000); math.Abs(d-PlayerSpeed) > 1e-6 {
+	if d := at.Distance(Place{1000, 1000}); math.Abs(d-PlayerSpeed) > 1e-6 {
 		t.Fatalf("moved %v in one second, want %v", d, PlayerSpeed)
 	}
 }
 
-func TestDeadPlayersDoNothing(t *testing.T) {
+func TestShootingThrowsOffTheCrateFirst(t *testing.T) {
 	t.Parallel()
-	p := NewPlayer(1000, 1000)
-	p.Health = 0
-	before := p
-	if p.Step(Input{MoveX: 1, Aim: 1, Shoot: true}, NewMap(0)) || p != before {
-		t.Fatalf("a dead player acted: %+v", p)
+	at, h, m := Place{1000, 1000}, NewHands(), NewMap(0)
+	h.Boxed = true
+	if fired := Step(&at, &h, Input{Shoot: true}, m); fired != 0 || h.Boxed {
+		t.Fatalf("fired %d, boxed %v", fired, h.Boxed)
+	}
+	for tick := range unboxTicks {
+		if fired := Step(&at, &h, Input{Shoot: true}, m); (fired > 0) != (tick == unboxTicks-1) {
+			t.Fatalf("fired %d in tick %d", fired, tick)
+		}
+	}
+}
+
+func TestEveryGunIsWithinLimits(t *testing.T) {
+	t.Parallel()
+	for gun := Revolver; gun < gunKinds; gun++ {
+		if s := gun.Stats(); s.Life > MaxLife || s.Pellets > MaxPellets || s.Pellets == 0 || s.Pace == 0 || s.Magazine > 255 || s.Reload > 255 {
+			t.Errorf("gun %d: %+v", gun, s)
+		}
+	}
+	if GunKind(99).Stats() != NoGun.Stats() || GunKind(-1).Stats() != NoGun.Stats() {
+		t.Error("an unknown gun is not harmless")
 	}
 }
 
@@ -206,10 +239,11 @@ func TestEveryMapHasRoom(t *testing.T) {
 	t.Parallel()
 	for seed := range uint32(200) {
 		m := NewMap(seed + 1)
-		for i, a := range m.Rocks {
-			for _, b := range m.Rocks[i+1:] {
-				if gap := math.Hypot(a.X-b.X, a.Y-b.Y) - a.Radius - b.Radius; gap < 2*PlayerRadius {
-					t.Fatalf("seed %d: only %v between two rocks", seed+1, gap)
+		solid := append(m.Rocks, m.Spots...) //nolint:gocritic // both are thrown away
+		for i, a := range solid {
+			for _, b := range solid[i+1:] {
+				if gap := a.Distance(b.Place) - a.Radius - b.Radius; gap < 2*PlayerRadius {
+					t.Fatalf("seed %d: only %v between two solid things", seed+1, gap)
 				}
 			}
 		}

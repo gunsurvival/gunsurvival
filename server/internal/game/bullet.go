@@ -1,74 +1,109 @@
 package game
 
-import "github.com/gunsurvival/gunsurvival/server/internal/rules"
+import (
+	"github.com/mlange-42/ark/ecs"
 
-// lingerTicks is how long a bullet stays listed after its end. Without it, players would
-// never hear of a shot at close range that begins and ends between two snapshots.
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
+)
+
+// lingerTicks is how long something short stays listed. Without it, players would never
+// hear of a shot at close range that begins and ends between two snapshots.
 const lingerTicks = 12
-
-type BulletID uint32
 
 // Bullet flies the same way on every client, so where and when it began says it all.
 type Bullet struct {
-	ID    BulletID
-	Owner PlayerID
-	// X, Y and Angle are what [rules.NewBullet] got.
-	X, Y, Angle float64
-	Born        uint32 // tick
+	ID uint32
+	// From and Angle are what [rules.NewBullet] got.
+	From  rules.Place
+	Angle float64
+	By    Blame
+	Born  uint32 // tick
 	// Ended is how many ticks it flew, 0 while it still does.
 	Ended uint32
 
-	flying rules.Bullet
+	flying  rules.Bullet
+	shooter ecs.Entity
 	// behind is how old the world was on the shooter's screen. The bullet flies through that
 	// world to its end, so what looks like a hit there is one.
 	behind uint32
 }
 
-func (w *World) shoot(p *Player, behind int) {
-	w.nextBullet++
-	w.bullets = append(w.bullets, &Bullet{
-		ID: w.nextBullet, Owner: p.ID,
-		X: p.X, Y: p.Y, Angle: p.Aim,
-		Born:   w.tick,
-		flying: rules.NewBullet(p.X, p.Y, p.Aim),
-		behind: uint32(max(0, min(behind, maxBehind))),
+func (w *World) shoot(shooter ecs.Entity, from rules.Place, angle float64, gun rules.GunKind, by Blame, behind int) {
+	w.later(func() {
+		w.bullet.NewEntity(&Bullet{
+			ID: w.newThing().ID, From: from, Angle: angle, By: by, Born: w.tick,
+			flying: rules.NewBullet(from, angle, gun), shooter: shooter,
+			behind: uint32(max(0, min(behind, maxBehind))),
+		})
 	})
 }
 
 func (w *World) stepBullets() {
-	left := w.bullets[:0]
-	for _, b := range w.bullets {
-		age := w.tick - b.Born
+	var flying []ecs.Entity
+	for q := w.bullets.Query(); q.Next(); {
+		switch b := q.Get(); {
 		// It was born in this tick at the muzzle, and flies from the next one on.
-		if b.Ended == 0 && age > 0 && !w.fly(b) {
-			b.Ended = age
-		}
-		if b.Ended == 0 || age < b.Ended+lingerTicks {
-			left = append(left, b)
+		case b.Ended == 0 && b.Born < w.tick:
+			flying = append(flying, q.Entity())
+		case b.Ended > 0 && w.tick >= b.Born+b.Ended+lingerTicks:
+			w.remove(q.Entity())
+		default: // just born, or over and still listed
 		}
 	}
-	clear(w.bullets[len(left):])
-	w.bullets = left
+	for _, e := range flying {
+		if b := w.bullet.Get(e); !w.fly(b) {
+			b.Ended = w.tick - b.Born
+		}
+	}
 }
 
 // fly moves a bullet on by one tick, and tells whether it is still flying.
 func (w *World) fly(b *Bullet) bool {
-	fromX, fromY := b.flying.X, b.flying.Y
+	from, bounced := b.flying.Place, b.flying.Bounced
 	flying := b.flying.Step(w.Map)
-	var hit *Player
+	stepX, stepY := b.flying.X-from.X, b.flying.Y-from.Y
+
+	var hit ecs.Entity
 	first := 2.0
-	for _, p := range w.players {
-		if p.ID == b.Owner || p.Health == 0 {
+	for q := w.targets.Query(); q.Next(); {
+		at, body, health := q.Get()
+		// Nobody hits themselves, unless a rock sends the bullet back.
+		if health.Now == 0 || q.Entity() == b.shooter && !bounced {
 			continue
 		}
-		at := p.at(w.tick - min(b.behind, w.tick))
-		if t := rules.Meets(fromX, fromY, b.flying.X-fromX, b.flying.Y-fromY, at.x, at.y, rules.PlayerRadius); t < first {
-			hit, first = p, t
+		then := *at
+		if trail := w.trail.Get(q.Entity()); trail != nil && q.Entity() != b.shooter {
+			then = trail.at(w.tick - min(b.behind, w.tick))
+		}
+		if t := rules.Meets(from, stepX, stepY, rules.Circle{Place: then, Radius: body.Radius}); t < first {
+			hit, first = q.Entity(), t
 		}
 	}
-	if hit == nil {
-		return flying
+
+	stats := b.By.Gun.Stats()
+	end := b.flying.Place
+	if first <= 1 {
+		flying = false
+		end = rules.Place{X: from.X + stepX*first, Y: from.Y + stepY*first}
 	}
-	hit.hurt(rules.Revolver.Damage)
-	return false
+	switch {
+	case flying:
+	case stats.Blast > 0:
+		w.explode(end, stats.Blast, stats.Damage, b.By)
+	case first <= 1:
+		by := b.By
+		if bounced && by.Cause == ByBullet {
+			by.Cause = ByRicochet
+		}
+		if p := w.player.Get(hit); p != nil && stats.Paints {
+			p.painted = paintedTicks
+			w.happen(Splat, end)
+		}
+		if shot := w.onShot.Get(hit); shot != nil {
+			shot.React(w, hit, by)
+		}
+		w.hurt(hit, stats.Damage, by)
+	default: // fell to the ground, or into a rock
+	}
+	return flying
 }

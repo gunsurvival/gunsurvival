@@ -6,6 +6,7 @@ tool google.golang.org/protobuf/cmd/protoc-gen-go
 
 require (
 	github.com/gunsurvival/gunsurvival/netcode v0.0.0
+	github.com/mlange-42/ark v0.8.4
 	google.golang.org/protobuf v1.36.12
 )
 

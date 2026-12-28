@@ -8,11 +8,19 @@ export interface EntityView<State> {
 }
 
 /** Keeps one view for every entity of a kind: adds new ones, removes those that are gone. */
-export class EntityLayer<State extends { id: number | string }> {
+export class EntityLayer<State extends { id: number | string }, View extends EntityView<State> = EntityView<State>> {
   readonly root = new Container();
-  private readonly views = new Map<number | string, EntityView<State>>();
+  private readonly views = new Map<number | string, View>();
 
-  constructor(private readonly createView: (state: State) => EntityView<State>) {}
+  constructor(private readonly createView: (state: State) => View) {}
+
+  get(id: number | string): View | undefined {
+    return this.views.get(id);
+  }
+
+  each(visit: (view: View) => void) {
+    for (const view of this.views.values()) visit(view);
+  }
 
   draw(states: State[], elapsed: number) {
     const present = new Set(states.map((state) => state.id));

@@ -102,7 +102,7 @@ func (r *Room) read(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32)
 }
 
 func write(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32) error {
-	encoder := snapshotEncoder{player: s.player}
+	encoder := snapshotEncoder{}
 	for {
 		select {
 		case <-ctx.Done():

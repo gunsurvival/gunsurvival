@@ -1,0 +1,138 @@
+package game
+
+import (
+	"cmp"
+	"slices"
+
+	"github.com/mlange-42/ark/ecs"
+
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
+)
+
+type PlayerID uint32
+
+// crownStreak is how many kills in one life make somebody the leader.
+const crownStreak = 3
+
+// Seat is somebody who is connected. They watch until they play.
+type Seat struct {
+	ID     PlayerID
+	Name   string
+	Kills  int
+	Streak int // kills since the last death
+
+	entity ecs.Entity // zero while they watch
+	// watching is who the camera follows while the player is dead or watches.
+	watching PlayerID
+}
+
+// News is a death, for everyone to laugh at.
+type News struct {
+	Victim PlayerID
+	By     Blame
+	// Dethroned tells that the victim wore the crown.
+	Dethroned bool
+}
+
+func (w *World) Seats() []*Seat { return w.seats }
+
+// Leader wears the crown, 0 for nobody.
+func (w *World) Leader() PlayerID { return w.leader }
+
+// TakeNews returns what happened since the last call.
+func (w *World) TakeNews() (news []News, rosterChanged bool) {
+	news, rosterChanged = w.news, w.rosterChanged
+	w.news, w.rosterChanged = nil, false
+	return news, rosterChanged
+}
+
+// Join gives somebody a seat to watch from.
+func (w *World) Join(id PlayerID) {
+	if i, taken := w.find(id); !taken {
+		w.seats = slices.Insert(w.seats, i, &Seat{ID: id})
+		w.rosterChanged = true
+	}
+}
+
+// Leave takes the player out of the world. What they carried stays behind.
+func (w *World) Leave(id PlayerID) {
+	i, ok := w.find(id)
+	if !ok {
+		return
+	}
+	s := w.seats[i]
+	if w.alive(s) {
+		w.dropLoot(*w.place.Get(s.entity), w.lootOf(s.entity))
+	}
+	w.seats = slices.Delete(w.seats, i, i+1)
+	if s.entity != (ecs.Entity{}) {
+		w.remove(s.entity)
+	}
+	w.flush()
+	w.crown()
+	w.rosterChanged = true
+}
+
+// Play puts somebody who watches into the world.
+func (w *World) Play(id PlayerID, name string) {
+	i, ok := w.find(id)
+	if !ok || w.seats[i].entity != (ecs.Entity{}) {
+		return
+	}
+	s := w.seats[i]
+	s.Name = name
+	s.entity = w.newPlayer(s)
+	w.rosterChanged = true
+}
+
+func (w *World) find(id PlayerID) (int, bool) {
+	return slices.BinarySearchFunc(w.seats, id, func(s *Seat, id PlayerID) int { return cmp.Compare(s.ID, id) })
+}
+
+func (w *World) seat(id PlayerID) *Seat {
+	if i, ok := w.find(id); ok {
+		return w.seats[i]
+	}
+	return nil
+}
+
+func (w *World) alive(s *Seat) bool {
+	return s != nil && s.entity != (ecs.Entity{}) && w.health.Get(s.entity).Now > 0
+}
+
+// crown finds the leader: the longest streak, and whoever had it first.
+func (w *World) crown() {
+	best := crownStreak - 1
+	if s := w.seat(w.leader); s != nil && s.Streak > best {
+		best = s.Streak
+	} else {
+		w.leader = 0
+	}
+	for _, s := range w.seats {
+		if s.Streak > best {
+			best, w.leader = s.Streak, s.ID
+		}
+	}
+}
+
+func (w *World) focus(s *Seat) rules.Place {
+	if w.alive(s) {
+		return *w.place.Get(s.entity)
+	}
+	// Watch whoever killed them, or else the leader, or anybody.
+	for _, id := range []PlayerID{s.watching, w.leader} {
+		if other := w.seat(id); other != nil && w.alive(other) {
+			return *w.place.Get(other.entity)
+		}
+	}
+	if s.entity != (ecs.Entity{}) {
+		return *w.place.Get(s.entity)
+	}
+	for _, other := range w.seats {
+		if w.alive(other) {
+			s.watching = other.ID
+			return *w.place.Get(other.entity)
+		}
+	}
+	return rules.Place{X: w.Map.Size / 2, Y: w.Map.Size / 2}
+}

@@ -46,8 +46,9 @@ type Simulation interface {
 	Apply(p PlayerID, input []float64, behind int)
 	// Step moves everything else on by one tick.
 	Step()
-	// Capture adds everything players can see to s.
-	Capture(s *Snapshot)
+	// Capture adds to s what this player may know. What it leaves out never reaches their
+	// computer, so no cheat can show it.
+	Capture(p PlayerID, s *Snapshot)
 }
 
 // Realtime describes a simulation to the room and to the clients.
@@ -131,14 +132,11 @@ func (r *Room) step() {
 		return
 	}
 
-	snapshot := newSnapshot(r.realtime.Entities, r.tick)
-	r.sim.Capture(snapshot)
-	snapshot.sort()
-	snapshot.inputSeqs = make(map[PlayerID]uint32, len(r.seats))
 	for _, s := range r.seats {
-		snapshot.inputSeqs[s.player] = s.inputs.seq
-	}
-	for _, s := range r.seats {
+		snapshot := newSnapshot(r.realtime.Entities, r.tick)
+		r.sim.Capture(s.player, snapshot)
+		snapshot.sort()
+		snapshot.inputSeq = s.inputs.seq
 		select {
 		case <-s.snapshots:
 		default:

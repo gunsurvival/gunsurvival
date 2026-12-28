@@ -1,101 +1,250 @@
 // Package game is the simulation: everything that only the server decides, around the
 // rules that clients share. It knows nothing about networking, clocks or goroutines: the
 // same seed and inputs always produce the same world.
+//
+// It is an entity component system on Ark. components.go has the vocabulary, each kind of
+// thing has a file with what it is made of and how it reacts, and World.Step runs the
+// systems in a fixed order.
+//
+// Entities may not be added or removed while a query runs, and doing so moves the
+// components of others in memory. So systems and reactions leave both to World.later.
 package game
 
 import (
-	"cmp"
-	"math"
 	"math/rand/v2"
-	"slices"
+
+	"github.com/mlange-42/ark/ecs"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
 // World is not safe for concurrent use.
 type World struct {
+	stores
+	filters
+
 	Map  *rules.Map
 	Seed uint32
 
-	rng        *rand.Rand
-	tick       uint32    // the one being played: Apply for everyone, then Step
-	players    []*Player // ordered by ID, so iteration is deterministic
-	bullets    []*Bullet // ordered by ID
-	nextBullet BulletID
+	ecs    *ecs.World
+	rng    *rand.Rand
+	tick   uint32  // the one being played: Apply for everyone, then Step
+	lastID uint32  // of a Thing
+	seats  []*Seat // ordered by player, so iteration is deterministic
+	leader PlayerID
+	queue  []func()
+	news   []News
+
+	rosterChanged bool
 }
 
 // NewWorld has the map of that seed. See [rules.NewMap] for seed 0.
 func NewWorld(seed uint32) *World {
-	return &World{
+	entities := ecs.NewWorld()
+	w := &World{
+		stores: newStores(entities), filters: newFilters(entities),
 		Map: rules.NewMap(seed), Seed: seed,
-		rng:  rand.New(rand.NewPCG(uint64(seed), 1)), //nolint:gosec // where to spawn is no secret
+		ecs:  entities,
+		rng:  rand.New(rand.NewPCG(uint64(seed), 1)), //nolint:gosec // nothing secret comes from it
 		tick: 1,
 	}
-}
-
-func (w *World) Players() []*Player { return w.players }
-
-func (w *World) Bullets() []*Bullet { return w.bullets }
-
-// AddPlayer puts a new player in the world. Does nothing if id is taken.
-func (w *World) AddPlayer(id PlayerID) {
-	i, taken := w.find(id)
-	if taken {
-		return
-	}
-	p := &Player{ID: id}
-	w.spawn(p)
-	w.players = slices.Insert(w.players, i, p)
-}
-
-func (w *World) RemovePlayer(id PlayerID) {
-	if i, ok := w.find(id); ok {
-		w.players = slices.Delete(w.players, i, i+1)
-	}
-}
-
-// Apply plays what the player did in one tick. A player moves only through inputs,
-// never between them, so a client that replays its inputs gets the same result.
-// Inputs come from untrusted clients: non-finite numbers are ignored and the movement
-// vector is capped at length 1. The player saw the world as it was behind ticks ago.
-func (w *World) Apply(id PlayerID, in rules.Input, behind int) {
-	i, ok := w.find(id)
-	if !ok || !finite(in.MoveX) || !finite(in.MoveY) || !finite(in.Aim) {
-		return
-	}
-	if p := w.players[i]; p.Step(in, w.Map) {
-		w.shoot(p, behind)
-	}
+	w.populate(true)
+	w.layOutCrates()
+	return w
 }
 
 // Step advances everything but the players' own actions by one tick.
 func (w *World) Step() {
-	for _, p := range w.players {
-		w.countDown(p)
-		p.remember(w.tick)
+	for _, system := range []func(){
+		w.think,
+		w.stepPlayers,
+		w.touch,
+		w.remember,
+		w.stepBullets,
+		w.age,
+		func() { w.populate(false) },
+	} {
+		system()
+		w.flush()
 	}
-	w.stepBullets()
+	w.layOutCrates()
 	w.tick++
 }
 
-func (w *World) countDown(p *Player) {
-	if p.timer == 0 {
-		return
-	}
-	p.timer--
-	switch {
-	case p.timer > 0:
-	case p.Health == 0:
-		w.spawn(p)
-	default:
-		p.Protected = false
+// later runs f as soon as no query is running.
+func (w *World) later(f func()) { w.queue = append(w.queue, f) }
+
+func (w *World) flush() {
+	for len(w.queue) > 0 {
+		queue := w.queue
+		w.queue = nil
+		for _, f := range queue {
+			f()
+		}
 	}
 }
 
-func (w *World) find(id PlayerID) (int, bool) {
-	return slices.BinarySearchFunc(w.players, id, func(p *Player, id PlayerID) int {
-		return cmp.Compare(p.ID, id)
+// remove is for reactions. Removing something twice is fine.
+func (w *World) remove(e ecs.Entity) {
+	w.later(func() {
+		if w.ecs.Alive(e) {
+			w.ecs.RemoveEntity(e)
+		}
 	})
 }
 
-func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func (w *World) newThing() *Thing {
+	w.lastID++
+	return &Thing{ID: w.lastID}
+}
+
+func (w *World) think() {
+	var minds []ecs.Entity
+	for q := w.minds.Query(); q.Next(); {
+		minds = append(minds, q.Entity())
+	}
+	for _, e := range minds {
+		w.mind.Get(e).Think(w, e)
+	}
+}
+
+func (w *World) touch() {
+	type contact struct{ thing, player ecs.Entity }
+	var contacts []contact
+	for q := w.touchables.Query(); q.Next(); {
+		at, body, _ := q.Get()
+		for _, s := range w.seats {
+			if w.alive(s) && w.place.Get(s.entity).Distance(*at) < body.Radius+rules.PlayerRadius {
+				contacts = append(contacts, contact{q.Entity(), s.entity})
+			}
+		}
+	}
+	for _, c := range contacts {
+		w.onTouch.Get(c.thing).React(w, c.thing, c.player)
+	}
+	for _, s := range w.seats {
+		if s.entity != (ecs.Entity{}) {
+			w.player.Get(s.entity).using = false // a key press is for what lies here now
+		}
+	}
+}
+
+func (w *World) remember() {
+	for q := w.trails.Query(); q.Next(); {
+		at, trail := q.Get()
+		trail.remember(w.tick, *at)
+	}
+}
+
+func (w *World) age() {
+	for q := w.mortals.Query(); q.Next(); {
+		life := q.Get()
+		life.Ticks--
+		if life.Ticks <= 0 {
+			w.remove(q.Entity())
+		}
+	}
+}
+
+// hurt takes health, and runs the target's own reaction to its death.
+func (w *World) hurt(target ecs.Entity, damage int, by Blame) {
+	health := w.health.Get(target)
+	if health == nil || health.Now == 0 {
+		return
+	}
+	if h := w.hands.Get(target); h != nil {
+		if h.Protected {
+			return
+		}
+		if h.Boxed { // the crate takes the first hit
+			h.Boxed = false
+			w.happen(CrateBroke, *w.place.Get(target))
+			return
+		}
+		w.player.Get(target).noise = hurtNoise
+	}
+	health.Now = max(0, health.Now-damage)
+	if health.Now > 0 {
+		return
+	}
+	if death := w.onDeath.Get(target); death != nil {
+		react := death.React
+		w.later(func() {
+			if w.ecs.Alive(target) {
+				react(w, target, by)
+			}
+		})
+	}
+}
+
+// explode hurts everything around, less with the distance.
+func (w *World) explode(at rules.Place, radius float64, damage int, by Blame) {
+	w.happen(Explosion, at)
+	by.Cause = ByBlast
+	type victim struct {
+		entity ecs.Entity
+		damage int
+	}
+	var victims []victim
+	for q := w.targets.Query(); q.Next(); {
+		place, body, _ := q.Get()
+		if d := max(0, place.Distance(at)-body.Radius); d < radius {
+			victims = append(victims, victim{q.Entity(), int(float64(damage) * (1 - 0.7*d/radius))})
+		}
+	}
+	for _, v := range victims {
+		w.hurt(v.entity, v.damage, by)
+	}
+}
+
+// layOutCrates tells the rules where solid things stand. A player who plays crate
+// is as solid as one, or walking into them would tell.
+func (w *World) layOutCrates() {
+	w.Map.Crates = w.Map.Crates[:0]
+	for q := w.crates.Query(); q.Next(); {
+		_, at, _ := q.Get()
+		w.Map.Crates = append(w.Map.Crates, *at)
+	}
+	for _, s := range w.seats {
+		if w.disguised(s) {
+			w.Map.Crates = append(w.Map.Crates, *w.place.Get(s.entity))
+		}
+	}
+}
+
+// chance is true in that share of cases.
+func (w *World) chance(share float64) bool { return w.rng.Float64() < share }
+
+// freePlace is not in anything solid, and as far from living players as a few tries find.
+func (w *World) freePlace(radius float64) rules.Place {
+	if len(w.Map.Rocks) == 0 {
+		return rules.Place{X: w.Map.Size / 2, Y: w.Map.Size / 2}
+	}
+	const tries = 10
+	var best rules.Place
+	for farthest := -1.0; farthest < 0; {
+		for range tries {
+			at := rules.Place{
+				X: radius + w.rng.Float64()*(w.Map.Size-2*radius),
+				Y: radius + w.rng.Float64()*(w.Map.Size-2*radius),
+			}
+			if !w.Map.Free(at, radius) {
+				continue
+			}
+			if d := w.toNearestPlayer(at); d > farthest {
+				best, farthest = at, d
+			}
+		}
+	}
+	return best
+}
+
+func (w *World) toNearestPlayer(at rules.Place) float64 {
+	nearest := 2 * w.Map.Size
+	for _, s := range w.seats {
+		if w.alive(s) {
+			nearest = min(nearest, at.Distance(*w.place.Get(s.entity)))
+		}
+	}
+	return nearest
+}

@@ -10,119 +10,103 @@ import (
 	"github.com/gunsurvival/gunsurvival/netcode"
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
-	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
-const (
-	snapshotEvery = 2 // ticks: 30 snapshots per second
-
-	moveStep     = 1.0 / 127
-	positionStep = 1.0 / 16
-
-	// A bullet's birth travels as its tick modulo this, more than any bullet lives.
-	bornWraps = 256
-
-	// maxID is far more than ever join one room, or are fired in it before it restarts. IDs
-	// of bullets start again after it.
-	maxID = 1<<24 - 1
-)
-
-// The kinds of entities, by their place in realtime.Entities.
-const (
-	playerKind = iota
-	bulletKind
-)
-
-// realtime names what travels. The client's types in client/src/game use the same names.
-// Apply and Capture list the values in the same order.
-func realtime(size float64) netcode.Realtime {
-	return netcode.Realtime{
-		TickRate:      rules.TickRate,
-		SnapshotEvery: snapshotEvery,
-		Input: []netcode.Field{
-			netcode.Range("moveX", -1, 1, moveStep),
-			netcode.Range("moveY", -1, 1, moveStep),
-			netcode.Angle("aim"),
-			netcode.Flag("shoot"),
-			netcode.Flag("reload"),
-		},
-		Entities: []netcode.Kind{
-			playerKind: {Name: "player", Fields: []netcode.Field{
-				netcode.Range("x", 0, size, positionStep),
-				netcode.Range("y", 0, size, positionStep),
-				netcode.Angle("aim"),
-				netcode.Count("health", rules.MaxHealth),
-				netcode.Count("ammo", 255),
-				netcode.Count("wait", 255),
-				netcode.Flag("reloading"),
-				netcode.Flag("protected"),
-			}},
-			bulletKind: {Name: "bullet", Fields: []netcode.Field{
-				fixed(netcode.Range("x", 0, size, positionStep)),
-				fixed(netcode.Range("y", 0, size, positionStep)),
-				fixed(netcode.Angle("angle")),
-				netcode.Count("owner", maxID),
-				netcode.Count("born", bornWraps-1),
-				netcode.Count("ended", rules.MaxLife),
-			}},
-		},
-	}
+type match struct {
+	host  netcode.Host
+	world *game.World
 }
-
-// fixed marks a field that never changes, so there is nothing to blend.
-func fixed(f netcode.Field) netcode.Field {
-	f.Discrete = true
-	return f
-}
-
-type match struct{ world *game.World }
 
 // NewRoom makes a room with a new world.
 func NewRoom(seed uint32) *netcode.Room {
 	world := game.NewWorld(seed)
-	return netcode.NewRealtimeRoom(realtime(world.Map.Size), func(netcode.Host) netcode.Simulation {
-		return &match{world: world}
+	return netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
+		return &match{host: host, world: world}
 	})
 }
 
 func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
-	m.world.AddPlayer(game.PlayerID(p))
 	data, err := proto.Marshal(&pb.ServerMessage{Payload: &pb.ServerMessage_Welcome{
 		Welcome: &pb.Welcome{MapSeed: m.world.Seed},
 	}})
 	if err != nil {
 		return nil, fmt.Errorf("encode welcome: %w", err)
 	}
+	m.world.Join(game.PlayerID(p))
 	return data, nil
 }
 
-func (m *match) Leave(p netcode.PlayerID) { m.world.RemovePlayer(game.PlayerID(p)) }
+func (m *match) Leave(p netcode.PlayerID) { m.world.Leave(game.PlayerID(p)) }
 
-// Receive ignores everything: the client has no messages to send yet.
-func (*match) Receive(netcode.PlayerID, []byte) {}
+// Receive ignores what it does not understand.
+func (m *match) Receive(p netcode.PlayerID, data []byte) {
+	var message pb.ClientMessage
+	if err := proto.Unmarshal(data, &message); err != nil {
+		return
+	}
+	if play := message.GetPlay(); play != nil {
+		m.world.Play(game.PlayerID(p), cleanName(play.GetName(), uint32(p)))
+	}
+}
 
 func (m *match) Apply(p netcode.PlayerID, in []float64, behind int) {
-	m.world.Apply(game.PlayerID(p), rules.Input{
-		MoveX: in[0], MoveY: in[1], Aim: in[2], Shoot: in[3] != 0, Reload: in[4] != 0,
-	}, behind)
+	m.world.Apply(game.PlayerID(p), inputOf(in), behind)
 }
 
-func (m *match) Step() { m.world.Step() }
-
-func (m *match) Capture(s *netcode.Snapshot) {
-	for _, p := range m.world.Players() {
-		s.Add(playerKind, uint32(p.ID), p.X, p.Y, p.Aim,
-			float64(p.Health), float64(p.Ammo), float64(p.Wait), number(p.Reloading), number(p.Protected))
+func (m *match) Step() {
+	m.world.Step()
+	news, rosterChanged := m.world.TakeNews()
+	for _, n := range news {
+		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Obituary{Obituary: &pb.Obituary{
+			Victim: uint32(n.Victim), Killer: uint32(n.By.Player), Cause: causeOf(n.By.Cause),
+			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, //nolint:gosec // a small index
+		}}})
 	}
-	for _, b := range m.world.Bullets() {
-		s.Add(bulletKind, uint32(b.ID)&maxID, b.X, b.Y, b.Angle,
-			float64(b.Owner), float64(b.Born%bornWraps), float64(b.Ended))
+	if rosterChanged {
+		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Roster{Roster: m.roster()}})
 	}
 }
 
-func number(b bool) float64 {
-	if b {
-		return 1
+func (m *match) Capture(p netcode.PlayerID, s *netcode.Snapshot) {
+	capture(m.world.See(game.PlayerID(p)), s)
+}
+
+func (m *match) roster() *pb.Roster {
+	roster := &pb.Roster{Leader: uint32(m.world.Leader())}
+	for _, s := range m.world.Seats() {
+		if s.Name == "" {
+			continue // only watches
+		}
+		roster.Entries = append(roster.Entries, &pb.RosterEntry{
+			Id: uint32(s.ID), Name: s.Name, Kills: uint32(s.Kills), Streak: uint32(s.Streak), //nolint:gosec // never negative
+		})
 	}
-	return 0
+	return roster
+}
+
+func (m *match) broadcast(message *pb.ServerMessage) {
+	data, err := proto.Marshal(message)
+	if err != nil {
+		panic(err) // names are valid UTF-8, so a message always encodes
+	}
+	m.host.Broadcast(data)
+}
+
+func causeOf(c game.Cause) pb.Cause {
+	switch c {
+	case game.ByBullet:
+		return pb.Cause_CAUSE_BULLET
+	case game.ByRicochet:
+		return pb.Cause_CAUSE_RICOCHET
+	case game.ByBlast:
+		return pb.Cause_CAUSE_BLAST
+	case game.ByWolf:
+		return pb.Cause_CAUSE_WOLF
+	case game.BySpider:
+		return pb.Cause_CAUSE_SPIDER
+	case game.ByClown:
+		return pb.Cause_CAUSE_CLOWN
+	default:
+		return pb.Cause_CAUSE_UNSPECIFIED
+	}
 }
