@@ -22,10 +22,17 @@ const (
 	Honk
 	Death
 	Squeal
-	Incoming // a rocket from above
-	Poof     // it was a decoy
-	Reborn   // PHP is not dead
-	Borrowed // by the crab
+	Incoming   // a rocket from above
+	Poof       // it was a decoy
+	Reborn     // PHP is not dead
+	Borrowed   // by the crab
+	Restarted  // a pod, by the others
+	Bugged     // somebody has one now
+	Fixed      // a bug
+	Regression // two more bugs
+	Answered   // by the sign
+	Duplicate  // the sign knows nothing
+	Rooted     // somebody used sudo
 )
 
 // Happening is over at once, but stays listed until everyone has heard of it.

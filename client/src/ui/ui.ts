@@ -79,8 +79,8 @@ export class Ui {
   }
 
   /** Something is about to happen to everybody. */
-  warn(mischief: number) {
-    const alarm = alarmOf(mischief);
+  warn(mischief: number, player: number) {
+    const alarm = alarmOf(mischief, this.people.nameOf(player));
     if (alarm) this.banner.show(alarm);
   }
 

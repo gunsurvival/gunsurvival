@@ -35,6 +35,7 @@ const (
 	Cause_CAUSE_PYTHON      Cause = 8
 	Cause_CAUSE_ELEPHANT    Cause = 9
 	Cause_CAUSE_SKY         Cause = 10
+	Cause_CAUSE_POD         Cause = 11
 )
 
 // Enum value maps for Cause.
@@ -51,6 +52,7 @@ var (
 		8:  "CAUSE_PYTHON",
 		9:  "CAUSE_ELEPHANT",
 		10: "CAUSE_SKY",
+		11: "CAUSE_POD",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED": 0,
@@ -64,6 +66,7 @@ var (
 		"CAUSE_PYTHON":      8,
 		"CAUSE_ELEPHANT":    9,
 		"CAUSE_SKY":         10,
+		"CAUSE_POD":         11,
 	}
 )
 
@@ -570,11 +573,13 @@ func (x *Obituary) GetDethroned() bool {
 	return false
 }
 
-// In a few seconds, something will happen to everybody.
+// Something that everybody should know: mostly what happens to them in a few seconds.
 type Mischief struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Mischief in server/internal/game.
-	Kind          uint32 `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Kind uint32 `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	// Whose fault it is, 0 for nobody.
+	Player        uint32 `protobuf:"varint,2,opt,name=player,proto3" json:"player,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -616,6 +621,13 @@ func (x *Mischief) GetKind() uint32 {
 	return 0
 }
 
+func (x *Mischief) GetPlayer() uint32 {
+	if x != nil {
+		return x.Player
+	}
+	return 0
+}
+
 var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
 
 const file_gunsurvival_v1_game_proto_rawDesc = "" +
@@ -647,9 +659,10 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x06killer\x18\x02 \x01(\rR\x06killer\x12+\n" +
 	"\x05cause\x18\x03 \x01(\x0e2\x15.gunsurvival.v1.CauseR\x05cause\x12\x10\n" +
 	"\x03gun\x18\x04 \x01(\rR\x03gun\x12\x1c\n" +
-	"\tdethroned\x18\x05 \x01(\bR\tdethroned\"\x1e\n" +
+	"\tdethroned\x18\x05 \x01(\bR\tdethroned\"6\n" +
 	"\bMischief\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\rR\x04kind*\xcd\x01\n" +
+	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x16\n" +
+	"\x06player\x18\x02 \x01(\rR\x06player*\xdc\x01\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fCAUSE_BULLET\x10\x01\x12\x12\n" +
@@ -664,7 +677,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\fCAUSE_PYTHON\x10\b\x12\x12\n" +
 	"\x0eCAUSE_ELEPHANT\x10\t\x12\r\n" +
 	"\tCAUSE_SKY\x10\n" +
-	"BLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
+	"\x12\r\n" +
+	"\tCAUSE_POD\x10\vBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
 
 var (
 	file_gunsurvival_v1_game_proto_rawDescOnce sync.Once

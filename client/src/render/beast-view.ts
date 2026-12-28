@@ -21,10 +21,17 @@ const SIZE: Record<number, number> = {
   [BeastKind.Crab]: 112,
   [BeastKind.Snake]: 86,
   [BeastKind.Elephant]: 146,
+  [BeastKind.Pod]: 98,
+  [BeastKind.Bug]: 54,
 };
 
 /** Those drawn from above turn to where they go. The number is how long their steps are. */
-const FROM_ABOVE: Record<number, number> = { [BeastKind.Wolf]: 26, [BeastKind.Spider]: 9, [BeastKind.Snake]: 40 };
+const FROM_ABOVE: Record<number, number> = {
+  [BeastKind.Wolf]: 26,
+  [BeastKind.Spider]: 9,
+  [BeastKind.Snake]: 40,
+  [BeastKind.Bug]: 6,
+};
 
 export class BeastView implements EntityView<Beast> {
   readonly root = new Container();

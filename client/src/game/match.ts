@@ -32,6 +32,7 @@ export type Frame = { [Name in keyof Seen]: Seen[Name][] } & {
   inputs: Numbered<Input>[];
   saw: number;
   camera: Point;
+  dark: boolean;
   /** The player's own character, dead or alive. Undefined while watching. */
   self: Self | undefined;
   bullets: Bullet[];
@@ -95,7 +96,7 @@ export class Match {
     const alive = self && self.health > 0 ? self : undefined;
 
     const player = (seen?.player ?? []).filter((p) => p.id !== this.selfId);
-    const { crate = [], grave = [], item = [], beast = [] } = seen ?? {};
+    const { crate = [], grave = [], item = [], beast = [], sign = [], root = [] } = seen ?? {};
     const { bullets, effects } = this.bullets.frame(seen?.bullet ?? [], {
       ownTick: this.self?.tick(now) ?? 0,
       seenTick: saw,
@@ -114,8 +115,9 @@ export class Match {
     if (this.lead(now) > COMPENSATED_TICKS) effects.push(...wounds);
     const happenings = this.newHappenings(seen?.happening ?? []);
     return {
-      ...{ inputs, saw, self, player, crate, grave, item, beast, bullets, effects, happenings },
+      ...{ inputs, saw, self, player, crate, grave, item, beast, sign, root, bullets, effects, happenings },
       camera: { x: camera.x, y: camera.y },
+      dark: seen?.focus[0]?.dark === 1,
     };
   }
 

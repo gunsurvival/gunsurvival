@@ -100,7 +100,8 @@ export class PlayerView implements EntityView<PlayerLook> {
     this.face.tint = this.flash > 0 ? 0xff6b6b : painted ? 0xff9de6 : 0xffffff;
 
     this.shieldAge += elapsed;
-    this.shield.visible = player.protected !== 0;
+    this.shield.visible = player.protected !== 0 || player.root !== 0;
+    this.shield.tint = player.root ? 0xffd23f : 0xffffff;
     this.shield.alpha = 0.55 + 0.45 * Math.sin(this.shieldAge / 110);
     this.crown.visible = crowned !== 0;
     this.bar.visible = health < MAX_HEALTH && boxed === 0 && !this.isSelf; // the HUD has theirs

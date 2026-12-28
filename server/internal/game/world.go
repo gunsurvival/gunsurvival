@@ -38,7 +38,7 @@ type World struct {
 
 	rosterChanged bool
 	schedule      schedule
-	warning       Mischief // to tell everybody
+	warnings      []Warning // to tell everybody
 }
 
 // NewWorld has the map of that seed. See [rules.NewMap] for seed 0.
@@ -103,6 +103,9 @@ func (w *World) newThing() *Thing {
 }
 
 func (w *World) think() {
+	if w.schedule.stopped > 0 {
+		return
+	}
 	var minds []ecs.Entity
 	for q := w.minds.Query(); q.Next(); {
 		minds = append(minds, q.Entity())
@@ -163,7 +166,7 @@ func (w *World) hurt(target ecs.Entity, damage int, by Blame) {
 		return
 	}
 	if h := w.hands.Get(target); h != nil {
-		if h.Protected {
+		if h.Protected || w.player.Get(target).root > 0 {
 			return
 		}
 		if h.Boxed { // the crate takes the first hit

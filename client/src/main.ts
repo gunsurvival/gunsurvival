@@ -66,8 +66,8 @@ try {
           people.update(roster);
           screen.showPeople();
         },
-        onMischief({ kind }) {
-          screen.warn(kind);
+        onMischief({ kind, player }) {
+          screen.warn(kind, player);
           audio.alarm();
         },
         onObituary(obituary) {

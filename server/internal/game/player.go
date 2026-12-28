@@ -51,6 +51,8 @@ type Player struct {
 
 	runtime  Runtime
 	cooldown int // until its power works again
+	bugged   int // a bug sets it as long as it is there
+	root     int // ticks left of it
 }
 
 func (w *World) newPlayer(s *Seat) ecs.Entity {
@@ -128,6 +130,8 @@ func (w *World) stepPlayers() {
 		p.painted = max(0, p.painted-1)
 		p.taunted = max(0, p.taunted-1)
 		p.cooldown = max(0, p.cooldown-1)
+		p.bugged = max(0, p.bugged-1)
+		p.root = max(0, p.root-1)
 		if w.alive(s) && p.still == 0 && p.runtime != Python && w.tick%rustleEvery == 0 {
 			if at := *w.place.Get(s.entity); w.Map.InBush(at) {
 				w.happen(Rustle, at)
@@ -168,12 +172,16 @@ func (w *World) playerDied(self ecs.Entity, by Blame) {
 func (w *World) hidden(s *Seat) bool {
 	p := w.player.Get(s.entity)
 	still := p.still >= stillTicks || p.runtime == Python
-	return still && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
+	return still && p.root == 0 && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
 }
 
 // disguised players look like a crate to everyone, until they move.
 func (w *World) disguised(s *Seat) bool {
-	return w.alive(s) && w.hands.Get(s.entity).Boxed && w.player.Get(s.entity).still >= stillTicks
+	if !w.alive(s) || !w.hands.Get(s.entity).Boxed {
+		return false
+	}
+	p := w.player.Get(s.entity)
+	return p.still >= stillTicks && p.root == 0
 }
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

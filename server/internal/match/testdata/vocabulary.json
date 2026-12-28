@@ -1,5 +1,6 @@
 {
  "BeastKind": {
+  "Bug": 12,
   "Clown": 2,
   "Crab": 8,
   "Cup": 6,
@@ -7,6 +8,7 @@
   "Gopher": 4,
   "Goroutine": 5,
   "Package": 7,
+  "Pod": 11,
   "Runaway": 3,
   "Snake": 9,
   "Spider": 1,
@@ -18,6 +20,7 @@
   "Clown": 6,
   "Crab": 7,
   "Elephant": 9,
+  "Pod": 11,
   "Python": 8,
   "Ricochet": 2,
   "Sky": 10,
@@ -40,16 +43,21 @@
   "Box": 3,
   "Gun": 2,
   "Medkit": 1,
-  "Runtime": 4
+  "Runtime": 4,
+  "Sudo": 5
  },
  "Mischief": {
+  "DarkMode": 8,
   "Docker": 5,
-  "DropTable": 8,
+  "DropTable": 11,
   "FridayDeploy": 4,
+  "KubectlApply": 7,
   "MergeConflict": 6,
   "NpmInstall": 1,
   "OnCall": 3,
-  "StandUp": 2
+  "StandUp": 2,
+  "StopTheWorld": 9,
+  "Sudo": 12
  },
  "Runtime": {
   "Go": 1,
@@ -61,29 +69,38 @@
   "Rust": 5
  },
  "What": {
+  "Answered": 20,
   "Bite": 6,
   "Borrowed": 15,
+  "Bugged": 17,
   "CrateBroke": 4,
   "CrateHit": 3,
   "Death": 10,
+  "Duplicate": 21,
   "Explosion": 0,
+  "Fixed": 18,
   "Honk": 9,
   "Howl": 8,
   "Incoming": 12,
   "Pickup": 5,
   "Poof": 13,
   "Reborn": 14,
+  "Regression": 19,
+  "Restarted": 16,
+  "Rooted": 22,
   "Rustle": 1,
   "Splat": 7,
   "Squeal": 11,
   "Taunt": 2
  },
  "counts": {
+  "darkSight": 380,
   "epitaphs": 32,
   "itemRadius": 26,
   "nameLength": 16
  },
  "radiusOfBeast": {
+  "Bug": 20,
   "Clown": 40,
   "Crab": 38,
   "Cup": 44,
@@ -91,6 +108,7 @@
   "Gopher": 36,
   "Goroutine": 22,
   "Package": 44,
+  "Pod": 38,
   "Runaway": 42,
   "Snake": 30,
   "Spider": 24,

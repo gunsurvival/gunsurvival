@@ -29,6 +29,10 @@ type View struct {
 	Items      []SeenItem
 	Beasts     []SeenBeast
 	Happenings []SeenHappening
+	Signs      []SeenSign
+	Roots      []Root
+	// Dark tells that the viewer sees no further than DarkSight.
+	Dark bool
 }
 
 // Self is what only the player themselves gets to know.
@@ -46,6 +50,8 @@ type Self struct {
 	Runtime Runtime
 	// Cooldown is in ticks, until its power works again.
 	Cooldown int
+	Bugged   bool
+	Root     int // ticks left
 }
 
 type SeenPlayer struct {
@@ -57,6 +63,7 @@ type SeenPlayer struct {
 	Gun                                rules.GunKind
 	Protected, Boxed, Painted, Crowned bool
 	Runtime                            Runtime
+	Root                               bool
 	Looks                              PlayerID // like whom: a decoy is not who it seems
 }
 
@@ -94,24 +101,44 @@ type SeenHappening struct {
 	What What
 }
 
+type SeenSign struct {
+	Thing
+	rules.Place
+
+	Closed bool
+	Read   float64 // as a share
+}
+
+// Root is somebody who used sudo. Everybody sees them from anywhere.
+type Root struct {
+	rules.Place
+
+	ID PlayerID
+}
+
 // See looks at the world with the eyes of one player.
 func (w *World) See(id PlayerID) *View {
 	viewer := w.seat(id)
 	if viewer == nil {
 		return &View{}
 	}
-	v := &View{Focus: w.focus(viewer)}
+	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0}
 	near := func(at rules.Place) bool {
 		return math.Abs(at.X-v.Focus.X) < viewX && math.Abs(at.Y-v.Focus.Y) < viewY
 	}
+	// What moves cannot be seen from afar in the dark.
+	inSight := func(at rules.Place) bool { return near(at) && (!v.Dark || at.Distance(v.Focus) < DarkSight) }
 	if viewer.entity != (ecs.Entity{}) {
 		v.Self = w.self(viewer)
 	}
 	for _, s := range w.seats {
-		w.seePlayer(v, viewer, s, near)
+		w.seePlayer(v, viewer, s, inSight)
+		if s != viewer && w.alive(s) && w.player.Get(s.entity).root > 0 {
+			v.Roots = append(v.Roots, Root{*w.place.Get(s.entity), s.ID})
+		}
 	}
 	for q := w.decoys.Query(); q.Next(); {
-		if t, at, d := q.Get(); near(*at) && w.alive(d.owner) {
+		if t, at, d := q.Get(); inSight(*at) && w.alive(d.owner) {
 			v.Players = append(v.Players, w.seeDecoy(t, *at, d))
 		}
 	}
@@ -138,8 +165,13 @@ func (w *World) See(id PlayerID) *View {
 		}
 	}
 	for q := w.beasts.Query(); q.Next(); {
-		if t, at, b, h := q.Get(); near(*at) {
+		if t, at, b, h := q.Get(); inSight(*at) {
 			v.Beasts = append(v.Beasts, SeenBeast{*t, *at, b.Kind, b.Aim, float64(h.Now) / float64(h.Max)})
+		}
+	}
+	for q := w.signs.Query(); q.Next(); {
+		if t, at, s := q.Get(); near(*at) {
+			v.Signs = append(v.Signs, SeenSign{*t, *at, w.tick < s.opens, s.progress(w.tick)})
 		}
 	}
 	for q := w.happenings.Query(); q.Next(); {
@@ -155,7 +187,7 @@ func (w *World) self(s *Seat) *Self {
 	self := &Self{
 		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
 		Health: w.health.Get(s.entity).Now, Painted: p.painted > 0, Crowned: s.ID == w.leader,
-		Runtime: p.runtime, Cooldown: p.cooldown,
+		Runtime: p.runtime, Cooldown: p.cooldown, Bugged: p.bugged > 0, Root: p.root,
 	}
 	if w.alive(s) {
 		self.Hidden = w.hidden(s) || w.disguised(s)
@@ -185,7 +217,7 @@ func (w *World) seePlayer(v *View, viewer, s *Seat, near func(rules.Place) bool)
 	v.Players = append(v.Players, SeenPlayer{
 		ID: s.ID, Place: at, Aim: hands.Aim, Health: w.health.Get(s.entity).Now, Gun: hands.Held().Gun,
 		Protected: hands.Protected, Boxed: hands.Boxed, Painted: p.painted > 0, Crowned: s.ID == w.leader,
-		Runtime: p.runtime, Looks: s.ID,
+		Runtime: p.runtime, Root: p.root > 0, Looks: s.ID,
 	})
 }
 

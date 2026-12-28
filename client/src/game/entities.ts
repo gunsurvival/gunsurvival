@@ -16,6 +16,10 @@ export type Self = Predicted & {
   runtime: number;
   /** Ticks until its power works again. */
   cooldown: number;
+  /** A bug sits on the screen. */
+  bugged: number;
+  /** Ticks left of sudo. */
+  root: number;
 };
 
 export type Player = Point & {
@@ -28,6 +32,7 @@ export type Player = Point & {
   painted: number;
   crowned: number;
   runtime: number;
+  root: number;
   /** The player whose name it has: not everybody is who they seem. */
   looks: number;
 };
@@ -49,12 +54,15 @@ export type Crate = Point & { id: number };
 export type Grave = Point & { id: number; owner: number; epitaph: number };
 export type Item = Point & { id: number; kind: number /** Which gun or runtime. */; which: number };
 export type Beast = Point & { id: number; kind: number; aim: number; health: number };
+export type Sign = Point & { id: number; closed: number /** Percent. */; read: number };
+/** Somebody who used sudo, wherever they are. */
+export type Root = Point & { id: number };
 export type Happening = Point & { id: number; what: number };
 
 /** Every kind of entity that the server sends. */
 export type Entities = {
   self: Self;
-  focus: Point & { id: number };
+  focus: Point & { id: number; dark: number };
   player: Player;
   bullet: BulletRecord;
   crate: Crate;
@@ -62,6 +70,8 @@ export type Entities = {
   item: Item;
   beast: Beast;
   happening: Happening;
+  sign: Sign;
+  root: Root;
 };
 
 export const Gun = {
@@ -76,7 +86,7 @@ export const Gun = {
   PaintGun: 8,
 } as const;
 
-export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4 } as const;
+export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4, Sudo: 5 } as const;
 
 /** Programming languages, as things to have. */
 export const Runtime = { None: 0, Go: 1, Java: 2, Node: 3, Python: 4, Rust: 5, PHP: 6 } as const;
@@ -85,6 +95,7 @@ export const BeastKind = {
   ...{ Wolf: 0, Spider: 1, Clown: 2, Runaway: 3 },
   // Programming languages, as animals.
   ...{ Gopher: 4, Goroutine: 5, Cup: 6, Package: 7, Crab: 8, Snake: 9, Elephant: 10 },
+  ...{ Pod: 11, Bug: 12 },
 } as const;
 
 /** What bullets hit. */
@@ -100,12 +111,15 @@ export const beastRadius: Record<number, number> = {
   [BeastKind.Crab]: 38,
   [BeastKind.Snake]: 30,
   [BeastKind.Elephant]: 52,
+  [BeastKind.Pod]: 38,
+  [BeastKind.Bug]: 20,
 };
 
 /** What happens to everybody at once. */
 export const Mischief = {
   ...{ NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 },
-  DropTable: 8,
+  ...{ KubectlApply: 7, DarkMode: 8, StopTheWorld: 9 },
+  ...{ DropTable: 11, Sudo: 12 },
 } as const;
 
 export const What = {
@@ -125,4 +139,11 @@ export const What = {
   Poof: 13,
   Reborn: 14,
   Borrowed: 15,
+  Restarted: 16,
+  Bugged: 17,
+  Fixed: 18,
+  Regression: 19,
+  Answered: 20,
+  Duplicate: 21,
+  Rooted: 22,
 } as const;

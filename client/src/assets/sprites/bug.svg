@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A bug, seen from above. It works on its own machine</title>
+<g stroke-width="10"><path d="M62 70L30 44 34 20M54 104H18L6 122M62 136l-28 22 2 24M118 62l6-34 22-12M124 142l6 32 22 12"/></g>
+<path d="M150 78c14-16 30-18 40-10M150 122c14 16 30 18 40 10" stroke-width="7"/>
+<ellipse cx="88" cy="100" rx="58" ry="44" fill="#7bc043"/><path d="M32 100h108M66 68l22 14M66 132l22-14" stroke-width="7"/>
+<circle cx="66" cy="82" r="8" fill="#20262b" stroke="none"/><circle cx="66" cy="118" r="8" fill="#20262b" stroke="none"/><circle cx="104" cy="80" r="7" fill="#20262b" stroke="none"/><circle cx="104" cy="120" r="7" fill="#20262b" stroke="none"/>
+<path d="M132 62c26 2 38 18 38 38s-12 36-38 38c10-24 10-52 0-76z" fill="#4c7a28"/>
+<circle cx="156" cy="84" r="11" fill="#fff" stroke-width="6"/><circle cx="156" cy="116" r="11" fill="#fff" stroke-width="6"/>
+<circle cx="159" cy="84" r="4" fill="#20262b" stroke="none"/><circle cx="159" cy="116" r="4" fill="#20262b" stroke="none"/>
+</svg>

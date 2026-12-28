@@ -64,6 +64,8 @@ type Hands struct {
 	Boxed bool
 	// Fast players had coffee.
 	Fast bool
+	// Frozen players can do nothing but look around.
+	Frozen bool
 }
 
 // NewHands hold a full revolver.
@@ -88,6 +90,10 @@ func (h *Hands) TakeAway() {
 // Step plays one tick of a living player's input. It returns how many bullets left the
 // gun; [Hands.PelletAngle] tells where to.
 func Step(at *Place, h *Hands, in Input, m *Map) (fired int) {
+	if h.Frozen {
+		h.Aim = in.Aim
+		return 0
+	}
 	distance := float64(PlayerSpeed) / TickRate * h.Held().Gun.Stats().Pace
 	if h.Boxed {
 		distance *= boxedPace

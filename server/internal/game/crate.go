@@ -37,6 +37,7 @@ var crateLoot = []struct {
 	{8, gunItem(rules.PaintGun)},
 	{4, gunItem(rules.AWP)},
 	{3, gunItem(rules.Bazooka)},
+	{3, Item{Kind: SudoItem}},
 }
 
 func (w *World) newCrate(at rules.Place, crate Crate) {

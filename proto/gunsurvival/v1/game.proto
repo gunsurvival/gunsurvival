@@ -59,10 +59,12 @@ message Obituary {
   bool dethroned = 5;
 }
 
-// In a few seconds, something will happen to everybody.
+// Something that everybody should know: mostly what happens to them in a few seconds.
 message Mischief {
   // Mischief in server/internal/game.
   uint32 kind = 1;
+  // Whose fault it is, 0 for nobody.
+  uint32 player = 2;
 }
 
 enum Cause {
@@ -77,4 +79,5 @@ enum Cause {
   CAUSE_PYTHON = 8;
   CAUSE_ELEPHANT = 9;
   CAUSE_SKY = 10;
+  CAUSE_POD = 11;
 }

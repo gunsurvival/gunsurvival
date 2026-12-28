@@ -62,9 +62,9 @@ func (m *match) Step() {
 			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, //nolint:gosec // a small index
 		}}})
 	}
-	if warning := m.world.TakeWarning(); warning != game.NoMischief {
+	for _, warning := range m.world.TakeWarnings() {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Mischief{
-			Mischief: &pb.Mischief{Kind: uint32(warning)}, //nolint:gosec // a small index
+			Mischief: &pb.Mischief{Kind: uint32(warning.Kind), Player: uint32(warning.Who)}, //nolint:gosec // a small index
 		}})
 	}
 	if rosterChanged {
@@ -119,6 +119,8 @@ func causeOf(c game.Cause) pb.Cause {
 		return pb.Cause_CAUSE_ELEPHANT
 	case game.BySky:
 		return pb.Cause_CAUSE_SKY
+	case game.ByPod:
+		return pb.Cause_CAUSE_POD
 	default:
 		return pb.Cause_CAUSE_UNSPECIFIED
 	}

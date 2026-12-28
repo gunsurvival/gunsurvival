@@ -1,18 +1,21 @@
 import { type Application, Container, Sprite } from "pixi.js";
 import type { Bullet } from "../game/bullets";
-import { type Beast, type Crate, type Grave, Gun, type Item, type Self, What } from "../game/entities";
+import { type Beast, type Crate, type Grave, Gun, type Item, type Self, type Sign, What } from "../game/entities";
 import { type Frame, heldGun } from "../game/match";
 import { PLAYER_RADIUS, type Point, type Rules } from "../game/rules";
+import { BeaconView } from "./beacons";
 import { BeastView } from "./beast-view";
+import { BugScreen } from "./bug-screen";
 import { BulletView } from "./bullet-view";
 import { Bushes } from "./bushes";
+import { Darkness } from "./darkness";
 import { Effects } from "./effects";
 import { EntityLayer } from "./entity-layer";
 import { createGround } from "./ground";
 import { PaintedScreen, Stains } from "./paint";
 import { type PlayerLook, PlayerView } from "./player-view";
 import type { Textures } from "./textures";
-import { CrateView, GraveView, ItemView } from "./thing-views";
+import { CrateView, GraveView, ItemView, SignView } from "./thing-views";
 
 // Everybody sees this much of the world at most, whatever their screen: viewX and viewY in
 // server/internal/game/view.go, which sends no more than a little around it.
@@ -20,6 +23,8 @@ const VIEW = { width: 1600, height: 900 };
 // Those of a deployment on a Friday: server/internal/game/mischief.go.
 const ROCKET_RADIUS = 150;
 const ROCKET_FALLS_MS = 1250;
+// How near a grave has to be to read it.
+const READABLE = 420;
 // The camera glides when it changes from one player to another.
 const GLIDE_MS = 160;
 
@@ -32,12 +37,16 @@ export class Scene {
   private readonly players: EntityLayer<PlayerLook, PlayerView>;
   private readonly bullets: EntityLayer<Bullet>;
   private readonly crates: EntityLayer<Crate, CrateView>;
-  private readonly graves: EntityLayer<Grave>;
+  private readonly graves: EntityLayer<Grave, GraveView>;
+  private readonly signs: EntityLayer<Sign>;
+  private readonly beacons: EntityLayer<Point & { id: number; name: string }>;
   private readonly items: EntityLayer<Item>;
   private readonly beasts: EntityLayer<Beast>;
   private readonly bushes: Bushes;
   private readonly effects = new Effects();
   private readonly stains = new Stains();
+  private readonly darkness = new Darkness();
+  private readonly bugScreen: BugScreen;
   private readonly paintedScreen = new PaintedScreen();
   private camera: Point | undefined;
   private shake = 0;
@@ -53,6 +62,9 @@ export class Scene {
     this.bullets = new EntityLayer(({ gun }) => new BulletView(gun));
     this.crates = new EntityLayer(() => new CrateView(textures));
     this.graves = new EntityLayer(({ owner, epitaph }) => new GraveView(textures, labels.epitaph(owner, epitaph)));
+    this.signs = new EntityLayer(() => new SignView());
+    this.beacons = new EntityLayer(() => new BeaconView());
+    this.bugScreen = new BugScreen(textures.bug);
     this.items = new EntityLayer((item) => new ItemView(textures, item));
     this.beasts = new EntityLayer(({ kind }) => new BeastView(textures, kind));
     this.bushes = new Bushes(bushes, textures.bush);
@@ -68,6 +80,7 @@ export class Scene {
       createGround(mapSize, textures),
       this.stains.root,
       this.graves.root,
+      this.signs.root,
       this.items.root,
       this.crates.root,
       this.bullets.root,
@@ -75,9 +88,10 @@ export class Scene {
       this.players.root,
       rockLayer,
       this.bushes.root,
+      this.darkness.root,
       this.effects.root,
     );
-    app.stage.addChild(this.world, this.paintedScreen.root);
+    app.stage.addChild(this.world, this.paintedScreen.root, this.bugScreen.root, this.beacons.root);
   }
 
   /** @param elapsed since the last frame, in milliseconds */
@@ -90,6 +104,8 @@ export class Scene {
     this.bullets.draw(bullets, elapsed);
     this.crates.draw(crate, elapsed);
     this.graves.draw(grave, elapsed);
+    this.readNearest(grave, camera);
+    this.signs.draw(frame.sign, elapsed);
     this.items.draw(item, elapsed);
     this.beasts.draw(beast, elapsed);
     this.show(frame);
@@ -104,7 +120,25 @@ export class Scene {
 
     const { width, height } = this.app.screen;
     this.paintedScreen.update(alive?.painted === 1, width, height, elapsed);
+    this.bugScreen.update(alive?.bugged === 1, width, height, elapsed);
     this.moveCamera(camera, alive !== undefined, elapsed);
+    const eye = this.camera ?? camera;
+    this.darkness.update(frame.dark, eye, elapsed);
+    const scale = this.world.scale.x;
+    this.beacons.root.position.set(width / 2, height / 2);
+    this.beacons.draw(
+      frame.root.map(({ id, x, y }) => ({
+        ...{ id, name: this.labels.nameOf(id) },
+        ...{ x: (x - eye.x) * scale, y: (y - eye.y) * scale },
+      })),
+      elapsed,
+    );
+  }
+
+  private readNearest(graves: Grave[], { x, y }: Point) {
+    const far = (grave: Point) => Math.hypot(grave.x - x, grave.y - y);
+    const [nearest] = graves.toSorted((a, b) => far(a) - far(b));
+    for (const grave of graves) this.graves.get(grave.id)?.speak(grave === nearest && far(grave) < READABLE);
   }
 
   private show({ effects, happenings, camera }: Frame) {
@@ -155,6 +189,29 @@ export class Scene {
           break;
         case What.Borrowed:
           this.effects.say(happening, "&mut yours");
+          break;
+        case What.Restarted:
+          this.effects.say(happening, "CrashLoopBackOff");
+          break;
+        case What.Bugged:
+          this.effects.say(happening, "cannot reproduce");
+          break;
+        case What.Fixed:
+          this.effects.say(happening, "works now");
+          this.effects.puff(happening, 0x7bc043);
+          break;
+        case What.Regression:
+          this.effects.say(happening, "fixed 1, added 2");
+          break;
+        case What.Answered:
+          this.effects.say(happening, "accepted answer");
+          break;
+        case What.Duplicate:
+          this.effects.say(happening, "closed as duplicate");
+          break;
+        case What.Rooted:
+          this.effects.confetti(happening);
+          this.effects.say(happening, "# whoami: root");
           break;
         case What.Death:
           this.effects.confetti(happening);

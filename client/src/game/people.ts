@@ -17,6 +17,7 @@ export const Cause = {
   Python: 8,
   Elephant: 9,
   Sky: 10,
+  Pod: 11,
 } as const;
 
 /** Everybody who plays, and the names of those who left: their graves are still there. */

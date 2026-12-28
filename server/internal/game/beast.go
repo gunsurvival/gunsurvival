@@ -26,6 +26,9 @@ const (
 	Crab      // Rust
 	Snake     // Python
 	Elephant  // PHP
+
+	Pod // of kubernetes.go
+	Bug // of bug.go
 	beastKinds
 )
 
@@ -56,6 +59,9 @@ func statsOf(kind BeastKind) beastStats {
 		Crab:      {radius: 38, health: 80, speed: 270, sight: 560, think: (*World).crabThinks, died: (*World).languageDied, runtime: Rust},
 		Snake:     {radius: 30, health: 90, speed: 225, sight: 480, think: (*World).pythonThinks, died: (*World).languageDied, runtime: Python},
 		Elephant:  {radius: 52, health: 130, speed: 165, sight: 420, think: (*World).elephantThinks, died: (*World).elephantDied, runtime: PHP},
+
+		Pod: {radius: 38, health: 65, speed: 185, sight: 620, think: (*World).podThinks, died: (*World).podDied},
+		Bug: {radius: 20, health: 1, speed: 265, sight: 800, think: (*World).bugThinks, died: (*World).bugDied},
 	}[kind]
 }
 
@@ -89,6 +95,9 @@ type Beast struct {
 	noises int
 	loot   []Item // that it took, and gives back when it dies
 	reborn bool
+
+	cluster *Cluster // of a pod
+	host    *Seat    // of a bug
 }
 
 // newBeast adds a creature that stays until somebody kills it.
@@ -295,6 +304,9 @@ func (w *World) populate(first bool) {
 		for range crates {
 			w.placeCrate(true)
 		}
+		for range signs {
+			w.newSign(w.freePlace(signRadius))
+		}
 	}
 	standing := w.crates.Query()
 	missingCrates := standing.Count() < crates
@@ -325,6 +337,11 @@ func (w *World) populate(first bool) {
 	}
 	if living[Clown] == 0 {
 		w.newBeast(Clown, w.freePlace(60))
+	}
+	for range bugs - living[Bug] {
+		if first || w.chance(newBugShare) {
+			w.newBeast(Bug, w.freePlace(60))
+		}
 	}
 	w.flush()
 }

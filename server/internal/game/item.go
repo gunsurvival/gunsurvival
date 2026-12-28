@@ -17,6 +17,7 @@ const (
 	GunItem
 	BoxItem // an empty crate, to wear
 	RuntimeItem
+	SudoItem  // see root.go
 	takenItem // about to go: nobody else gets it in this tick
 )
 
@@ -85,6 +86,10 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 		}
 	case RuntimeItem:
 		taken = w.install(player, item.Runtime, at)
+	case SudoItem:
+		if taken = w.uses(player); taken {
+			w.becomeRoot(player)
+		}
 	case takenItem:
 		return
 	default:

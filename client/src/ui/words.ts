@@ -122,6 +122,7 @@ const alone: Record<number, string[]> = {
   [Cause.Crab]: ["{victim} lost an argument with the borrow checker", "{victim} was not Send, nor Sync"],
   [Cause.Python]: ["{victim} forgot about significant whitespace", "{victim} was swallowed whole, with batteries"],
   [Cause.Elephant]: ["{victim} said PHP was dead", "{victim} was trampled by legacy code"],
+  [Cause.Pod]: ["{victim} was evicted by the scheduler", "{victim} exceeded the memory limit"],
   [Cause.Sky]: ["{victim} was on call this Friday", "{victim} is why nobody deploys on Fridays"],
 };
 
@@ -152,12 +153,18 @@ const alarms: Record<number, Alarm> = {
   [Mischief.OnCall]: { title: "You are on call", text: "The wolves have been paged" },
   [Mischief.FridayDeploy]: { title: "Deploy on a Friday", text: "What could go wrong? Look at the ground" },
   [Mischief.Docker]: { title: "docker compose up", text: "Everybody runs in a container now" },
+  [Mischief.KubectlApply]: { title: "kubectl apply", text: "3 replicas. Killing one is not enough" },
+  [Mischief.DarkMode]: { title: "Dark mode", text: "Everybody asked for it" },
+  [Mischief.StopTheWorld]: { title: "Garbage collection", text: "The world stops. Rust does not notice" },
+  [Mischief.Sudo]: { title: "sudo", text: "{who} is root now. This incident was reported" },
   [Mischief.DropTable]: { title: "DROP TABLE guns", text: "Somebody did not sanitize their inputs" },
   [Mischief.MergeConflict]: { title: "Merge conflict", text: "You will be where somebody else was" },
 };
 
-export function alarmOf(mischief: number): Alarm | undefined {
-  return alarms[mischief];
+/** @param who did it, if anybody */
+export function alarmOf(mischief: number, who: string): Alarm | undefined {
+  const alarm = alarms[mischief];
+  return alarm && { ...alarm, text: alarm.text.replace("{who}", who) };
 }
 
 export type Phrase = { text: string; name: boolean }[];

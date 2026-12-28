@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>One of three replicas</title>
+<path d="M100 10l64 30 26 66-34 62-56 22-56-22-34-62 26-66z" fill="#3f7be0"/>
+<path d="M50 52l50-24 46 20" stroke="#a9c8ff" stroke-width="9"/>
+<g stroke="#fff" stroke-width="9"><path d="M100 46v108M53 73l94 54M53 127l94-54"/><circle cx="100" cy="100" r="38" fill="#3f7be0"/></g>
+<circle cx="84" cy="94" r="15" fill="#fff" stroke-width="6"/><circle cx="116" cy="94" r="15" fill="#fff" stroke-width="6"/>
+<circle cx="87" cy="97" r="5" fill="#20262b" stroke="none"/><circle cx="113" cy="97" r="5" fill="#20262b" stroke="none"/>
+<path d="M68 76l24 6M132 76l-24 6M88 121h24" stroke-width="7"/>
+</svg>

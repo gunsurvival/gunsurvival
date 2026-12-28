@@ -24,6 +24,7 @@ type inputJSON struct {
 	Reload bool    `json:"reload"`
 	Swap   bool    `json:"swap"`
 	Fast   bool    `json:"fast"` // had coffee
+	Frozen bool    `json:"frozen"`
 }
 
 type fixture struct {
@@ -62,7 +63,8 @@ func TestRulesMatchFixture(t *testing.T) {
 			{Ticks: 1, Swap: true},
 			{Ticks: 120, Aim: 1, Shoot: true}, // the shotgun, slower and in a cone
 			{Ticks: 1, Reload: true},
-			{Ticks: 400, MoveX: 1, Shoot: true},             // until there is no spare ammo either
+			{Ticks: 400, MoveX: 1, Shoot: true}, // until there is no spare ammo either
+			{Ticks: 30, MoveX: 1, Aim: 2, Shoot: true, Frozen: true},
 			{Ticks: 1500, MoveX: -1, MoveY: -1, Fast: true}, // into the corner, on coffee
 		},
 	}
@@ -78,7 +80,7 @@ func TestRulesMatchFixture(t *testing.T) {
 	h.Protected = true
 	h.Slots[1] = Held{Gun: Shotgun, Loaded: 2, Spare: 4}
 	for _, in := range got.Play {
-		h.Fast = in.Fast
+		h.Fast, h.Frozen = in.Fast, in.Frozen
 		for range in.Ticks {
 			fired := Step(&at, &h, Input{MoveX: in.MoveX, MoveY: in.MoveY, Aim: in.Aim, Shoot: in.Shoot, Reload: in.Reload, Swap: in.Swap}, m)
 			for i := range fired {
@@ -174,11 +176,11 @@ func number(b bool) float64 {
 }
 
 func numbers(at Place, h *Hands) []float64 {
-	n := append(make([]float64, 0, 16), at.X, at.Y, h.Aim, float64(h.Slot), float64(h.Wait), number(h.Reloading), float64(h.Shots), number(h.Protected), number(h.Boxed))
+	n := append(make([]float64, 0, 17), at.X, at.Y, h.Aim, float64(h.Slot), float64(h.Wait), number(h.Reloading), float64(h.Shots), number(h.Protected), number(h.Boxed))
 	for _, held := range h.Slots {
 		n = append(n, float64(held.Gun), float64(held.Loaded), float64(held.Spare))
 	}
-	return append(n, number(h.Fast))
+	return append(n, number(h.Fast), number(h.Frozen))
 }
 
 func TestNobodyEntersARock(t *testing.T) {

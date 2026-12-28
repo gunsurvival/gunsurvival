@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js";
-import { type Crate, type Grave, type Item, ItemKind } from "../game/entities";
+import { type Crate, type Grave, type Item, ItemKind, type Sign } from "../game/entities";
 import { CRATE_RADIUS } from "../game/rules";
 import { cartridge } from "./bullet-shapes";
 import type { EntityView } from "./entity-layer";
@@ -27,11 +27,12 @@ export class CrateView implements EntityView<Crate> {
 
 export class GraveView implements EntityView<Grave> {
   readonly root = new Container();
+  private readonly text: Text;
 
   constructor({ grave }: Textures, inscription: string) {
     const stone = new Sprite({ texture: grave, anchor: 0.5 });
     stone.scale.set(84 / stone.texture.height);
-    const text = new Text({
+    this.text = new Text({
       text: inscription,
       style: {
         ...{ fontFamily: "Baloo 2, sans-serif", fontSize: 15, fontWeight: "600", fill: 0xe8f0ec, align: "center" },
@@ -39,13 +40,62 @@ export class GraveView implements EntityView<Grave> {
       },
       anchor: { x: 0.5, y: 0 },
     });
-    text.y = 46;
-    this.root.addChild(stone, text);
+    this.text.y = 46;
+    this.root.addChild(stone, this.text);
   }
 
   update({ x, y }: Grave) {
     this.root.position.set(x, y);
   }
+
+  /** Two that stand close would write over each other, so only the nearest one speaks. */
+  speak(aloud: boolean) {
+    this.text.visible = aloud;
+  }
+}
+
+const SIGN = { width: 104, height: 62 };
+
+/** Knows everything, if one stands still to read it. */
+export class SignView implements EntityView<Sign> {
+  readonly root = new Container();
+  private readonly open = board(0xf58025, "?");
+  private readonly closed = board(0x6b7078, "closed");
+  private readonly progress = new Graphics().rect(0, 0, SIGN.width - 16, 8).fill(0x58c472);
+
+  constructor() {
+    const post = new Graphics().rect(-6, 16, 12, 44).fill(0x8a4413).stroke({ width: 4, color: OUTLINE });
+    this.progress.position.set(8 - SIGN.width / 2, 14);
+    this.root.addChild(post, this.open, this.closed, this.progress);
+  }
+
+  update({ x, y, closed, read }: Sign) {
+    this.root.position.set(x, y);
+    this.open.visible = closed === 0;
+    this.closed.visible = closed === 1;
+    this.progress.visible = read > 0;
+    this.progress.scale.x = read / 100;
+  }
+}
+
+function board(color: number, word: string): Container {
+  const { width, height } = SIGN;
+  const words = new Text({
+    text: word,
+    style: {
+      ...{ fontFamily: "Bungee, sans-serif", fontSize: word.length > 1 ? 17 : 34, fill: 0xffffff },
+      stroke: { color: OUTLINE, width: 5, join: "round" },
+    },
+    anchor: 0.5,
+  });
+  words.y = -12;
+  const wood = new Graphics()
+    .roundRect(-width / 2, -height / 2 - 10, width, height, 8)
+    .fill(color)
+    .stroke({ width: 5, color: OUTLINE });
+  const both = new Container();
+  both.addChild(wood, words);
+  return both;
 }
 
 export class ItemView implements EntityView<Item> {
@@ -61,6 +111,7 @@ export class ItemView implements EntityView<Item> {
       this.picture.addChild(sized(new Sprite(textures.guns[which]), 78));
     else if (kind === ItemKind.Runtime && textures.runtimes[which])
       this.picture.addChild(chip(), sized(new Sprite(textures.runtimes[which]), 46));
+    else if (kind === ItemKind.Sudo) this.picture.addChild(terminal());
     else this.picture.addChild(ammo());
     this.root.addChild(glow, this.picture);
   }
@@ -89,6 +140,24 @@ function chip(): Graphics {
     .roundRect(-31, -31, 62, 62, 9)
     .fill(0x2f5a49)
     .stroke({ width: 4, color: OUTLINE });
+}
+
+/** With great power. */
+function terminal(): Container {
+  const both = new Container();
+  const prompt = new Text({
+    text: "sudo",
+    style: { fontFamily: "Bungee, sans-serif", fontSize: 17, fill: 0x7dff9a },
+    anchor: 0.5,
+  });
+  const screen = new Graphics()
+    .roundRect(-36, -24, 72, 48, 7)
+    .fill(0x11181d)
+    .stroke({ width: 5, color: 0xffd23f })
+    .roundRect(-40, -28, 80, 56, 9)
+    .stroke({ width: 4, color: OUTLINE });
+  both.addChild(screen, prompt);
+  return both;
 }
 
 function medkit(): Graphics {

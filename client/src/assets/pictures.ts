@@ -3,6 +3,7 @@ import ak47 from "./sprites/ak47.png";
 import awp from "./sprites/awp.png";
 import bandit from "./sprites/bandit.png";
 import bazooka from "./sprites/bazooka.png";
+import bug from "./sprites/bug.svg";
 import bush from "./sprites/bush.png";
 import clown from "./sprites/clown.png";
 import cop from "./sprites/cop.png";
@@ -22,6 +23,7 @@ import paintGun from "./sprites/paint-gun.png";
 import plant1 from "./sprites/plant1.png";
 import plant2 from "./sprites/plant2.png";
 import plant3 from "./sprites/plant3.png";
+import pod from "./sprites/pod.svg";
 import python from "./sprites/python.svg";
 import revolver from "./sprites/revolver.png";
 import rock from "./sprites/rock.png";
@@ -33,7 +35,7 @@ import wolf from "./sprites/wolf.png";
 // Where the pictures are, for the world as well as the user interface.
 
 /** Bandit is how players see themselves. Everybody else is a cop. */
-export const pictures = { bandit, cop, rock, bush, crate, crateEmpty, grave };
+export const pictures = { bandit, cop, rock, bush, crate, crateEmpty, grave, bug };
 
 /** By kind of creature. */
 export const beasts: Record<number, string> = {
@@ -48,6 +50,8 @@ export const beasts: Record<number, string> = {
   [BeastKind.Crab]: crab,
   [BeastKind.Snake]: python,
   [BeastKind.Elephant]: elephant,
+  [BeastKind.Pod]: pod,
+  [BeastKind.Bug]: bug,
 };
 
 /** By runtime. */

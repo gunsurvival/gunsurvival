@@ -23,6 +23,7 @@ function offerOf({ self, item }: Frame): string | undefined {
   for (const { x, y, kind, which } of item) {
     if (Math.hypot(x - self.x, y - self.y) > PLAYER_RADIUS + ITEM_RADIUS) continue;
     if (kind === ItemKind.Box) return "Wear the box";
+    if (kind === ItemKind.Sudo) return "sudo make me immortal";
     const carried = [self.gun0, self.gun1];
     // Anything else is picked up without asking.
     if (kind === ItemKind.Gun && !carried.includes(0) && !carried.includes(which)) return `Swap for ${gunName(which)}`;

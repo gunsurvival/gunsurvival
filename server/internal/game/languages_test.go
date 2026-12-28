@@ -9,20 +9,11 @@ import (
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
-func (w *World) living(kind BeastKind) (found []ecs.Entity) {
-	for q := w.beasts.Query(); q.Next(); {
-		if _, _, b, _ := q.Get(); b.Kind == kind {
-			found = append(found, q.Entity())
-		}
-	}
-	return found
-}
-
 func (w *World) add(t *testing.T, kind BeastKind, at rules.Place) ecs.Entity {
 	t.Helper()
 	w.newBeast(kind, at)
 	w.flush()
-	found := w.living(kind)
+	found := w.kindred(kind)
 	if len(found) != 1 {
 		t.Fatalf("%d of creature %d", len(found), kind)
 	}
@@ -46,8 +37,8 @@ func TestAGopherSplitsAndOneHasTheRuntime(t *testing.T) {
 	gopher := w.add(t, Gopher, far(w.at(shooter)))
 	w.onShot.Get(gopher).React(w, gopher, Blame{Player: shooter})
 	w.flush()
-	parts := w.living(Goroutine)
-	if len(parts) != goroutines || len(w.living(Gopher)) != 0 {
+	parts := w.kindred(Goroutine)
+	if len(parts) != goroutines || len(w.kindred(Gopher)) != 0 {
 		t.Fatalf("%d goroutines", len(parts))
 	}
 	for _, e := range parts {
@@ -101,7 +92,7 @@ func TestPHPIsNotDead(t *testing.T) {
 	for death := 1; death <= 2; death++ {
 		w.hurt(elephant, 1000, Blame{})
 		w.flush()
-		if alive := len(w.living(Elephant)) == 1; alive != (death == 1) {
+		if alive := len(w.kindred(Elephant)) == 1; alive != (death == 1) {
 			t.Fatalf("after death %d: alive is %v", death, alive)
 		}
 	}

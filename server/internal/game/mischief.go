@@ -20,11 +20,22 @@ const (
 	FridayDeploy           // look up
 	Docker                 // everybody is in a container
 	MergeConflict          // everybody is where somebody else was
+	KubectlApply           // three pods, and killing one is not enough
+	DarkMode               // nobody sees far
+	StopTheWorld           // the garbage collector needs everybody to stand still
 	mischiefs
 
 	// DropTable never comes by itself: somebody has to be called that.
 	DropTable
+	// Sudo is not the world's idea either: somebody became root.
+	Sudo
 )
+
+// Warning is something that everybody should know.
+type Warning struct {
+	Kind Mischief
+	Who  PlayerID // whose fault it is, 0 for nobody
+}
 
 const (
 	mischiefEvery = 70 * rules.TickRate // at least, and up to half as long again
@@ -38,6 +49,11 @@ const (
 	rainDamage    = 60
 	rainRadius    = 150
 	guestLifetime = 45 * rules.TickRate
+
+	darkTicks = 18 * rules.TickRate
+	// DarkSight is how far one sees then. Clients draw it.
+	DarkSight = 380
+	stopTicks = 5 * rules.TickRate / 2
 )
 
 // schedule says what comes when. Only one thing at a time.
@@ -47,7 +63,8 @@ type schedule struct {
 	last Mischief
 	// injected tells that somebody already had a name like that. Once is funny.
 	injected bool
-	rain     int // ticks left
+	// Ticks left of each.
+	rain, dark, stopped int
 }
 
 // mischief is a system.
@@ -59,6 +76,13 @@ func (w *World) mischief() {
 			w.dropRocket()
 		}
 	}
+	s.dark = max(0, s.dark-1)
+	if s.stopped > 0 {
+		s.stopped--
+		if s.stopped == 0 {
+			w.freeze(false)
+		}
+	}
 	playing := w.someoneAlive() != nil
 	switch {
 	case len(w.Map.Spots) == 0: // the empty map stays empty
@@ -68,7 +92,7 @@ func (w *World) mischief() {
 		for s.next = s.last; s.next == s.last; {
 			s.next = 1 + Mischief(w.rng.IntN(int(mischiefs)-1))
 		}
-		w.warning = s.next
+		w.warnings = append(w.warnings, Warning{Kind: s.next})
 	case w.tick == s.at:
 		w.start(s.next)
 		s.last, s.at = s.next, 0
@@ -76,11 +100,20 @@ func (w *World) mischief() {
 	}
 }
 
-// TakeWarning returns what is about to happen, once.
-func (w *World) TakeWarning() Mischief {
-	warning := w.warning
-	w.warning = NoMischief
-	return warning
+// TakeWarnings returns what everybody should know since the last call.
+func (w *World) TakeWarnings() []Warning {
+	warnings := w.warnings
+	w.warnings = nil
+	return warnings
+}
+
+// freeze stops everybody, or lets them go. Rust has no garbage collector to wait for.
+func (w *World) freeze(stop bool) {
+	for _, s := range w.seats {
+		if w.alive(s) {
+			w.hands.Get(s.entity).Frozen = stop && w.player.Get(s.entity).runtime != Rust
+		}
+	}
 }
 
 func (w *World) start(m Mischief) {
@@ -104,7 +137,14 @@ func (w *World) start(m Mischief) {
 		w.swapPlaces()
 	case DropTable:
 		w.dropGuns()
-	case NoMischief, mischiefs:
+	case KubectlApply:
+		w.deploy()
+	case DarkMode:
+		w.schedule.dark = darkTicks
+	case StopTheWorld:
+		w.schedule.stopped = stopTicks
+		w.freeze(true)
+	case NoMischief, mischiefs, Sudo:
 	default:
 	}
 }
@@ -126,7 +166,7 @@ func (w *World) sanitize(name string) {
 		return
 	}
 	w.schedule.injected = true
-	w.warning = DropTable
+	w.warnings = append(w.warnings, Warning{Kind: DropTable})
 	w.start(DropTable)
 	w.flush()
 }

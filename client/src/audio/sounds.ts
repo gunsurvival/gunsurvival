@@ -98,6 +98,25 @@ export const happenings: Record<number, Layer[]> = {
     { wave: "square", from: 880, to: 440, ms: 90, gain: 0.12, at: 50 },
     { wave: "square", from: 440, to: 220, ms: 130, gain: 0.12, at: 140 },
   ],
+  [What.Restarted]: [
+    { wave: "square", from: 220, to: 440, ms: 110, gain: 0.13 },
+    { wave: "square", from: 440, to: 660, ms: 160, gain: 0.13, at: 120 },
+  ],
+  [What.Bugged]: [{ wave: "sawtooth", from: 190, to: 230, ms: 620, gain: 0.14, wobble: { hertz: 36, depth: 60 } }],
+  [What.Fixed]: [{ hiss: "bandpass", from: 1400, to: 500, ms: 110, gain: 0.4 }],
+  [What.Regression]: [
+    { wave: "sawtooth", from: 260, to: 210, ms: 260, gain: 0.14, wobble: { hertz: 36, depth: 60 } },
+    { wave: "sawtooth", from: 330, to: 280, ms: 320, gain: 0.14, at: 90, wobble: { hertz: 41, depth: 60 } },
+  ],
+  [What.Answered]: [
+    { wave: "triangle", from: 660, to: 660, ms: 110, gain: 0.24 },
+    { wave: "triangle", from: 990, to: 990, ms: 260, gain: 0.24, at: 110 },
+  ],
+  [What.Duplicate]: [{ wave: "square", from: 170, to: 150, ms: 420, gain: 0.15 }],
+  [What.Rooted]: [440, 554, 659, 880].map((note, i) => ({
+    ...{ wave: "square", from: note, to: note, gain: 0.13, at: i * 90 },
+    ms: i === 3 ? 520 : 100,
+  })),
   [What.Squeal]: [
     { wave: "sawtooth", from: 760, to: 1650, ms: 170, gain: 0.13, wobble: { hertz: 26, depth: 90 } },
     { wave: "sawtooth", from: 1650, to: 620, ms: 260, gain: 0.13, at: 160, wobble: { hertz: 26, depth: 90 } },

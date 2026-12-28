@@ -69,6 +69,7 @@ const (
 	ByPython
 	ByElephant
 	BySky
+	ByPod
 )
 
 // Blame is who did it, and with what.
@@ -101,6 +102,7 @@ type stores struct {
 	beast     *ecs.Map[Beast]
 	happening *ecs.Map[Happening]
 	decoy     *ecs.Map[Decoy]
+	sign      *ecs.Map[Sign]
 }
 
 func newStores(w *ecs.World) stores {
@@ -111,7 +113,7 @@ func newStores(w *ecs.World) stores {
 		onDeath: ecs.NewMap[OnDeath](w), mind: ecs.NewMap[Mind](w), onExpiry: ecs.NewMap[OnExpiry](w), decoy: ecs.NewMap[Decoy](w),
 		player: ecs.NewMap[Player](w), bullet: ecs.NewMap[Bullet](w), crate: ecs.NewMap[Crate](w),
 		grave: ecs.NewMap[Grave](w), item: ecs.NewMap[Item](w), beast: ecs.NewMap[Beast](w),
-		happening: ecs.NewMap[Happening](w),
+		happening: ecs.NewMap[Happening](w), sign: ecs.NewMap[Sign](w),
 	}
 }
 
@@ -129,6 +131,7 @@ type filters struct {
 	beasts     *ecs.Filter4[Thing, rules.Place, Beast, Health]
 	happenings *ecs.Filter3[Thing, rules.Place, Happening]
 	decoys     *ecs.Filter3[Thing, rules.Place, Decoy]
+	signs      *ecs.Filter3[Thing, rules.Place, Sign]
 }
 
 func newFilters(w *ecs.World) filters {
@@ -139,5 +142,6 @@ func newFilters(w *ecs.World) filters {
 		crates: ecs.NewFilter3[Thing, rules.Place, Crate](w), graves: ecs.NewFilter3[Thing, rules.Place, Grave](w),
 		items: ecs.NewFilter3[Thing, rules.Place, Item](w), beasts: ecs.NewFilter4[Thing, rules.Place, Beast, Health](w),
 		happenings: ecs.NewFilter3[Thing, rules.Place, Happening](w), decoys: ecs.NewFilter3[Thing, rules.Place, Decoy](w),
+		signs: ecs.NewFilter3[Thing, rules.Place, Sign](w),
 	}
 }

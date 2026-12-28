@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSLMAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSABCCQoHcGF5bG9hZCJACg1DbGllbnRNZXNzYWdlEiQKBHBsYXkYASABKAsyFC5ndW5zdXJ2aXZhbC52MS5QbGF5SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiGwoHV2VsY29tZRIQCghtYXBfc2VlZBgBIAEoDSJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJwCghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCCIYCghNaXNjaGllZhIMCgRraW5kGAEgASgNKs0BCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIOCgpDQVVTRV9XT0xGEAQSEAoMQ0FVU0VfU1BJREVSEAUSDwoLQ0FVU0VfQ0xPV04QBhIOCgpDQVVTRV9DUkFCEAcSEAoMQ0FVU0VfUFlUSE9OEAgSEgoOQ0FVU0VfRUxFUEhBTlQQCRINCglDQVVTRV9TS1kQCkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSLMAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSABCCQoHcGF5bG9hZCJACg1DbGllbnRNZXNzYWdlEiQKBHBsYXkYASABKAsyFC5ndW5zdXJ2aXZhbC52MS5QbGF5SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiGwoHV2VsY29tZRIQCghtYXBfc2VlZBgBIAEoDSJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJwCghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCCIoCghNaXNjaGllZhIMCgRraW5kGAEgASgNEg4KBnBsYXllchgCIAEoDSrcAQoFQ2F1c2USFQoRQ0FVU0VfVU5TUEVDSUZJRUQQABIQCgxDQVVTRV9CVUxMRVQQARISCg5DQVVTRV9SSUNPQ0hFVBACEg8KC0NBVVNFX0JMQVNUEAMSDgoKQ0FVU0VfV09MRhAEEhAKDENBVVNFX1NQSURFUhAFEg8KC0NBVVNFX0NMT1dOEAYSDgoKQ0FVU0VfQ1JBQhAHEhAKDENBVVNFX1BZVEhPThAIEhIKDkNBVVNFX0VMRVBIQU5UEAkSDQoJQ0FVU0VfU0tZEAoSDQoJQ0FVU0VfUE9EEAtCTFpKZ2l0aHViLmNvbS9ndW5zdXJ2aXZhbC9ndW5zdXJ2aXZhbC9zZXJ2ZXIvZ2VuL2d1bnN1cnZpdmFsL3YxO2d1bnN1cnZpdmFsdjFiBnByb3RvMw");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -225,7 +225,7 @@ export const ObituarySchema: GenMessage<Obituary> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 6);
 
 /**
- * In a few seconds, something will happen to everybody.
+ * Something that everybody should know: mostly what happens to them in a few seconds.
  *
  * @generated from message gunsurvival.v1.Mischief
  */
@@ -236,6 +236,13 @@ export type Mischief = Message<"gunsurvival.v1.Mischief"> & {
    * @generated from field: uint32 kind = 1;
    */
   kind: number;
+
+  /**
+   * Whose fault it is, 0 for nobody.
+   *
+   * @generated from field: uint32 player = 2;
+   */
+  player: number;
 };
 
 /**
@@ -303,6 +310,11 @@ export enum Cause {
    * @generated from enum value: CAUSE_SKY = 10;
    */
   SKY = 10,
+
+  /**
+   * @generated from enum value: CAUSE_POD = 11;
+   */
+  POD = 11,
 }
 
 /**

@@ -1,6 +1,8 @@
 package match
 
 import (
+	"math"
+
 	"github.com/gunsurvival/gunsurvival/netcode"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -35,6 +37,8 @@ const (
 	itemKind
 	beastKind
 	happeningKind
+	signKind
+	rootKind
 )
 
 // realtime names what travels. The client's types in client/src/game use the same names.
@@ -72,6 +76,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("gun0", maxKind), netcode.Count("loaded0", maxCount), netcode.Count("spare0", maxCount),
 				netcode.Count("gun1", maxKind), netcode.Count("loaded1", maxCount), netcode.Count("spare1", maxCount),
 				netcode.Flag("fast"),
+				netcode.Flag("frozen"),
 				netcode.Count("health", rules.MaxHealth),
 				netcode.Flag("painted"),
 				netcode.Flag("crowned"),
@@ -79,9 +84,11 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("respawn", maxCount),
 				netcode.Count("runtime", maxKind),
 				netcode.Count("cooldown", maxCooldown),
+				netcode.Flag("bugged"),
+				netcode.Count("root", maxCooldown),
 			)},
 			// Where the camera looks while the player does not live.
-			focusKind: {Name: "focus", Fields: place()},
+			focusKind: {Name: "focus", Fields: place(netcode.Flag("dark"))},
 			playerKind: {Name: "player", Fields: place(
 				netcode.Angle("aim"),
 				fixed(netcode.Count("health", rules.MaxHealth)),
@@ -91,6 +98,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Flag("painted"),
 				netcode.Flag("crowned"),
 				netcode.Count("runtime", maxKind),
+				netcode.Flag("root"),
 				netcode.Count("looks", maxID),
 			)},
 			bulletKind: {Name: "bullet", Fields: still(
@@ -115,6 +123,12 @@ func realtime(size float64) netcode.Realtime {
 				fixed(netcode.Count("health", 100)), // percent
 			)},
 			happeningKind: {Name: "happening", Fields: still(netcode.Count("what", 31))},
+			signKind: {Name: "sign", Fields: still(
+				netcode.Flag("closed"),
+				netcode.Count("read", 100), // percent
+			)},
+			// Those who used sudo, wherever they are.
+			rootKind: {Name: "root", Fields: place()},
 		},
 	}
 }
@@ -139,14 +153,14 @@ func capture(v *game.View, s *netcode.Snapshot) {
 		s.Add(selfKind, uint32(me.ID), me.X, me.Y, me.Aim,
 			float64(me.Slot), float64(me.Wait), bit(me.Reloading), float64(me.Shots), bit(me.Protected), bit(me.Boxed),
 			float64(first.Gun), float64(first.Loaded), float64(first.Spare),
-			float64(second.Gun), float64(second.Loaded), float64(second.Spare), bit(me.Fast),
+			float64(second.Gun), float64(second.Loaded), float64(second.Spare), bit(me.Fast), bit(me.Frozen),
 			float64(me.Health), bit(me.Painted), bit(me.Crowned), bit(me.Hidden), float64(me.Respawn),
-			float64(me.Runtime), float64(me.Cooldown))
+			float64(me.Runtime), float64(me.Cooldown), bit(me.Bugged), float64(me.Root))
 	}
-	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y)
+	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y, bit(v.Dark))
 	for _, p := range v.Players {
 		s.Add(playerKind, uint32(p.ID), p.X, p.Y, p.Aim, float64(p.Health), float64(p.Gun),
-			bit(p.Protected), bit(p.Boxed), bit(p.Painted), bit(p.Crowned), float64(p.Runtime), float64(p.Looks))
+			bit(p.Protected), bit(p.Boxed), bit(p.Painted), bit(p.Crowned), float64(p.Runtime), bit(p.Root), float64(p.Looks))
 	}
 	for _, b := range v.Bullets {
 		s.Add(bulletKind, b.ID&maxID, b.From.X, b.From.Y, b.Angle, float64(b.By.Gun),
@@ -170,6 +184,12 @@ func capture(v *game.View, s *netcode.Snapshot) {
 	}
 	for _, h := range v.Happenings {
 		s.Add(happeningKind, h.ID&maxID, h.X, h.Y, float64(h.What))
+	}
+	for _, sign := range v.Signs {
+		s.Add(signKind, sign.ID&maxID, sign.X, sign.Y, bit(sign.Closed), math.Floor(100*sign.Read))
+	}
+	for _, r := range v.Roots {
+		s.Add(rootKind, uint32(r.ID), r.X, r.Y)
 	}
 }
 

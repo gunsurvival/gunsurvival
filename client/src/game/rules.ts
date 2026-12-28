@@ -32,9 +32,10 @@ const PREDICTED = [
   "loaded1",
   "spare1",
   "fast",
+  "frozen",
 ] as const;
 const INPUT = ["moveX", "moveY", "aim", "shoot", "reload", "swap"] as const;
-const INPUT_AT = 16;
+const INPUT_AT = PREDICTED.length;
 const ANGLES_AT = INPUT_AT + 8;
 const BUFFER_SIZE = 1024;
 
