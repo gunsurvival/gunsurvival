@@ -16,7 +16,7 @@ const CATCH_UP_TICKS = 12;
 // The server goes back this far to where a target was on screen (maxBehind in
 // server/internal/game), give or take a tick or two. On a slower connection a hit on screen may
 // not be one, so then only the server tells.
-const COMPENSATED_TICKS = 9 + 2;
+export const COMPENSATED_TICKS = 9 + 2;
 // How finely a flight is checked for things in the way, in ticks.
 const CHECK_EVERY = 0.25;
 

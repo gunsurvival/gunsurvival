@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"strings"
 
 	"github.com/mlange-42/ark/ecs"
 
@@ -20,6 +21,9 @@ const (
 	Docker                 // everybody is in a container
 	MergeConflict          // everybody is where somebody else was
 	mischiefs
+
+	// DropTable never comes by itself: somebody has to be called that.
+	DropTable
 )
 
 const (
@@ -41,7 +45,9 @@ type schedule struct {
 	at   uint32 // the tick in which it starts, 0 for not planned yet
 	next Mischief
 	last Mischief
-	rain int // ticks left
+	// injected tells that somebody already had a name like that. Once is funny.
+	injected bool
+	rain     int // ticks left
 }
 
 // mischief is a system.
@@ -96,6 +102,8 @@ func (w *World) start(m Mischief) {
 		}
 	case MergeConflict:
 		w.swapPlaces()
+	case DropTable:
+		w.dropGuns()
 	case NoMischief, mischiefs:
 	default:
 	}
@@ -109,6 +117,35 @@ func (w *World) invite(kind BeastKind, count int) {
 			return
 		}
 		w.spawnBeast(&Beast{Kind: kind}, w.around(*w.place.Get(s.entity), 550, 900, 60), guestLifetime)
+	}
+}
+
+// sanitize does not.
+func (w *World) sanitize(name string) {
+	if w.schedule.injected || len(w.Map.Spots) == 0 || !strings.Contains(strings.ToUpper(name), "DROP TABLE") {
+		return
+	}
+	w.schedule.injected = true
+	w.warning = DropTable
+	w.start(DropTable)
+	w.flush()
+}
+
+// dropGuns makes everybody let go of what they found.
+func (w *World) dropGuns() {
+	for _, s := range w.seats {
+		if !w.alive(s) {
+			continue
+		}
+		hands := w.hands.Get(s.entity)
+		for range hands.Slots {
+			if held := *hands.Held(); held.Gun != rules.NoGun && !held.Gun.Stats().Endless {
+				hands.TakeAway()
+				w.dropLoot(w.around(*w.place.Get(s.entity), 120, 200, ItemRadius), []Item{{Kind: GunItem, Held: held}})
+			} else if hands.Slots[1-hands.Slot].Gun != rules.NoGun {
+				hands.Slot = 1 - hands.Slot
+			}
+		}
 	}
 }
 

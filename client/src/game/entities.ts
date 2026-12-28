@@ -103,7 +103,10 @@ export const beastRadius: Record<number, number> = {
 };
 
 /** What happens to everybody at once. */
-export const Mischief = { NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 } as const;
+export const Mischief = {
+  ...{ NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 },
+  DropTable: 8,
+} as const;
 
 export const What = {
   Explosion: 0,

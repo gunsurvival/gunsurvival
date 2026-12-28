@@ -48,6 +48,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 		"Mischief": {
 			"NpmInstall": int(game.NpmInstall), "StandUp": int(game.StandUp), "OnCall": int(game.OnCall),
 			"FridayDeploy": int(game.FridayDeploy), "Docker": int(game.Docker), "MergeConflict": int(game.MergeConflict),
+			"DropTable": int(game.DropTable),
 		},
 		"Cause": {
 			"Bullet": int(pb.Cause_CAUSE_BULLET), "Ricochet": int(pb.Cause_CAUSE_RICOCHET), "Blast": int(pb.Cause_CAUSE_BLAST),

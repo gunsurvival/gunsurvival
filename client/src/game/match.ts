@@ -1,6 +1,15 @@
 import { type Field, type Kind, type Numbered, Prediction, round, type Snapshot, Timeline } from "@gunsurvival/netcode";
-import { type Bullet, Bullets, type Effect } from "./bullets";
-import { type Beast, BeastKind, beastRadius, type Entities, type Happening, type Player, type Self } from "./entities";
+import { type Bullet, Bullets, COMPENSATED_TICKS, type Effect } from "./bullets";
+import {
+  type Beast,
+  BeastKind,
+  beastRadius,
+  type Entities,
+  Gun,
+  type Happening,
+  type Player,
+  type Self,
+} from "./entities";
 import { CRATE_RADIUS, type Input, PLAYER_RADIUS, type Point, type Rules } from "./rules";
 
 /** What the server said about this room when the player joined. */
@@ -46,6 +55,7 @@ export class Match {
   private self: Prediction<Self, Input> | undefined;
   private newest = { tick: 0, inputSeq: 0 };
   private fired: number[] = [];
+  private healths = new Map<number, number>();
   private heard = new Set<number>();
 
   constructor(
@@ -99,11 +109,20 @@ export class Match {
       ],
     });
     const camera = alive ?? seen?.focus[0] ?? { x: this.rules.mapSize / 2, y: this.rules.mapSize / 2 };
+    // On a slow connection nobody can tell whether a bullet hits before the server says so.
+    const wounds = this.newWounds([...player, ...beast]);
+    if (this.lead(now) > COMPENSATED_TICKS) effects.push(...wounds);
     const happenings = this.newHappenings(seen?.happening ?? []);
     return {
       ...{ inputs, saw, self, player, crate, grave, item, beast, bullets, effects, happenings },
       camera: { x: camera.x, y: camera.y },
     };
+  }
+
+  private newWounds(seen: (Point & { id: number; health: number })[]): Effect[] {
+    const wounded = seen.filter(({ id, health }) => health < (this.healths.get(id) ?? 0));
+    this.healths = new Map(seen.map(({ id, health }) => [id, health]));
+    return wounded.map(({ x, y }) => ({ kind: "hit", x, y, angle: 0, gun: Gun.None, own: false }));
   }
 
   private newHappenings(listed: Happening[]): Happening[] {

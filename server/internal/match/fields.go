@@ -84,7 +84,7 @@ func realtime(size float64) netcode.Realtime {
 			focusKind: {Name: "focus", Fields: place()},
 			playerKind: {Name: "player", Fields: place(
 				netcode.Angle("aim"),
-				netcode.Count("health", rules.MaxHealth),
+				fixed(netcode.Count("health", rules.MaxHealth)),
 				netcode.Count("gun", maxKind),
 				netcode.Flag("protected"),
 				netcode.Flag("boxed"),
@@ -112,14 +112,14 @@ func realtime(size float64) netcode.Realtime {
 			beastKind: {Name: "beast", Fields: place(
 				netcode.Count("kind", maxKind),
 				netcode.Angle("aim"),
-				netcode.Count("health", 100), // percent
+				fixed(netcode.Count("health", 100)), // percent
 			)},
 			happeningKind: {Name: "happening", Fields: still(netcode.Count("what", 31))},
 		},
 	}
 }
 
-// fixed marks a field that never changes, so there is nothing to blend.
+// fixed marks a field that never changes, or that jumps, so there is nothing to blend.
 func fixed(f netcode.Field) netcode.Field {
 	f.Discrete = true
 	return f

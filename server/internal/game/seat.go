@@ -83,6 +83,7 @@ func (w *World) Play(id PlayerID, name string) {
 	s := w.seats[i]
 	s.Name = name
 	s.entity = w.newPlayer(s)
+	w.sanitize(name)
 	w.rosterChanged = true
 }
 

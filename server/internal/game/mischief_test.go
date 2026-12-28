@@ -74,3 +74,25 @@ func TestAFridayDeployRainsRockets(t *testing.T) {
 		t.Fatalf("%d fell and %d went off", incoming, blasts)
 	}
 }
+
+func TestSomebodyIsCalledDropTable(t *testing.T) {
+	t.Parallel()
+	w := NewWorld(3)
+	w.Join(1)
+	w.Play(1, "somebody")
+	awp := rules.Held{Gun: rules.AWP, Loaded: 5}
+	w.handsOf(1).Slots[1] = awp            // on the back, not in the hands
+	for id := PlayerID(2); id <= 3; id++ { // the second time it does nothing
+		w.Join(id)
+		w.Play(id, "'; drop table --")
+		if got := w.TakeWarning(); (got == DropTable) != (id == 2) {
+			t.Fatalf("player %d: warning %d", id, got)
+		}
+	}
+	if h := w.handsOf(1); h.Held().Gun != rules.Revolver || h.Slots[1-h.Slot].Gun != rules.NoGun {
+		t.Fatalf("still has %+v", h.Slots)
+	}
+	if got := w.lying(GunItem); len(got) != 1 || got[0].Held != awp {
+		t.Fatalf("on the ground: %+v", got)
+	}
+}

@@ -44,6 +44,7 @@
  },
  "Mischief": {
   "Docker": 5,
+  "DropTable": 8,
   "FridayDeploy": 4,
   "MergeConflict": 6,
   "NpmInstall": 1,

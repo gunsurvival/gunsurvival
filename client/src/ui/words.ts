@@ -152,6 +152,7 @@ const alarms: Record<number, Alarm> = {
   [Mischief.OnCall]: { title: "You are on call", text: "The wolves have been paged" },
   [Mischief.FridayDeploy]: { title: "Deploy on a Friday", text: "What could go wrong? Look at the ground" },
   [Mischief.Docker]: { title: "docker compose up", text: "Everybody runs in a container now" },
+  [Mischief.DropTable]: { title: "DROP TABLE guns", text: "Somebody did not sanitize their inputs" },
   [Mischief.MergeConflict]: { title: "Merge conflict", text: "You will be where somebody else was" },
 };
 

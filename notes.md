@@ -65,17 +65,16 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Python: rắn. Runtime: bò trong bụi vẫn tàng hình.
   - PHP: giết rồi vẫn chưa chết. Runtime: thoát chết một lần.
 - **Sự cố**, hơn một phút một lần: npm install (thùng có chân), daily stand-up (cả đội là hề), on call (sói), deploy thứ Sáu (mưa rocket), Docker (ai cũng vào thùng), merge conflict (tráo chỗ mọi người).
+- **SQL injection:** ai đặt tên có `DROP TABLE` thì cả map rơi hết súng. Mỗi server đúng một lần.
 - **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
 
 ### Chưa làm, đang gợi ý
 
 - **Bot của server khi vắng người.** `make bots` đã có bot dùng thử; đưa vào server thì phòng không bao giờ trống. Cần quyết: có ghi rõ là bot không.
-- **SQL injection:** đặt tên là `'; DROP TABLE players;--` thì có chuyện gì đó xảy ra. Đúng một lần.
 - **Kubernetes:** một con thú to, chết thì tự mọc lại ở chỗ khác. Phải hạ cả ba bản sao.
 - **Bug thật sự:** con bọ bò trên màn hình của một người, che tầm nhìn, chỉ người khác bắn được.
 - **Stack Overflow:** một cái bảng, đứng đọc thì được súng, nhưng đứng im 3 giây giữa bãi trống.
 - **sudo:** vật phẩm hiếm, 5 giây không ai cản được, và cả map thấy bạn ở đâu.
-- **Phản hồi trúng đạn khi ping cao.** Trên 180 ms, máu và tiếng trúng chỉ hiện khi server trả lời; hiện mới có nháy đỏ.
 
 ### Công nghệ
 
