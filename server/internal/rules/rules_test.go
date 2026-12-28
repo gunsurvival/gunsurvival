@@ -283,3 +283,18 @@ func TestEveryMapHasRoom(t *testing.T) {
 		}
 	}
 }
+
+func TestASwordNeverGetsEmpty(t *testing.T) {
+	t.Parallel()
+	tuning, m := NewTuning(), NewMap(1)
+	tuning.Guns[Revolver].Magazine = Uncounted
+	h := NewHands()
+	place, before := Place{}, h.Held().Loaded
+	shots := 0
+	for range 600 {
+		shots += Step(&place, &h, Input{Shoot: true}, m, &tuning)
+	}
+	if h.Held().Loaded != before || shots < 25 {
+		t.Fatalf("%d shots, %d rounds left of %d", shots, h.Held().Loaded, before)
+	}
+}

@@ -14,6 +14,8 @@ export type Input = {
 export type Point = { x: number; y: number };
 export type Circle = Point & { radius: number };
 
+const UNCOUNTED = 255; // Uncounted in server/internal/rules/gun.go
+
 // The order of the numbers in the shared buffer: server/cmd/rules.
 const PREDICTED = [
   "x",
@@ -138,9 +140,9 @@ export class Rules {
     });
   }
 
-  /** How many rounds a gun holds. */
-  magazine(gun: number): number {
-    return this.wasm.magazine(gun);
+  /** Whether a gun is none, such as the sword of some law: it has no rounds to count. */
+  isCounted(gun: number): boolean {
+    return this.wasm.magazine(gun) < UNCOUNTED;
   }
 
   /** How many ticks a gun takes to reload. */

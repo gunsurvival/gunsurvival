@@ -176,7 +176,9 @@ func (h *Hands) useGun(in Input, t *Tuning) (fired int) {
 		h.Wait = gun.Reload
 		return 0
 	case in.Shoot && held.Loaded > 0:
-		held.Loaded--
+		if gun.Magazine < Uncounted {
+			held.Loaded--
+		}
 		h.Wait = gun.Cooldown
 		h.Shots = (h.Shots + 1) % 256
 		h.Protected = false

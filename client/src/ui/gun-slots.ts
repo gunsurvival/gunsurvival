@@ -56,7 +56,7 @@ class Slot {
       this.picture.alt = gunName(gun, this.laws);
     }
     setHidden(this.picture, gun === Gun.None);
-    setHidden(this.ammo, gun === Gun.None);
+    setHidden(this.ammo, gun === Gun.None || !this.rules.isCounted(gun));
     if (this.loaded.data !== String(loaded)) this.loaded.data = String(loaded);
     setText(this.spare, this.rules.isEndless(gun) ? "∞" : `/ ${spare}`);
     setClass(this.root, "held", held);

@@ -52,6 +52,8 @@ const (
 	MaxLife = 180
 	// MaxPellets is the most bullets in one shot.
 	MaxPellets = 12
+	// Uncounted is the magazine of what is no gun, such as a sword: it never gets empty.
+	Uncounted = 255
 	// MaxGuns leaves room for those that laws invent, after the ones below.
 	MaxGuns = 32
 )
