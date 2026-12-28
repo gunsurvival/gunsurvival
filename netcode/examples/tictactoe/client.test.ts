@@ -5,7 +5,7 @@ import { connect, webSocket } from "../../ts/src/net";
 type Table = { board: number[]; turn: number; winner: number };
 
 const PORT = 8791;
-let server: Bun.Subprocess;
+let server: Bun.Subprocess | undefined;
 
 beforeAll(async () => {
   const binary = join(import.meta.dir, "../../bin/tictactoe");
@@ -13,8 +13,8 @@ beforeAll(async () => {
   if (!build.success) throw new Error(build.stderr.toString());
   server = Bun.spawn([binary, "-addr", `:${PORT}`], { stderr: "ignore" });
   while (!(await fetch(`http://localhost:${PORT}`).catch(() => undefined))) await Bun.sleep(20);
-});
-afterAll(() => server.kill());
+}, 120_000); // the first build on a machine is slow
+afterAll(() => server?.kill());
 
 /** A player who keeps the newest table and can wait for one. */
 async function sitDown() {
