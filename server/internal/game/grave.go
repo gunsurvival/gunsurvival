@@ -12,7 +12,7 @@ const (
 	graveHealth   = 70
 	graveRadius   = 34
 	graveLifetime = 60 * rules.TickRate
-	hauntedShare  = 0.3 // of graves have spiders in them
+	hauntedShare  = 0.3 // of graves have crawlers in them
 	// Epitaphs is how many inscriptions clients know.
 	Epitaphs = 32
 )
@@ -40,7 +40,7 @@ func (w *World) graveBroke(self ecs.Entity, _ Blame) {
 	if w.chance(hauntedShare) {
 		for i := range 3 {
 			sin, cos := math.Sincos(float64(i) * 2)
-			w.newBeast(Spider, rules.Place{X: at.X + cos*30, Y: at.Y + sin*30})
+			w.newBeast(Crawler, rules.Place{X: at.X + cos*30, Y: at.Y + sin*30})
 		}
 	}
 	w.remove(self)

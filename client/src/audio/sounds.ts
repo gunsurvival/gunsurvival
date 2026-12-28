@@ -70,10 +70,8 @@ export const happenings: Record<number, Layer[]> = {
     { hiss: "lowpass", from: 1500, to: 240, ms: 150, gain: 0.42 },
     { wave: "sine", from: 340, to: 90, ms: 110, gain: 0.3 },
   ],
-  [What.Howl]: [
-    { wave: "sine", from: 290, to: 540, ms: 520, gain: 0.2, attack: 160 },
-    { wave: "sine", from: 540, to: 350, ms: 1300, gain: 0.24, at: 440, attack: 90, wobble: { hertz: 5.5, depth: 13 } },
-  ],
+  // Beep beep. It is three in the morning.
+  [What.Paged]: [0, 140, 420, 560].map((at) => ({ wave: "square", from: 1480, to: 1480, ms: 90, gain: 0.09, at })),
   [What.Honk]: [
     { wave: "square", from: 330, to: 300, ms: 130, gain: 0.15 },
     { wave: "sawtooth", from: 332, to: 250, ms: 130, gain: 0.13 },

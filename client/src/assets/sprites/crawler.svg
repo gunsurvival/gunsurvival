@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A web crawler. It ignores robots.txt</title>
+<g stroke-width="11"><path d="M70 60L44 26 20 30M62 86L22 74 8 90M62 116l-40 14-12-16M70 142l-24 32-26-2M124 58l10-36 26-6M124 144l10 36 26 6"/></g>
+<rect x="46" y="50" width="104" height="102" rx="30" fill="#8b7bd8"/>
+<path d="M66 74c10-8 22-10 34-10" stroke="#c9bfff" stroke-width="8"/>
+<path d="M62 100h22M62 118h18" stroke-width="7"/>
+<path d="M148 128l24 22" stroke-width="16"/><path d="M148 128l24 22" stroke="#ffd23f" stroke-width="6"/>
+<circle cx="126" cy="100" r="37" fill="#fff"/><circle cx="126" cy="100" r="37" stroke="#ffd23f" stroke-width="7"/><circle cx="126" cy="100" r="42" stroke-width="5"/>
+<circle cx="135" cy="100" r="13" fill="#20262b" stroke="none"/><circle cx="140" cy="94" r="4" fill="#fff" stroke="none"/>
+</svg>

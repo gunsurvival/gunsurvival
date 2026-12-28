@@ -105,10 +105,10 @@ func causeOf(c game.Cause) pb.Cause {
 		return pb.Cause_CAUSE_RICOCHET
 	case game.ByBlast:
 		return pb.Cause_CAUSE_BLAST
-	case game.ByWolf:
-		return pb.Cause_CAUSE_WOLF
-	case game.BySpider:
-		return pb.Cause_CAUSE_SPIDER
+	case game.ByDaemon:
+		return pb.Cause_CAUSE_DAEMON
+	case game.ByCrawler:
+		return pb.Cause_CAUSE_CRAWLER
 	case game.ByClown:
 		return pb.Cause_CAUSE_CLOWN
 	case game.ByCrab:

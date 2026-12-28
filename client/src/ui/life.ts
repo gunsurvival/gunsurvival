@@ -16,7 +16,7 @@ const moods: Mood[] = [
   { style: "hidden-mood", text: "You are a crate now", when: (s) => s.hidden === 1 && s.boxed === 1 },
   { style: "boxed", text: "Stand still, crates do not walk", when: (s) => s.hidden === 0 && s.boxed === 1 },
   { style: "painted", text: "Painted. No bush will hide you", when: (s) => s.painted === 1 },
-  { style: "crowned", text: "Crowned. The wolves can smell it", when: (s) => s.crowned === 1 },
+  { style: "crowned", text: "Crowned. The daemons know where you are", when: (s) => s.crowned === 1 },
 ];
 
 /** Health, and the state the player is in. */

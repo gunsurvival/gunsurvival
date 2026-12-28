@@ -62,8 +62,8 @@ const (
 	ByBullet Cause = iota
 	ByRicochet
 	ByBlast
-	ByWolf
-	BySpider
+	ByDaemon
+	ByCrawler
 	ByClown
 	ByCrab
 	ByPython

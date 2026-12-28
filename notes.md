@@ -25,7 +25,7 @@
 
 Vào ngay → súng lục yếu → phá thùng, săn quái lấy súng xịn → đụng người → chết rơi đồ → hồi sinh sau 3 giây.
 
-Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên POC phải có sói: một người vẫn có gì để bắn.
+Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên POC phải có daemon: một người vẫn có gì để bắn.
 
 ## Netcode
 
@@ -44,18 +44,18 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - [x] 3. Design system, menu, HUD, màn hình chết
 - [x] 4. Revolver, AK47, shotgun, AWP; vật phẩm (súng, đạn, máu); thùng; bia mộ. Tối đa 2 súng
 - [x] 5. Trốn bụi và tiếng động
-- [x] 6. Sói
+- [x] 6. Daemon (trước là sói; ảnh sói và nhện là của người khác nên đã bỏ)
 
 ## Ý tưởng
 
 ### Đã có trong game
 
 - **Tiếng động là vũ khí.** Chạy qua bụi thì bụi rung, bắn thì lộ. Server không gửi vị trí người đang trốn, nên hack cũng không nhìn thấy.
-- **Bia mộ giữ đồ.** Ai phá thì lấy, kể cả chính chủ. 30% có nhện bên trong. Mộ có khắc chữ.
+- **Bia mộ giữ đồ.** Ai phá thì lấy, kể cả chính chủ. 30% có web crawler bên trong. Mộ có khắc chữ.
 - **Đạn nảy khỏi đá**, và có thể quay về giết người bắn.
 - **Thùng mọc chân.** 14% thùng khi bị bắn sẽ chạy mất. Bắt được thì có súng xịn.
 - **Đội thùng.** Đứng yên thì mọi người thấy đúng một cái thùng. Không ai được server báo rằng đó là người.
-- **Vương miện.** Ba mạng trong một đời thì thành kẻ bị truy nã, sói ngửi thấy từ xa.
+- **Vương miện.** Ba mạng trong một đời thì thành kẻ bị truy nã, daemon biết ở đâu từ xa.
 - **Hề** sơn mọi người: dính sơn thì không trốn bụi được, để lại vệt chân, màn hình cũng dính.
 - **Ngôn ngữ lập trình.** Hạ con nào thì cài được runtime con đó, mỗi lúc một cái, đội trên đầu cho mọi người thấy:
   - Go: bắn trúng thì chẻ ba. Runtime: thả phân thân giống hệt mình (phím F).
@@ -64,7 +64,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Rust: cua mượn súng rồi chạy. Runtime: giảm 35% sát thương.
   - Python: rắn. Runtime: bò trong bụi vẫn tàng hình.
   - PHP: giết rồi vẫn chưa chết. Runtime: thoát chết một lần.
-- **Sự cố**, hơn một phút một lần: npm install (thùng có chân), daily stand-up (cả đội là hề), on call (sói), deploy thứ Sáu (mưa rocket), Docker (ai cũng vào thùng), merge conflict (tráo chỗ mọi người).
+- **Sự cố**, hơn một phút một lần: npm install (thùng có chân), daily stand-up (cả đội là hề), on call (daemon), deploy thứ Sáu (mưa rocket), Docker (ai cũng vào thùng), merge conflict (tráo chỗ mọi người).
 - **SQL injection:** ai đặt tên có `DROP TABLE` thì cả map rơi hết súng. Mỗi server đúng một lần.
 - **Kubernetes:** ba pod đi cùng nhau, hạ một con thì con khác dựng lại. Hạ cả ba mới có đồ.
 - **Bug:** con bọ bám theo một người và bò trên màn hình họ. Người khác bắn hộ, hoặc tự canh lúc nó bay qua nòng súng. 30% lần sửa đẻ thêm hai con.

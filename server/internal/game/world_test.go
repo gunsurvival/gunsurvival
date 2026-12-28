@@ -268,18 +268,18 @@ func TestTheCrownGoesToTheLongestStreak(t *testing.T) {
 		t.Fatal("no crown")
 	}
 	w.TakeNews()
-	w.hurt(w.seat(shooter).entity, 1000, Blame{Cause: ByWolf})
+	w.hurt(w.seat(shooter).entity, 1000, Blame{Cause: ByDaemon})
 	w.Step()
 	if news, _ := w.TakeNews(); w.Leader() != 0 || !news[0].Dethroned {
 		t.Fatalf("still crowned; news %+v", news)
 	}
 }
 
-func TestWolvesHuntAndBite(t *testing.T) {
+func TestDaemonsHuntAndBite(t *testing.T) {
 	t.Parallel()
 	w := newDuel(1500)
 	at := w.at(target)
-	w.newBeast(Wolf, rules.Place{X: at.X, Y: at.Y + 400})
+	w.newBeast(Daemon, rules.Place{X: at.X, Y: at.Y + 400})
 	w.flush()
 	run(w, 4*rules.TickRate)
 	if w.healthOf(target) >= rules.MaxHealth || w.healthOf(shooter) != rules.MaxHealth {

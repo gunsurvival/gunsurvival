@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A daemon. It runs in the background, after you</title>
+<path d="M52 58C30 46 22 24 32 6c8 20 26 26 44 32zM148 58c22-12 30-34 20-52-8 20-26 26-44 32z" fill="#ffd23f"/>
+<path d="M18 112c-16-4-14-26 2-30l22 10M182 112c16-4 14-26-2-30l-22 10" fill="#b3262b"/>
+<path d="M100 32c46 0 70 30 70 70 0 46-30 82-70 82s-70-36-70-82c0-40 24-70 70-70z" fill="#dd3b2a"/>
+<path d="M56 66c10-12 24-18 40-19" stroke="#ff8d72" stroke-width="9"/>
+<path d="M46 82l42 22c-6 16-38 14-42-22zM154 82l-42 22c6 16 38 14 42-22z" fill="#ffd23f"/>
+<circle cx="70" cy="101" r="5" fill="#20262b" stroke="none"/><circle cx="130" cy="101" r="5" fill="#20262b" stroke="none"/>
+<path d="M58 134c26 14 58 14 84 0-4 28-20 38-42 38s-38-10-42-38z" fill="#20262b" stroke-width="7"/>
+<path d="M66 139l9 14 10-10zM134 139l-9 14-10-10zM92 170l8-13 8 13z" fill="#fff" stroke="none"/>
+</svg>

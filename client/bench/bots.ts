@@ -14,7 +14,7 @@ const FRAME_MS = 1000 / 60;
 const SHOOTS_WITHIN = 620;
 const KEEPS_AWAY = 260;
 
-const names = ["Khoai Lang", "Sir Aimless", "Bush Enjoyer", "Ngô Nghê", "Crate Inspector", "Wolf Whisperer", "Gà Mờ"];
+const names = ["Khoai Lang", "Sir Aimless", "Bush Enjoyer", "Ngô Nghê", "Crate Inspector", "Daemon Whisperer", "Gà Mờ"];
 const rulesModule = await WebAssembly.compile(
   await Bun.file(joinPath(import.meta.dir, "../src/game/rules.wasm")).arrayBuffer(),
 );

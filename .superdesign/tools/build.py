@@ -50,7 +50,7 @@ BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
 </ol></section>"""
 
 FEED = feed(
-    ("<b>Khoai Lang</b> turned <b>Wolf Snack</b> into confetti", False),
+    ("<b>Khoai Lang</b> turned <b>Daemon Snack</b> into confetti", False),
     ("<b>Reload Enjoyer</b> lost a duel against a rock", False),
     ("<b>Bean</b> deleted <b>Bush Wookiee</b> from far away", True),
 )

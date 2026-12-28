@@ -10,8 +10,8 @@ const FLASH_MS = 120;
 const BAR_WIDTH = 56;
 
 const SIZE: Record<number, number> = {
-  [BeastKind.Wolf]: 92,
-  [BeastKind.Spider]: 62,
+  [BeastKind.Daemon]: 92,
+  [BeastKind.Crawler]: 62,
   [BeastKind.Clown]: 104,
   [BeastKind.Runaway]: CRATE_RADIUS * 2,
   [BeastKind.Gopher]: 104,
@@ -27,8 +27,7 @@ const SIZE: Record<number, number> = {
 
 /** Those drawn from above turn to where they go. The number is how long their steps are. */
 const FROM_ABOVE: Record<number, number> = {
-  [BeastKind.Wolf]: 26,
-  [BeastKind.Spider]: 9,
+  [BeastKind.Crawler]: 9,
   [BeastKind.Snake]: 40,
   [BeastKind.Bug]: 6,
 };

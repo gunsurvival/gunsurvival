@@ -11,7 +11,7 @@ crates have legs, and the programming languages have gone feral:
 - Stand still in a bush and nobody is told where you are. Or wear an empty crate and be one.
 - Kill a language and install its runtime: Go sends out a goroutine that looks like you, Node installs crates, PHP is
   not dead. The crab borrows your gun.
-- Three kills in one life get you the crown. The wolves can smell it.
+- Three kills in one life get you the crown. The daemons know where you are.
 - About once a minute something happens to everybody. Do not deploy on a Friday.
 
 | Key | |

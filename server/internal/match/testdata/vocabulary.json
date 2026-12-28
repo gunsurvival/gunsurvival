@@ -3,29 +3,29 @@
   "Bug": 12,
   "Clown": 2,
   "Crab": 8,
+  "Crawler": 1,
   "Cup": 6,
+  "Daemon": 0,
   "Elephant": 10,
   "Gopher": 4,
   "Goroutine": 5,
   "Package": 7,
   "Pod": 11,
   "Runaway": 3,
-  "Snake": 9,
-  "Spider": 1,
-  "Wolf": 0
+  "Snake": 9
  },
  "Cause": {
   "Blast": 3,
   "Bullet": 1,
   "Clown": 6,
   "Crab": 7,
+  "Crawler": 5,
+  "Daemon": 4,
   "Elephant": 9,
   "Pod": 11,
   "Python": 8,
   "Ricochet": 2,
-  "Sky": 10,
-  "Spider": 5,
-  "Wolf": 4
+  "Sky": 10
  },
  "Gun": {
   "AK47": 2,
@@ -80,8 +80,8 @@
   "Explosion": 0,
   "Fixed": 18,
   "Honk": 9,
-  "Howl": 8,
   "Incoming": 12,
+  "Paged": 8,
   "Pickup": 5,
   "Poof": 13,
   "Reborn": 14,
@@ -103,15 +103,15 @@
   "Bug": 20,
   "Clown": 40,
   "Crab": 38,
+  "Crawler": 24,
   "Cup": 44,
+  "Daemon": 34,
   "Elephant": 52,
   "Gopher": 36,
   "Goroutine": 22,
   "Package": 44,
   "Pod": 38,
   "Runaway": 42,
-  "Snake": 30,
-  "Spider": 24,
-  "Wolf": 34
+  "Snake": 30
  }
 }

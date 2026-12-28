@@ -92,7 +92,7 @@ export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4, Sudo: 
 export const Runtime = { None: 0, Go: 1, Java: 2, Node: 3, Python: 4, Rust: 5, PHP: 6 } as const;
 
 export const BeastKind = {
-  ...{ Wolf: 0, Spider: 1, Clown: 2, Runaway: 3 },
+  ...{ Daemon: 0, Crawler: 1, Clown: 2, Runaway: 3 },
   // Programming languages, as animals.
   ...{ Gopher: 4, Goroutine: 5, Cup: 6, Package: 7, Crab: 8, Snake: 9, Elephant: 10 },
   ...{ Pod: 11, Bug: 12 },
@@ -100,8 +100,8 @@ export const BeastKind = {
 
 /** What bullets hit. */
 export const beastRadius: Record<number, number> = {
-  [BeastKind.Wolf]: 34,
-  [BeastKind.Spider]: 24,
+  [BeastKind.Daemon]: 34,
+  [BeastKind.Crawler]: 24,
   [BeastKind.Clown]: 40,
   [BeastKind.Runaway]: 42,
   [BeastKind.Gopher]: 36,
@@ -131,7 +131,7 @@ export const What = {
   Pickup: 5,
   Bite: 6,
   Splat: 7,
-  Howl: 8,
+  Paged: 8,
   Honk: 9,
   Death: 10,
   Squeal: 11,

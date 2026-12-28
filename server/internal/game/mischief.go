@@ -16,7 +16,7 @@ const (
 	NoMischief    Mischief = iota
 	NpmInstall             // crates with legs, everywhere
 	StandUp                // the clown brought its team
-	OnCall                 // more wolves than usual, and they want something
+	OnCall                 // more daemons than usual, and they want something
 	FridayDeploy           // look up
 	Docker                 // everybody is in a container
 	MergeConflict          // everybody is where somebody else was
@@ -123,7 +123,7 @@ func (w *World) start(m Mischief) {
 	case StandUp:
 		w.invite(Clown, 4)
 	case OnCall:
-		w.invite(Wolf, 7)
+		w.invite(Daemon, 7)
 	case FridayDeploy:
 		w.schedule.rain = rainTicks
 	case Docker:

@@ -28,8 +28,8 @@ const (
 	Cause_CAUSE_BULLET      Cause = 1
 	Cause_CAUSE_RICOCHET    Cause = 2
 	Cause_CAUSE_BLAST       Cause = 3
-	Cause_CAUSE_WOLF        Cause = 4
-	Cause_CAUSE_SPIDER      Cause = 5
+	Cause_CAUSE_DAEMON      Cause = 4
+	Cause_CAUSE_CRAWLER     Cause = 5
 	Cause_CAUSE_CLOWN       Cause = 6
 	Cause_CAUSE_CRAB        Cause = 7
 	Cause_CAUSE_PYTHON      Cause = 8
@@ -45,8 +45,8 @@ var (
 		1:  "CAUSE_BULLET",
 		2:  "CAUSE_RICOCHET",
 		3:  "CAUSE_BLAST",
-		4:  "CAUSE_WOLF",
-		5:  "CAUSE_SPIDER",
+		4:  "CAUSE_DAEMON",
+		5:  "CAUSE_CRAWLER",
 		6:  "CAUSE_CLOWN",
 		7:  "CAUSE_CRAB",
 		8:  "CAUSE_PYTHON",
@@ -59,8 +59,8 @@ var (
 		"CAUSE_BULLET":      1,
 		"CAUSE_RICOCHET":    2,
 		"CAUSE_BLAST":       3,
-		"CAUSE_WOLF":        4,
-		"CAUSE_SPIDER":      5,
+		"CAUSE_DAEMON":      4,
+		"CAUSE_CRAWLER":     5,
 		"CAUSE_CLOWN":       6,
 		"CAUSE_CRAB":        7,
 		"CAUSE_PYTHON":      8,
@@ -662,15 +662,14 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\tdethroned\x18\x05 \x01(\bR\tdethroned\"6\n" +
 	"\bMischief\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x16\n" +
-	"\x06player\x18\x02 \x01(\rR\x06player*\xdc\x01\n" +
+	"\x06player\x18\x02 \x01(\rR\x06player*\xdf\x01\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fCAUSE_BULLET\x10\x01\x12\x12\n" +
 	"\x0eCAUSE_RICOCHET\x10\x02\x12\x0f\n" +
-	"\vCAUSE_BLAST\x10\x03\x12\x0e\n" +
-	"\n" +
-	"CAUSE_WOLF\x10\x04\x12\x10\n" +
-	"\fCAUSE_SPIDER\x10\x05\x12\x0f\n" +
+	"\vCAUSE_BLAST\x10\x03\x12\x10\n" +
+	"\fCAUSE_DAEMON\x10\x04\x12\x11\n" +
+	"\rCAUSE_CRAWLER\x10\x05\x12\x0f\n" +
 	"\vCAUSE_CLOWN\x10\x06\x12\x0e\n" +
 	"\n" +
 	"CAUSE_CRAB\x10\a\x12\x10\n" +

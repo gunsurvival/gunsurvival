@@ -12,8 +12,8 @@ import (
 type BeastKind int
 
 const (
-	Wolf BeastKind = iota
-	Spider
+	Daemon BeastKind = iota
+	Crawler
 	Clown
 	Runaway // a crate with legs
 
@@ -47,8 +47,8 @@ type beastStats struct {
 // statsOf is a function because the minds in it refer back to it.
 func statsOf(kind BeastKind) beastStats {
 	return [beastKinds]beastStats{
-		Wolf:    {radius: 34, health: 60, speed: 255, sight: 520, think: (*World).wolfThinks, died: (*World).wolfDied},
-		Spider:  {radius: 24, health: 20, speed: 285, sight: 600, think: (*World).spiderThinks, died: (*World).beastGone},
+		Daemon:  {radius: 34, health: 60, speed: 255, sight: 520, think: (*World).daemonThinks, died: (*World).daemonDied},
+		Crawler: {radius: 24, health: 20, speed: 285, sight: 600, think: (*World).crawlerThinks, died: (*World).beastGone},
 		Clown:   {radius: 40, health: 110, speed: 170, sight: 620, think: (*World).clownThinks, died: (*World).clownDied},
 		Runaway: {radius: rules.CrateRadius, health: 75, speed: 315, sight: 700, think: (*World).runawayThinks, died: (*World).runawayDied},
 
@@ -69,17 +69,17 @@ func statsOf(kind BeastKind) beastStats {
 func (k BeastKind) Radius() float64 { return statsOf(k).radius }
 
 const (
-	wolves       = 5
-	wolvesPerTwo = 1 // more wolves for every two players
-	maxWolves    = 11
-	newBeastEach = 4 * rules.TickRate
+	daemons       = 5
+	daemonsPerTwo = 1 // more daemons for every two players
+	maxDaemons    = 11
+	newBeastEach  = 4 * rules.TickRate
 
-	wolfBite, wolfBiteEvery     = 12, 42
-	spiderBite, spiderBiteEvery = 6, 30
-	paintEvery                  = 50
-	// Wolves smell the crown from far away.
-	crownSmell = 1300
-	howlEvery  = 5 * rules.TickRate
+	daemonBite, daemonBiteEvery   = 12, 42
+	crawlerBite, crawlerBiteEvery = 6, 30
+	paintEvery                    = 50
+	// Daemons know where the crown is.
+	crownKnown = 1300
+	pageEvery  = 5 * rules.TickRate
 	honkEvery  = 4 * rules.TickRate
 	reach      = 14 // between two bodies, to bite
 )
@@ -193,16 +193,16 @@ func (w *World) bite(self ecs.Entity, prey *Seat, distance float64, damage, ever
 	}
 }
 
-// Wolves hunt who they see. A player with the crown they smell from far away.
-func (w *World) wolfThinks(self ecs.Entity) {
+// Daemons hunt who they see. A player with the crown they find from far away.
+func (w *World) daemonThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	prey, distance := w.prey(at, statsOf(Wolf).sight)
+	prey, distance := w.prey(at, statsOf(Daemon).sight)
 	if king := w.seat(w.leader); w.alive(king) {
-		if d := at.Distance(*w.place.Get(king.entity)); d < crownSmell && (prey == nil || d < 2*distance) {
+		if d := at.Distance(*w.place.Get(king.entity)); d < crownKnown && (prey == nil || d < 2*distance) {
 			prey, distance = king, d
 			if b := w.beast.Get(self); b.noises == 0 {
-				b.noises = howlEvery
-				w.happen(Howl, at)
+				b.noises = pageEvery
+				w.happen(Paged, at)
 			}
 		}
 	}
@@ -212,20 +212,20 @@ func (w *World) wolfThinks(self ecs.Entity) {
 		w.wander(self)
 		return
 	}
-	w.bite(self, prey, distance, wolfBite, wolfBiteEvery, ByWolf)
+	w.bite(self, prey, distance, daemonBite, daemonBiteEvery, ByDaemon)
 }
 
-func (w *World) wolfDied(self ecs.Entity, by Blame) {
+func (w *World) daemonDied(self ecs.Entity, by Blame) {
 	if w.chance(0.5) {
 		w.dropItem(*w.place.Get(self), Item{Kind: MedkitItem})
 	}
 	w.beastGone(self, by)
 }
 
-func (w *World) spiderThinks(self ecs.Entity) {
+func (w *World) crawlerThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if prey, distance := w.prey(at, statsOf(Spider).sight); prey != nil {
-		w.bite(self, prey, distance, spiderBite, spiderBiteEvery, BySpider)
+	if prey, distance := w.prey(at, statsOf(Crawler).sight); prey != nil {
+		w.bite(self, prey, distance, crawlerBite, crawlerBiteEvery, ByCrawler)
 		return
 	}
 	w.wander(self)
@@ -322,12 +322,12 @@ func (w *World) populate(first bool) {
 		_, _, b, _ := q.Get()
 		living[b.Kind]++
 	}
-	missing := min(wolves+len(w.seats)/2*wolvesPerTwo, maxWolves) - living[Wolf]
+	missing := min(daemons+len(w.seats)/2*daemonsPerTwo, maxDaemons) - living[Daemon]
 	if !first {
 		missing = min(missing, 1)
 	}
 	for range missing {
-		w.newBeast(Wolf, w.freePlace(60))
+		w.newBeast(Daemon, w.freePlace(60))
 	}
 	for range languages {
 		w.addLanguage(&living)

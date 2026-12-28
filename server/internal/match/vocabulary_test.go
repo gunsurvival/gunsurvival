@@ -35,14 +35,14 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 			"Python": int(game.Python), "Rust": int(game.Rust), "PHP": int(game.PHP),
 		},
 		"BeastKind": {
-			"Wolf": int(game.Wolf), "Spider": int(game.Spider), "Clown": int(game.Clown), "Runaway": int(game.Runaway),
+			"Daemon": int(game.Daemon), "Crawler": int(game.Crawler), "Clown": int(game.Clown), "Runaway": int(game.Runaway),
 			"Gopher": int(game.Gopher), "Goroutine": int(game.Goroutine), "Cup": int(game.Cup), "Package": int(game.Package),
 			"Crab": int(game.Crab), "Snake": int(game.Snake), "Elephant": int(game.Elephant), "Pod": int(game.Pod), "Bug": int(game.Bug),
 		},
 		"What": {
 			"Explosion": int(game.Explosion), "Rustle": int(game.Rustle), "Taunt": int(game.Taunt), "CrateHit": int(game.CrateHit),
 			"CrateBroke": int(game.CrateBroke), "Pickup": int(game.Pickup), "Bite": int(game.Bite), "Splat": int(game.Splat),
-			"Howl": int(game.Howl), "Honk": int(game.Honk), "Death": int(game.Death), "Squeal": int(game.Squeal),
+			"Paged": int(game.Paged), "Honk": int(game.Honk), "Death": int(game.Death), "Squeal": int(game.Squeal),
 			"Incoming": int(game.Incoming), "Poof": int(game.Poof), "Reborn": int(game.Reborn), "Borrowed": int(game.Borrowed),
 			"Restarted": int(game.Restarted), "Bugged": int(game.Bugged), "Fixed": int(game.Fixed), "Regression": int(game.Regression),
 			"Answered": int(game.Answered), "Duplicate": int(game.Duplicate), "Rooted": int(game.Rooted),
@@ -55,7 +55,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 		},
 		"Cause": {
 			"Bullet": int(pb.Cause_CAUSE_BULLET), "Ricochet": int(pb.Cause_CAUSE_RICOCHET), "Blast": int(pb.Cause_CAUSE_BLAST),
-			"Wolf": int(pb.Cause_CAUSE_WOLF), "Spider": int(pb.Cause_CAUSE_SPIDER), "Clown": int(pb.Cause_CAUSE_CLOWN),
+			"Daemon": int(pb.Cause_CAUSE_DAEMON), "Crawler": int(pb.Cause_CAUSE_CRAWLER), "Clown": int(pb.Cause_CAUSE_CLOWN),
 			"Crab": int(pb.Cause_CAUSE_CRAB), "Python": int(pb.Cause_CAUSE_PYTHON), "Elephant": int(pb.Cause_CAUSE_ELEPHANT),
 			"Sky": int(pb.Cause_CAUSE_SKY), "Pod": int(pb.Cause_CAUSE_POD),
 		},

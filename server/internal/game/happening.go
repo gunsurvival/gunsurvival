@@ -18,7 +18,7 @@ const (
 	Pickup
 	Bite
 	Splat
-	Howl
+	Paged
 	Honk
 	Death
 	Squeal

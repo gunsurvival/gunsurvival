@@ -9,7 +9,7 @@ const maxNameLength = 16
 
 // What players are called who do not want to say.
 var nicknames = []string{
-	"Captain Potato", "Bush Wookiee", "Sir Misses A Lot", "Reload Enjoyer", "Definitely Crate", "Wolf Snack",
+	"Captain Potato", "Bush Wookiee", "Sir Misses A Lot", "Reload Enjoyer", "Definitely Crate", "Daemon Snack",
 	"Lag Is My Excuse", "Clown Intern", "Free Loot", "Uncle Ricochet", "Grandma AWP", "Bot (Not A Bot)",
 	"Unpaid Extra", "Rock Hugger", "Tactical Noodle", "Mr. Oops",
 }

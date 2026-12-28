@@ -10,6 +10,8 @@ import cop from "./sprites/cop.png";
 import crab from "./sprites/crab.svg";
 import crate from "./sprites/crate.png";
 import crateEmpty from "./sprites/crate-empty.png";
+import crawler from "./sprites/crawler.svg";
+import daemon from "./sprites/daemon.svg";
 import elephant from "./sprites/elephant.svg";
 import gatling from "./sprites/gatling.png";
 import gopher from "./sprites/gopher.svg";
@@ -28,9 +30,7 @@ import python from "./sprites/python.svg";
 import revolver from "./sprites/revolver.png";
 import rock from "./sprites/rock.png";
 import shotgun from "./sprites/shotgun.png";
-import spider from "./sprites/spider.png";
 import uzi from "./sprites/uzi.png";
-import wolf from "./sprites/wolf.png";
 
 // Where the pictures are, for the world as well as the user interface.
 
@@ -39,8 +39,8 @@ export const pictures = { bandit, cop, rock, bush, crate, crateEmpty, grave, bug
 
 /** By kind of creature. */
 export const beasts: Record<number, string> = {
-  [BeastKind.Wolf]: wolf,
-  [BeastKind.Spider]: spider,
+  [BeastKind.Daemon]: daemon,
+  [BeastKind.Crawler]: crawler,
   [BeastKind.Clown]: clown,
   [BeastKind.Runaway]: crate,
   [BeastKind.Gopher]: gopher,
