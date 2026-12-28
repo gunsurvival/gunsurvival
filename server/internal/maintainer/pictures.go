@@ -47,7 +47,7 @@ func (v *review) pictureTools() *client.Source {
 			if err != nil {
 				return pictureOutput{}, err
 			}
-			return found(store.Render(source))
+			return found(store.Render(ctx, source))
 		})),
 		v.pictureTool(client.NewTool("fetch", "Get a picture from an address. It comes back as a file to look at.", func(ctx context.Context, in fetchInput) (pictureOutput, error) {
 			v.progress("Downloading a picture")

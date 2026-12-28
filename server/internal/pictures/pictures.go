@@ -53,9 +53,10 @@ type Painter struct{ URL, Key, Model string }
 
 // Store keeps pictures in memory, the newest ones.
 type Store struct {
-	painter Painter
-	web     *http.Client // for addresses that a stranger chose
-	gateway *http.Client
+	painter   Painter
+	rasterize Rasterizer
+	web       *http.Client // for addresses that a stranger chose
+	gateway   *http.Client
 
 	mu     sync.Mutex
 	images map[string][]byte
@@ -63,8 +64,8 @@ type Store struct {
 }
 
 // NewStore is empty.
-func NewStore(p Painter) *Store {
-	return &Store{painter: p, web: publicOnly(), gateway: &http.Client{Timeout: drawTimeout}, images: map[string][]byte{}}
+func NewStore(p Painter, r Rasterizer) *Store {
+	return &Store{painter: p, rasterize: r, web: publicOnly(), gateway: &http.Client{Timeout: drawTimeout}, images: map[string][]byte{}}
 }
 
 // ServeHTTP answers GET /pictures/<id>.png.

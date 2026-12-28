@@ -24,7 +24,7 @@ func TestLive(t *testing.T) { //nolint:paralleltest // it takes the port of the 
 	if wishes == "" || url == "" {
 		t.Skip("needs WISH and DEN_URL")
 	}
-	store := pictures.NewStore(pictures.Painter{URL: os.Getenv("MODEL_BASE_URL"), Key: os.Getenv("MODEL_API_KEY"), Model: os.Getenv("IMAGE_MODEL")})
+	store := pictures.NewStore(pictures.Painter{URL: os.Getenv("MODEL_BASE_URL"), Key: os.Getenv("MODEL_API_KEY"), Model: os.Getenv("IMAGE_MODEL")}, pictures.Rasterize)
 	mux := http.NewServeMux()
 	mux.Handle("GET /pictures/{file}", store)
 	origin := os.Getenv("PICTURE_ORIGIN")

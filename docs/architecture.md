@@ -20,7 +20,7 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 
 | Server package | Job | May import |
 | --- | --- | --- |
-| `cmd/gunsurvival` | Flags, wiring, shutdown. With `-trial` it is the child process that plays a law on trial | `match`, `maintainer`, `pictures`, `pull`, `trial`, `netcode/ws`, `netcode/wt` |
+| `cmd/gunsurvival` | Flags, wiring, shutdown. With `-child` it is the process that plays a law on trial or paints an SVG, and that can be killed (`child.go`) | `match`, `maintainer`, `pictures`, `pull`, `trial`, `netcode/ws`, `netcode/wt` |
 | `cmd/rules` | Exports `rules` to the browser as WebAssembly | `rules` |
 | `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
 | `internal/game` | The world, as an entity component system | `rules`, `law`, Ark, Starlark, a few pure standard packages |
@@ -118,9 +118,10 @@ What keeps it playable, whatever a wish says:
   gone for good.
 - A law lasts twenty minutes, and a fourth one replaces the oldest. Nobody has to vote or pay to get rid of one.
 - Whoever corrects a law of their own gets it replaced, instead of a second one that argues with the first.
-- The agent draws what its law is about as SVG, which `pictures` paints. It runs in den's sandbox without a
-  network. `pictures` fetches for it, never from a private address,
-  and every picture is decoded and written again before anybody gets it.
+- The agent draws what its law is about as SVG, which `pictures` paints, in a child process too: a hostile
+  drawing takes hours and all memory.
+- The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address, and
+  every picture is decoded and written again before anybody gets it.
 
 When a law comes into force, `World.Halt` stops the whole world for twelve seconds, and `ui/decree.ts` closes ink
 over the screen. A second later the law is enacted, so nobody sees the world change, and it is written on the ink.

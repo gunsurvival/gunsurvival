@@ -32,7 +32,7 @@ func painted(t *testing.T, w, h int, dot image.Rectangle) []byte {
 
 func TestKeepsASmallCutOut(t *testing.T) {
 	t.Parallel()
-	s := NewStore(Painter{})
+	s := NewStore(Painter{}, Rasterize)
 	p, err := s.keep(painted(t, 1200, 600, image.Rect(200, 100, 1000, 500)), true)
 	if err != nil {
 		t.Fatal(err)
@@ -58,7 +58,7 @@ func TestStrangersReachOnlyThePublicInternet(t *testing.T) {
 	t.Parallel()
 	inside := httptest.NewServer(http.NotFoundHandler())
 	defer inside.Close()
-	s := NewStore(Painter{})
+	s := NewStore(Painter{}, Rasterize)
 	for _, address := range []string{
 		inside.URL, "http://localhost/", "http://169.254.169.254/latest/meta-data", "http://[::1]/", "http://192.168.1.1/", "file:///etc/passwd", "https://example.com:22/", "nonsense",
 	} {

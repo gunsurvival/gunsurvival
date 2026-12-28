@@ -24,12 +24,12 @@ func main() {
 	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements")
 	lawCost := flag.Int("law-cost", 100, "points that a new law costs: 5 for a player, 1 for a creature")
 	points := flag.Int("points", 0, "points that everybody begins with, to try laws out")
-	isTrial := flag.Bool("trial", false, "only play the law that comes on stdin, and report: the server runs itself like this")
+	child := flag.String("child", "", "only do this task, with the input on stdin: the server runs itself like this")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if *isTrial {
-		if err := runTrial(os.Stdin, os.Stdout); err != nil {
-			log.Error("trial failed", "err", err)
+	if *child != "" {
+		if err := runChild(*child, os.Stdin, os.Stdout); err != nil {
+			log.Error("child failed", "err", err)
 			os.Exit(1)
 		}
 		return
