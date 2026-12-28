@@ -1,36 +1,59 @@
-import { Container, Graphics, Sprite } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 import type { Bullet } from "../game/bullets";
 import { Gun } from "../game/entities";
+import { bulletShape } from "./bullet-shapes";
 import type { EntityView } from "./entity-layer";
 import { randomPaint } from "./paint";
-import type { Textures } from "./textures";
+import { OUTLINE } from "./palette";
 
+const SHADOW_DROP = 13;
+
+/** A bullet with a streak behind it, and its shadow on the ground below. */
 export class BulletView implements EntityView<Bullet> {
   readonly root = new Container();
+  private readonly flying = new Container();
+  private readonly shadow: Graphics;
   private readonly tail: Graphics;
   private readonly tailLength: number;
   private flown = 0;
+  private age = 0;
   private last: { x: number; y: number } | undefined;
 
-  constructor({ bullet, paintBullet, rocket }: Textures, gun: number) {
-    const paint = gun === Gun.PaintGun;
-    const size = { [Gun.Bazooka]: 62, [Gun.PaintGun]: 26, [Gun.Uzi]: 20, [Gun.Gatling]: 22, [Gun.AWP]: 36 }[gun] ?? 28;
-    this.tailLength = gun === Gun.AWP ? 260 : paint ? 26 : 70;
-    const color = paint ? randomPaint() : gun === Gun.Bazooka ? 0xd7dbe0 : 0xffd9a0;
-    this.tail = new Graphics().poly([0, -4, 0, 4, -this.tailLength, 0]).fill({ color, alpha: 0.45 });
-    const sprite = new Sprite({ texture: paint ? paintBullet : gun === Gun.Bazooka ? rocket : bullet, anchor: 0.5 });
-    sprite.scale.set(size / sprite.texture.width);
-    if (paint) sprite.tint = color;
-    this.root.addChild(this.tail, sprite);
+  constructor(private readonly gun: number) {
+    const { body, tail } = bulletShape(gun);
+    this.tailLength = tail.length;
+    const half = tail.width / 2;
+    this.tail = new Graphics()
+      .poly([0, -half, 0, half, -tail.length, 0])
+      .fill({ color: tail.color, alpha: 0.45 })
+      .poly([0, -half * 0.45, 0, half * 0.45, -tail.length * 0.55, 0])
+      .fill({ color: 0xffffff, alpha: 0.65 });
+    const bullet = new Graphics(body);
+    if (gun === Gun.PaintGun) bullet.tint = this.tail.tint = randomPaint();
+    this.shadow = new Graphics().ellipse(0, 0, body.bounds.width / 2, body.bounds.height / 3).fill(OUTLINE);
+    this.shadow.alpha = 0.28;
+    this.shadow.y = SHADOW_DROP;
+    this.flying.addChild(this.tail, bullet);
+    this.root.addChild(this.shadow, this.flying);
   }
 
-  update({ x, y, angle }: Bullet) {
+  update({ x, y, angle }: Bullet, elapsed: number) {
+    this.age += elapsed;
     // The tail grows out of the muzzle, and again out of a rock after a bounce.
     if (this.last) this.flown += Math.hypot(x - this.last.x, y - this.last.y);
-    if (this.root.rotation !== angle) this.flown = 0;
+    if (this.flying.rotation !== angle) this.flown = 0;
     this.last = { x, y };
-    this.tail.scale.x = Math.min(1, this.flown / this.tailLength);
+    const grown = Math.min(1, this.flown / this.tailLength);
     this.root.position.set(x, y);
-    this.root.rotation = angle;
+    this.shadow.rotation = this.flying.rotation = angle;
+    if (this.gun === Gun.Bazooka) {
+      // The tail is its flame.
+      this.tail.position.x = -26;
+      this.tail.scale.set(grown * (0.75 + Math.random() * 0.5), 0.8 + Math.random() * 0.4);
+    } else this.tail.scale.x = grown;
+    if (this.gun === Gun.PaintGun) {
+      const wobble = Math.sin(this.age / 28) * 0.16;
+      this.flying.scale.set(1 + wobble, 1 - wobble);
+    }
   }
 }

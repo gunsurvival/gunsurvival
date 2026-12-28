@@ -47,7 +47,7 @@ export class Scene {
     private readonly labels: Labels,
   ) {
     this.players = new EntityLayer(({ id }) => new PlayerView(textures, id === selfId));
-    this.bullets = new EntityLayer(({ gun }) => new BulletView(textures, gun));
+    this.bullets = new EntityLayer(({ gun }) => new BulletView(gun));
     this.crates = new EntityLayer(() => new CrateView(textures));
     this.graves = new EntityLayer(({ owner, epitaph }) => new GraveView(textures, labels.epitaph(owner, epitaph)));
     this.items = new EntityLayer((item) => new ItemView(textures, item));

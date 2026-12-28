@@ -70,7 +70,8 @@ export class Match {
     const [own] = snapshot.entities.self;
     if (!own) return;
     this.self ??= this.predict(own, now);
-    this.self.reconcile(own, snapshot.inputSeq, now);
+    const revived = own.health > 0 && this.self.state(now).health === 0;
+    this.self.reconcile(own, snapshot.inputSeq, now, revived);
   }
 
   /** Call once per drawn frame. */

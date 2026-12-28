@@ -3,9 +3,9 @@ import { Gun, type Player } from "../game/entities";
 import { CRATE_RADIUS, MAX_HEALTH, PLAYER_RADIUS as RADIUS } from "../game/rules";
 import type { EntityView } from "./entity-layer";
 import { Legs } from "./legs";
+import { OUTLINE } from "./palette";
 import type { Textures } from "./textures";
 
-const OUTLINE = 0x20262b;
 const FLASH_MS = 120;
 const KICK_MS = 90;
 const BAR = { width: 72, height: 8, above: RADIUS + 24 };

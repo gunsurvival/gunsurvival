@@ -1,10 +1,10 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { type Crate, type Grave, type Item, ItemKind } from "../game/entities";
 import { CRATE_RADIUS } from "../game/rules";
+import { cartridge } from "./bullet-shapes";
 import type { EntityView } from "./entity-layer";
+import { OUTLINE } from "./palette";
 import type { Textures } from "./textures";
-
-const OUTLINE = 0x20262b;
 
 export class CrateView implements EntityView<Crate> {
   readonly root: Sprite;
@@ -59,7 +59,7 @@ export class ItemView implements EntityView<Item> {
     else if (kind === ItemKind.Box) this.picture.addChild(sized(new Sprite(textures.boxEmpty), 56));
     else if (kind === ItemKind.Gun && textures.guns[gun])
       this.picture.addChild(sized(new Sprite(textures.guns[gun]), 78));
-    else this.picture.addChild(ammo(textures));
+    else this.picture.addChild(ammo());
     this.root.addChild(glow, this.picture);
   }
 
@@ -87,11 +87,11 @@ function medkit(): Graphics {
     .fill(0xe5484d);
 }
 
-function ammo({ bullet }: Textures): Container {
+function ammo(): Container {
   const pile = new Container();
   pile.addChild(new Graphics().roundRect(-24, 0, 48, 18, 4).fill(0x4a6b3a).stroke({ width: 4, color: OUTLINE }));
   for (const x of [-13, 0, 13]) {
-    const round = sized(new Sprite(bullet), 26);
+    const round = cartridge();
     round.rotation = -Math.PI / 2;
     round.position.set(x, -9);
     pile.addChildAt(round, 0);

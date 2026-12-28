@@ -69,8 +69,11 @@ export class Prediction<State, Input> {
     return played;
   }
 
-  /** @param inputSeq the last input that the server's state includes */
-  reconcile(server: State, inputSeq: number, now: number) {
+  /**
+   * @param inputSeq the last input that the server's state includes
+   * @param moved whether the character is somewhere new on purpose, so that nothing slides
+   */
+  reconcile(server: State, inputSeq: number, now: number, moved = false) {
     const shown = this.state(now);
     this.unconfirmed = this.unconfirmed.filter(({ seq }) => seq > inputSeq);
     let replayed = server;
@@ -86,7 +89,7 @@ export class Prediction<State, Input> {
     // Keep showing the old place and slide from there.
     const target = this.predicted(now);
     const distances = this.options.smooth.map((key) => Number(shown[key]) - Number(target[key]));
-    const jump = Math.hypot(...distances) > this.options.maxSlide;
+    const jump = moved || Math.hypot(...distances) > this.options.maxSlide;
     this.slide = { distances: jump ? distances.map(() => 0) : distances, at: now };
     if (jump) this.previous = this.current;
   }

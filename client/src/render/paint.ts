@@ -1,13 +1,11 @@
 import { Container, Graphics } from "pixi.js";
-
-/** The colours of the clown's gun, from its picture. */
-const COLORS = [0xed1c24, 0x22b14c, 0x1f9fd0, 0xffd23f, 0xe85dc0];
+import { PAINTS } from "./palette";
 
 const MOST_STAINS = 160;
 const STAIN_MS = 14_000;
 
 export function randomPaint(): number {
-  return COLORS[Math.floor(Math.random() * COLORS.length)] ?? 0xed1c24;
+  return PAINTS[Math.floor(Math.random() * PAINTS.length)] ?? 0xed1c24;
 }
 
 /** A splash with a few drops around it. */

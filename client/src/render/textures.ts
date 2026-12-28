@@ -4,7 +4,6 @@ import ak47 from "./sprites/ak47.png";
 import awp from "./sprites/awp.png";
 import box from "./sprites/box.png";
 import boxEmpty from "./sprites/box-empty.png";
-import bullet from "./sprites/bullet.png";
 import bush from "./sprites/bush.png";
 import clown from "./sprites/clown.png";
 import counterTerrorist from "./sprites/counter-terrorist.png";
@@ -16,11 +15,9 @@ import gravel3 from "./sprites/gravel3.png";
 import leaf1 from "./sprites/leaf1.png";
 import leaf2 from "./sprites/leaf2.png";
 import leaf3 from "./sprites/leaf3.png";
-import paintBullet from "./sprites/paint-bullet.png";
 import paintGun from "./sprites/paint-gun.png";
 import revolver from "./sprites/revolver.png";
 import rock from "./sprites/rock.png";
-import rocket from "./sprites/rocket.png";
 import rpg from "./sprites/rpg.png";
 import shotgun from "./sprites/shotgun.png";
 import spider from "./sprites/spider.png";
@@ -41,7 +38,7 @@ export const gunUrls: Record<number, string> = {
 };
 
 const single = {
-  ...{ self: terrorist, enemy: counterTerrorist, bullet, paintBullet, rocket, rock, bush, box, boxEmpty, grave },
+  ...{ self: terrorist, enemy: counterTerrorist, rock, bush, box, boxEmpty, grave },
   ...{ clown, spider, wolf },
 };
 

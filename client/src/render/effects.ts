@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { Gun } from "../game/entities";
 import type { Point } from "../game/rules";
+import { PAINTS } from "./palette";
 
 type Particle = { graphics: Graphics; vx: number; vy: number; spin: number; age: number; ms: number; grow: number };
 
@@ -32,7 +33,7 @@ export class Effects {
   }
 
   confetti({ x, y }: Point) {
-    this.burst(x, y, 34, [0xed1c24, 0x22b14c, 0x1f9fd0, 0xffd23f, 0xe85dc0], { speed: 0.42, size: 7, ms: 900 });
+    this.burst(x, y, 34, PAINTS, { speed: 0.42, size: 7, ms: 900 });
   }
 
   explosion({ x, y }: Point) {
