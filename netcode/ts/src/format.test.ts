@@ -48,12 +48,13 @@ const fields = [
 const right = round(fields, { move_x: 1, aim: 0, shoot: 0 });
 const back = round(fields, { move_x: -Math.SQRT1_2, aim: -1.234, shoot: 1 });
 const inputCases = [
-  { name: "nothing yet", ack: 0, inputs: [] },
-  { name: "one", ack: 0, inputs: [{ seq: 1, input: right }] },
-  { name: "repeats", ack: 123_456, inputs: [7, 8, 9].map((seq) => ({ seq, input: right })) },
+  { name: "nothing yet", ack: 0, saw: 0, inputs: [] },
+  { name: "one", ack: 0, saw: 0, inputs: [{ seq: 1, input: right }] },
+  { name: "repeats", ack: 123_456, saw: 123_440, inputs: [7, 8, 9].map((seq) => ({ seq, input: right })) },
   {
     name: "changes",
     ack: 1000,
+    saw: 1000,
     inputs: [
       { seq: 4_000_000_000, input: right },
       { seq: 4_000_000_001, input: right },
@@ -62,12 +63,21 @@ const inputCases = [
       { seq: 4_000_000_004, input: round(fields, { move_x: 0, aim: 100, shoot: 0 }) },
     ],
   },
-  { name: "full", ack: 5, inputs: Array.from({ length: 15 }, (_, i) => ({ seq: i + 1, input: i % 2 ? right : back })) },
-].map(({ name, ack, inputs }) => ({
+  {
+    name: "full",
+    ack: 5,
+    saw: 3,
+    inputs: Array.from({ length: 15 }, (_, i) => ({ seq: i + 1, input: i % 2 ? right : back })),
+  },
+].map(({ name, ack, saw, inputs }) => ({
   name,
   ack,
-  inputs: inputs.map(({ seq, input }) => ({ seq, values: [input.move_x, input.aim, input.shoot] })),
-  bytes: Buffer.from(encodeInputs(fields, ack, inputs)).toString("base64"),
+  inputs: inputs.map(({ seq, input }, i) => ({
+    seq,
+    saw: Math.max(0, saw - (inputs.length - 1 - i)),
+    values: [input.move_x, input.aim, input.shoot],
+  })),
+  bytes: Buffer.from(encodeInputs(fields, ack, saw, inputs)).toString("base64"),
 }));
 
 // The server's TestDecodesInputsFromClient reads this file. After changing the format on

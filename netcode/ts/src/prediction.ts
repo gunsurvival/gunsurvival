@@ -48,8 +48,12 @@ export class Prediction<State, Input> {
     this.slide = { distances: options.smooth.map(() => 0), at: now };
   }
 
-  /** Plays every tick that is due and returns its inputs, for the server. */
-  advance(now: number, read: () => Input): Numbered<Input>[] {
+  /**
+   * Plays every tick that is due and returns its inputs, for the server.
+   *
+   * @param onTick sees each tick once, when it is first played, never when it is replayed
+   */
+  advance(now: number, read: () => Input, onTick?: (seq: number, state: State) => void): Numbered<Input>[] {
     this.nextTickAt = Math.max(this.nextTickAt, now - MAX_CATCH_UP_MS);
     const played: Numbered<Input>[] = [];
     while (this.nextTickAt <= now) {
@@ -59,6 +63,7 @@ export class Prediction<State, Input> {
       this.previous = this.current;
       this.current = this.options.step(this.current, input);
       played.push({ seq: this.seq, input });
+      onTick?.(this.seq, this.current);
     }
     this.unconfirmed.push(...played);
     return played;
@@ -86,6 +91,11 @@ export class Prediction<State, Input> {
     if (jump) this.previous = this.current;
   }
 
+  /** The last tick played, with the part of the next one that has passed. */
+  tick(now: number): number {
+    return this.seq + this.passed(now);
+  }
+
   /** What to draw. */
   state(now: number): State {
     const left = Math.exp((this.slide.at - now) / CORRECTION_MS);
@@ -95,12 +105,16 @@ export class Prediction<State, Input> {
 
   /** Between the last two ticks, so it is smooth at any frame rate. */
   private predicted(now: number): State {
-    const t = Math.min(1, Math.max(0, 1 - (this.nextTickAt - now) / this.tickMs));
+    const t = this.passed(now);
     const { previous, current } = this;
     return this.withSmooth(
       current,
       (key) => Number(previous[key]) + (Number(current[key]) - Number(previous[key])) * t,
     );
+  }
+
+  private passed(now: number) {
+    return Math.min(1, Math.max(0, 1 - (this.nextTickAt - now) / this.tickMs));
   }
 
   private withSmooth(state: State, value: (key: NumericKeys<State>, index: number) => number): State {

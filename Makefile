@@ -1,4 +1,4 @@
-.PHONY: lint-netcode lint-server test-netcode test-server setup gen dev dev-server dev-client check lint lint-proto lint-go lint-ts \
+.PHONY: lint-netcode lint-server test-netcode test-server setup gen rules dev dev-server dev-client check lint lint-proto lint-go lint-ts \
 	test test-go test-ts fixtures bench-net fmt build run
 
 # Installs dependencies and turns on the pre-push hook.
@@ -11,6 +11,10 @@ setup:
 # Regenerate the Go and TypeScript message types from proto/.
 gen:
 	cd proto && ../client/node_modules/.bin/buf lint && ../client/node_modules/.bin/buf generate
+
+# Rebuilds the client's copy of server/internal/rules. Needs TinyGo 0.43+; nothing else does.
+rules:
+	cd server && tinygo build -o ../client/src/game/rules.wasm -target wasm-unknown -opt 2 -no-debug ./cmd/rules
 
 dev:
 	$(MAKE) -j2 dev-server dev-client
@@ -48,7 +52,7 @@ test-netcode test-server: test-%:
 	cd $* && go test -race ./...
 
 test-ts:
-	bun test
+	bun test ./client ./netcode
 
 # Measures how the game feels on good and bad networks: the real client code
 # against the real server, through a simulated link. Takes about 25 seconds.
@@ -59,7 +63,7 @@ bench-net:
 # Rewrites the test data that both the Go and the TypeScript tests check.
 fixtures:
 	cd netcode && go test . -run Fixture -update
-	cd server && go test ./internal/game -run Fixture -update
+	cd server && go test ./internal/rules -run Fixture -update
 	UPDATE_FIXTURES=1 bun test format
 
 fmt:

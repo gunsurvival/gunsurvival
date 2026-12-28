@@ -113,6 +113,7 @@ func TestDecodesInputsFromClient(t *testing.T) {
 			Ack    uint32 `json:"ack"`
 			Inputs []struct {
 				Seq    uint32    `json:"seq"`
+				Saw    uint32    `json:"saw"`
 				Values []float64 `json:"values"`
 			} `json:"inputs"`
 			Bytes []byte `json:"bytes"`
@@ -129,7 +130,7 @@ func TestDecodesInputsFromClient(t *testing.T) {
 		}
 		for i, want := range c.Inputs {
 			// Exactly equal, not nearly: the client predicts with these very numbers.
-			if got.inputs[i].seq != want.Seq || !reflect.DeepEqual(got.inputs[i].values, want.Values) {
+			if got.inputs[i].seq != want.Seq || got.inputs[i].saw != want.Saw || !reflect.DeepEqual(got.inputs[i].values, want.Values) {
 				t.Errorf("%s: got %+v, want %+v", c.Name, got.inputs[i], want)
 			}
 		}

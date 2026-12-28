@@ -14,9 +14,6 @@ message ServerMessage {
 
 // Always the first message on a connection.
 message Welcome {
-  float world_width = 1;
-  float world_height = 2;
-  // The client moves its own player by the same rules as the server.
-  float player_speed = 3;
-  float player_radius = 4;
+  // The client makes the same map from it as the server: server/internal/rules.
+  uint32 map_seed = 1;
 }

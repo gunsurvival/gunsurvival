@@ -7,7 +7,9 @@ const maxInputPacket = 512
 
 // input is what a player did during one tick.
 type input struct {
-	seq    uint32
+	seq uint32
+	// saw is the tick of the world on the player's screen at that moment, 0 if none.
+	saw    uint32
 	values []float64
 }
 
@@ -20,7 +22,7 @@ type inputPacket struct {
 	inputs []input
 }
 
-// decodeInputs reads: ack, newest seq, how many inputs (4 bits), then the inputs from the
+// decodeInputs reads: ack, how many ticks older the world on screen was, newest seq, how many inputs (4 bits), then the inputs from the
 // newest back, each but the first after a flag "same as the one after it".
 func decodeInputs(fields []Field, data []byte) (inputPacket, error) {
 	if len(data) > maxInputPacket {
@@ -28,6 +30,7 @@ func decodeInputs(fields []Field, data []byte) (inputPacket, error) {
 	}
 	r := bitReader{data: data}
 	packet := inputPacket{ack: r.number()}
+	saw := packet.ack - min(r.number(), packet.ack)
 	newest := r.number()
 	count := r.bits(4)
 	if r.err == nil && count > newest {
@@ -42,7 +45,7 @@ func decodeInputs(fields []Field, data []byte) (inputPacket, error) {
 				values[f] = fields[f].fromRaw(min(r.bits(fields[f].bits()), fields[f].Steps))
 			}
 		}
-		packet.inputs[count-1-i] = input{seq: newest - i, values: values}
+		packet.inputs[count-1-i] = input{seq: newest - i, saw: saw - min(i, saw), values: values}
 	}
 	return packet, r.err
 }

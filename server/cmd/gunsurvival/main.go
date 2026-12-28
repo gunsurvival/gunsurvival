@@ -21,19 +21,20 @@ import (
 func main() {
 	addr := flag.String("addr", ":8787", "listen address: TCP for the page and WebSocket, UDP for WebTransport")
 	static := flag.String("static", "", "directory with the built client (empty: do not serve it)")
+	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements") //nolint:gosec // any number will do
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if err := run(log, *addr, *static); err != nil {
+	if err := run(log, *addr, *static, uint32(*seed)); err != nil { //nolint:gosec // any number will do
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger, addr, static string) error {
+func run(log *slog.Logger, addr, static string, seed uint32) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	r := match.NewRoom()
+	r := match.NewRoom(seed)
 	quic, err := wt.Listen(ctx, addr, nil, r, log)
 	if err != nil {
 		return fmt.Errorf("start WebTransport: %w", err)
@@ -58,7 +59,7 @@ func run(log *slog.Logger, addr, static string) error {
 		}
 	}()
 	go r.Run(ctx)
-	log.Info("listening", "addr", addr)
+	log.Info("listening", "addr", addr, "seed", seed)
 
 	select {
 	case err := <-failed:

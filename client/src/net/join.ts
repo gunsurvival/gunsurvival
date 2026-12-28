@@ -2,12 +2,11 @@ import { fromBinary } from "@bufbuild/protobuf";
 import type { Snapshot } from "@gunsurvival/netcode";
 import { type Connection, connect, type OpenTransport } from "@gunsurvival/netcode/net";
 import type { Entities } from "../game/match";
-import type { Rules } from "../game/move";
-import { ServerMessageSchema } from "../gen/gunsurvival/v1/game_pb";
+import { ServerMessageSchema, type Welcome } from "../gen/gunsurvival/v1/game_pb";
 
 type Handlers = {
   /** Returns what to do with every snapshot from then on. */
-  onJoin(connection: Connection, rules: Rules): (snapshot: Snapshot<Entities>) => void;
+  onJoin(connection: Connection, welcome: Welcome): (snapshot: Snapshot<Entities>) => void;
   onClose(): void;
 };
 
@@ -18,8 +17,7 @@ export function join(open: OpenTransport, { onJoin, onClose }: Handlers): Promis
     return {
       onMessage(data) {
         const { payload } = fromBinary(ServerMessageSchema, data);
-        if (payload.case === "welcome")
-          onSnapshot = onJoin(connection, { ...payload.value, tickRate: connection.tickRate });
+        if (payload.case === "welcome") onSnapshot = onJoin(connection, payload.value);
       },
       // Snapshots can overtake the welcome.
       onSnapshot: (snapshot) => onSnapshot?.(snapshot),

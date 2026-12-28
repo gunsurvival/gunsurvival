@@ -23,7 +23,7 @@ func (p *player) send(n int) {
 // tick returns how many inputs it played.
 func (p *player) tick() int {
 	before := p.played
-	p.buffer.next(func([]float64) { p.played++ })
+	p.buffer.next(func(input) { p.played++ })
 	return p.played - before
 }
 

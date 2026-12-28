@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!client/src/gen", "!**/dist", "!server", "!**/testdata", "!**/*.md"]
+    "includes": ["**", "!!.worktrees", "!client/src/gen", "!**/dist", "!server", "!**/testdata", "!**/*.md"]
   },
   "formatter": {
     "indentStyle": "space",

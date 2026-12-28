@@ -1,6 +1,7 @@
 // How the game feels on each network, measured with the real client code against
-// the real server. One player walks in a circle and another watches. See
+// the real server. One player walks in a circle and another shoots at them. See
 // docs/architecture.md, "Measuring the network".
+import { join as joinPath } from "node:path";
 import {
   type LinkKind,
   type NetworkProfile,
@@ -8,43 +9,77 @@ import {
   simulateNetwork,
   webSocket,
 } from "@gunsurvival/netcode/net";
-import { Match } from "../src/game/match";
-import type { Input } from "../src/game/move";
-import { join as joinRoom } from "../src/net/join";
+import { type Controls, type Frame, Match } from "../src/game/match";
+import { PLAYER_RADIUS, type Player, Rules } from "../src/game/rules";
+import { join as joinGame } from "../src/net/join";
 
-const PORT = 8790;
+const FIRST_PORT = 8790;
 const WARM_UP_MS = 3000;
 const MEASURE_MS = 20_000;
 const FRAME_MS = 1000 / 60;
 const LAP_MS = 8000;
+const WALK_SPEED = 300; // PlayerSpeed in server/internal/rules
+const BULLET_SPEED = 1500; // of the revolver, in the same place
 
 type Position = { x: number; y: number };
 
-const url = new URL(`ws://localhost:${PORT}/ws`);
-const angle = () => (performance.now() / LAP_MS) * 2 * Math.PI;
-const circling = (): Input => ({ moveX: Math.cos(angle()), moveY: Math.sin(angle()), aim: 0 });
-const standing = (): Input => ({ moveX: 0, moveY: 0, aim: 0 });
+const rulesModule = await WebAssembly.compile(
+  await Bun.file(joinPath(import.meta.dir, "../src/game/rules.wasm")).arrayBuffer(),
+);
 
-async function join(profile: NetworkProfile, kind: LinkKind, read: () => Input) {
-  const ready = Promise.withResolvers<{ match: Match; speed: number }>();
-  const connection = await joinRoom(simulateNetwork(webSocket(url), profile, kind), {
-    onJoin(room, rules) {
-      const match = new Match(room, rules);
-      ready.resolve({ match, speed: rules.playerSpeed });
+/** Walks in a circle. */
+const circling: Controls = {
+  aim: 0,
+  read() {
+    const angle = (performance.now() / LAP_MS) * 2 * Math.PI;
+    return { moveX: Math.cos(angle), moveY: Math.sin(angle), aim: 0, shoot: 0, reload: 0 };
+  },
+};
+
+/** Stands still and shoots at where the other will be, as far as can be told from the screen. */
+class Shooter implements Controls {
+  aim = 0;
+  private last: (Position & { at: number }) | undefined;
+
+  look({ self, players }: Frame, at: number) {
+    const target = players.find((p) => p.id !== self?.id);
+    const { last } = this;
+    this.last = target && { x: target.x, y: target.y, at };
+    if (!self || !target || !last) return;
+    const [vx, vy] = [(target.x - last.x) / (at - last.at), (target.y - last.y) / (at - last.at)];
+    let flight = 0;
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = [target.x + vx * flight - self.x, target.y + vy * flight - self.y];
+      this.aim = Math.atan2(y, x);
+      flight = Math.max(0, Math.hypot(x, y) - 2 * PLAYER_RADIUS) / (BULLET_SPEED / 1000);
+    }
+  }
+
+  read() {
+    return { moveX: 0, moveY: 0, aim: this.aim, shoot: 1, reload: 0 };
+  }
+}
+
+async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind: LinkKind, controls: C) {
+  const ready = Promise.withResolvers<Match>();
+  const connection = await joinGame(simulateNetwork(webSocket(url), profile, kind), {
+    onJoin(room, { mapSeed }) {
+      const match = new Match(room, new Rules(rulesModule, mapSeed));
+      ready.resolve(match);
       return (snapshot) => match.receive(snapshot, performance.now());
     },
     onClose() {},
   });
-  const { match, speed } = await ready.promise;
+  const match = await ready.promise;
   return {
     id: match.selfId,
-    speed,
+    controls,
     traffic: connection.traffic,
     close: () => connection.close(),
-    frame() {
-      const { inputs, players } = match.frame(performance.now(), read);
-      connection.sendInputs(inputs);
-      return new Map<number, Position>(players.map((p) => [p.id, p]));
+    frame(): Frame {
+      const frame = match.frame(performance.now(), controls);
+      connection.sendInputs(frame.inputs, frame.saw);
+      return frame;
     },
   };
 }
@@ -59,7 +94,10 @@ class Smoothness {
   constructor(private readonly speed: number) {}
 
   add(position: Position | undefined, at: number) {
-    if (!position) return;
+    if (!position) {
+      this.last = undefined; // dead
+      return;
+    }
     const { last } = this;
     this.last = { ...position, at };
     if (!last) return;
@@ -75,26 +113,45 @@ class Smoothness {
   }
 }
 
-async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
-  const [walker, watcher] = await Promise.all([join(profile, kind, circling), join(profile, kind, standing)]);
-  const own = new Smoothness(walker.speed);
-  const other = new Smoothness(walker.speed);
+async function measure(name: string, profile: NetworkProfile, kind: LinkKind, port: number) {
+  // Seed 0 is a map without rocks, where everyone starts in the middle.
+  const server = Bun.spawn(["../server/bin/gunsurvival", "-seed", "0", "-addr", `:${port}`], {
+    stdout: "ignore",
+    stderr: "ignore",
+  });
+  await Bun.sleep(300);
+  const url = new URL(`ws://localhost:${port}/ws`);
+  const [walker, watcher] = await Promise.all([
+    join(url, profile, kind, circling),
+    join(url, profile, kind, new Shooter()),
+  ]);
+  const own = new Smoothness(WALK_SPEED);
+  const other = new Smoothness(WALK_SPEED);
   const trail: (Position & { at: number })[] = [];
   const delays: number[] = [];
   let before: { sent: number; received: number } | undefined;
+  let hitsSeen = 0;
+  let hitsCounted = 0;
+  let last: Player | undefined;
 
   const start = performance.now();
   await new Promise<void>((resolve) => {
     const timer = setInterval(() => {
       const now = performance.now();
-      const real = walker.frame().get(walker.id);
-      const seen = watcher.frame().get(walker.id);
-      if (real) trail.push({ ...real, at: now });
+      const real = walker.frame().players.find((p) => p.id === walker.id);
+      const view = watcher.frame();
+      watcher.controls.look(view, now);
+      const seen = view.players.find((p) => p.id === walker.id);
+      if (real) trail.push({ x: real.x, y: real.y, at: now });
+      const lost = last ? last.health - (seen?.health ?? 0) : 0;
+      last = seen ?? (last && { ...last, health: 0 });
       if (now - start < WARM_UP_MS) return;
       before ??= { sent: walker.traffic.sent, received: watcher.traffic.received };
+      hitsSeen += view.effects.filter((e) => e.kind === "hit").length;
+      if (lost > 0) hitsCounted += lost / 25;
       own.add(real, now);
       other.add(seen, now);
-      if (seen) delays.push(now - nearest(trail.slice(-120), seen).at);
+      if (seen) delays.push(now - nearest(trail.slice(-150), seen).at);
       if (now - start < WARM_UP_MS + MEASURE_MS) return;
       clearInterval(timer);
       resolve();
@@ -102,6 +159,7 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
   });
   walker.close();
   watcher.close();
+  server.kill();
 
   delays.sort((a, b) => a - b);
   const perSecond = (bytes: number) => `${((bytes / MEASURE_MS) * (1000 / 1024)).toFixed(1)} kB/s`;
@@ -111,6 +169,8 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
     ...own.row("own"),
     ...other.row("other"),
     "other is late": `${Math.round(delays[Math.floor(delays.length / 2)] ?? Number.NaN)} ms`,
+    "hits seen": hitsSeen,
+    "hits that counted": hitsCounted,
     down: perSecond(watcher.traffic.received - (before?.received ?? 0)),
     up: perSecond(walker.traffic.sent - (before?.sent ?? 0)),
   };
@@ -121,20 +181,9 @@ function nearest(trail: (Position & { at: number })[], to: Position) {
   return trail.reduce((best, p) => (distance(p) < distance(best) ? p : best));
 }
 
-const server = Bun.spawn(["../server/bin/gunsurvival", "-addr", `:${PORT}`], { stdout: "ignore", stderr: "ignore" });
-try {
-  await Bun.sleep(300);
-  const rows: Awaited<ReturnType<typeof measure>>[] = [];
-  // One room for all of them, so they run at the same time; each pair only looks at itself.
-  await Promise.all(
-    Object.entries(networkProfiles).flatMap(([name, profile]) =>
-      (["stream", "datagram"] as const).map(async (kind) => rows.push(await measure(name, profile, kind))),
-    ),
-  );
-  const order = Object.keys(networkProfiles);
-  rows.sort((a, b) => a.link.localeCompare(b.link) * -1 || order.indexOf(a.network) - order.indexOf(b.network));
-  console.table(rows);
-} finally {
-  server.kill();
-}
+const runs = Object.entries(networkProfiles).flatMap(([name, profile]) =>
+  (["stream", "datagram"] as const).map((kind) => ({ name, profile, kind })),
+);
+const rows = await Promise.all(runs.map(({ name, profile, kind }, i) => measure(name, profile, kind, FIRST_PORT + i)));
+console.table([...rows.filter((r) => r.link === "stream"), ...rows.filter((r) => r.link === "datagram")]);
 process.exit();

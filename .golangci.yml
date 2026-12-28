@@ -98,6 +98,15 @@ linters:
         # Which package may import what: allow lists, so anything new needs a line
         # here. The list name is in the lint error. docs/architecture.md has the
         # reasons; change it together with these.
+        rules-are-pure-and-small-they-ship-to-browsers:
+          list-mode: strict
+          files:
+            - "**/internal/rules/**/*.go"
+            - "**/internal/rules/*.go"
+            - "!$test"
+          allow:
+            - math$
+            - math/rand/v2$
         game-is-pure-simulation:
           list-mode: strict
           files:
@@ -115,7 +124,9 @@ linters:
             - slices$
             - strconv$
             - strings$
+            - github.com/mlange-42/ark/ecs$
             - github.com/gunsurvival/gunsurvival/server/internal/game
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
         match-only-translates-for-netcode:
           list-mode: strict
           files:
@@ -128,10 +139,18 @@ linters:
             - github.com/gunsurvival/gunsurvival/netcode$
             - github.com/gunsurvival/gunsurvival/server/gen
             - github.com/gunsurvival/gunsurvival/server/internal/game
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        cmd-rules-only-exports-rules:
+          list-mode: strict
+          files:
+            - "**/cmd/rules/*.go"
+          allow:
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
         cmd-only-wires-packages:
           list-mode: strict
           files:
             - "**/cmd/**/*.go"
+            - "!**/cmd/rules/*.go"
             - "!$test"
           allow:
             - $gostd
@@ -180,6 +199,8 @@ linters:
             - "!**/cmd/**/*.go"
             - "!**/internal/game/*.go"
             - "!**/internal/game/**/*.go"
+            - "!**/internal/rules/*.go"
+            - "!**/internal/rules/**/*.go"
             - "!**/internal/match/*.go"
             - "!**/internal/match/**/*.go"
             - "!**/netcode/*.go"

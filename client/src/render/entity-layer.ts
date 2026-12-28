@@ -3,17 +3,18 @@ import { Container } from "pixi.js";
 /** How one entity looks. Each kind of entity has its own implementation. */
 export interface EntityView<State> {
   readonly root: Container;
-  update(state: State): void;
+  /** @param elapsed since the last frame, in milliseconds */
+  update(state: State, elapsed: number): void;
 }
 
 /** Keeps one view for every entity of a kind: adds new ones, removes those that are gone. */
-export class EntityLayer<State extends { id: number }> {
+export class EntityLayer<State extends { id: number | string }> {
   readonly root = new Container();
-  private readonly views = new Map<number, EntityView<State>>();
+  private readonly views = new Map<number | string, EntityView<State>>();
 
   constructor(private readonly createView: (state: State) => EntityView<State>) {}
 
-  draw(states: State[]) {
+  draw(states: State[], elapsed: number) {
     const present = new Set(states.map((state) => state.id));
     for (const [id, view] of this.views) {
       if (present.has(id)) continue;
@@ -27,7 +28,7 @@ export class EntityLayer<State extends { id: number }> {
         this.views.set(state.id, view);
         this.root.addChild(view.root);
       }
-      view.update(state);
+      view.update(state, elapsed);
     }
   }
 }

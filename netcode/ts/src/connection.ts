@@ -60,11 +60,16 @@ export class Connection {
     this.transport.sendMessage(message);
   }
 
-  /** @param inputs new ones, oldest first, from {@link Prediction.advance} */
-  sendInputs(inputs: Numbered<Record<string, number>>[]) {
+  /**
+   * @param inputs new ones, oldest first, from {@link Prediction.advance}
+   * @param saw the tick on screen, from {@link Timeline.tick}, so that the server knows what the player acted on
+   */
+  sendInputs(inputs: Numbered<Record<string, number>>[], saw: number) {
     if (inputs.length === 0) return;
     this.recent = this.transport.lossy ? [...this.recent, ...inputs].slice(-Math.max(REPEATS, inputs.length)) : inputs;
-    this.transport.sendPacket(encodeInputs(this.inputFields, this.ack(), this.recent.slice(-MAX_INPUTS)));
+    this.transport.sendPacket(
+      encodeInputs(this.inputFields, this.ack(), Math.round(saw), this.recent.slice(-MAX_INPUTS)),
+    );
   }
 
   close() {

@@ -40,7 +40,10 @@ type Simulation interface {
 	// Apply plays what a player did during one tick, with the values in the order of
 	// [Realtime.Input]. A player who sends nothing gets no call. For the client to predict its
 	// own player, Apply alone must decide what an input does to that player.
-	Apply(p PlayerID, input []float64)
+	//
+	// The player acted on a world that was behind ticks old by now: that is where to look for
+	// what they aimed at. It is the client's word, so limit how far you go back.
+	Apply(p PlayerID, input []float64, behind int)
 	// Step moves everything else on by one tick.
 	Step()
 	// Capture adds everything players can see to s.
@@ -121,7 +124,7 @@ func (r *Room) step() {
 	defer r.mu.Unlock()
 	r.tick++
 	for _, s := range r.seats {
-		s.inputs.next(func(values []float64) { r.sim.Apply(s.player, values) })
+		s.inputs.next(func(in input) { r.sim.Apply(s.player, in.values, r.behind(in)) })
 	}
 	r.sim.Step()
 	if len(r.seats) == 0 || int(r.tick)%r.realtime.SnapshotEvery != 0 {
@@ -142,6 +145,14 @@ func (r *Room) step() {
 		}
 		s.snapshots <- snapshot // never blocks: this is the only sender
 	}
+}
+
+// behind is how many ticks ago the world was as the player saw it.
+func (r *Room) behind(in input) int {
+	if in.saw == 0 || in.saw > r.tick {
+		return 0
+	}
+	return int(r.tick - in.saw)
 }
 
 func (r *Room) join() (*seat, error) {

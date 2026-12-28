@@ -1,3 +1,4 @@
 * text=auto eol=lf
 server/gen/** linguist-generated=true
 client/src/gen/** linguist-generated=true
+client/src/game/rules.wasm binary linguist-generated=true

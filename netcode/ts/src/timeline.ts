@@ -27,6 +27,11 @@ export class Timeline<Entities extends Record<string, Entity>> {
     private readonly kinds: Kind[],
   ) {}
 
+  /** The tick last shown, with a fraction. 0 before the first snapshot. */
+  get tick() {
+    return this.playhead?.tick ?? this.newest ?? 0;
+  }
+
   push(frame: Snapshot<Entities>, now: number) {
     if (this.newest !== undefined) {
       if (frame.tick <= this.newest) return; // overtaken by a newer one

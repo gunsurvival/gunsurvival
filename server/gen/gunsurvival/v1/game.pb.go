@@ -91,12 +91,9 @@ func (*ServerMessage_Welcome) isServerMessage_Payload() {}
 
 // Always the first message on a connection.
 type Welcome struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	WorldWidth  float32                `protobuf:"fixed32,1,opt,name=world_width,json=worldWidth,proto3" json:"world_width,omitempty"`
-	WorldHeight float32                `protobuf:"fixed32,2,opt,name=world_height,json=worldHeight,proto3" json:"world_height,omitempty"`
-	// The client moves its own player by the same rules as the server.
-	PlayerSpeed   float32 `protobuf:"fixed32,3,opt,name=player_speed,json=playerSpeed,proto3" json:"player_speed,omitempty"`
-	PlayerRadius  float32 `protobuf:"fixed32,4,opt,name=player_radius,json=playerRadius,proto3" json:"player_radius,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The client makes the same map from it as the server: server/internal/rules.
+	MapSeed       uint32 `protobuf:"varint,1,opt,name=map_seed,json=mapSeed,proto3" json:"map_seed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -131,30 +128,9 @@ func (*Welcome) Descriptor() ([]byte, []int) {
 	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Welcome) GetWorldWidth() float32 {
+func (x *Welcome) GetMapSeed() uint32 {
 	if x != nil {
-		return x.WorldWidth
-	}
-	return 0
-}
-
-func (x *Welcome) GetWorldHeight() float32 {
-	if x != nil {
-		return x.WorldHeight
-	}
-	return 0
-}
-
-func (x *Welcome) GetPlayerSpeed() float32 {
-	if x != nil {
-		return x.PlayerSpeed
-	}
-	return 0
-}
-
-func (x *Welcome) GetPlayerRadius() float32 {
-	if x != nil {
-		return x.PlayerRadius
+		return x.MapSeed
 	}
 	return 0
 }
@@ -166,13 +142,9 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"O\n" +
 	"\rServerMessage\x123\n" +
 	"\awelcome\x18\x01 \x01(\v2\x17.gunsurvival.v1.WelcomeH\x00R\awelcomeB\t\n" +
-	"\apayload\"\x95\x01\n" +
-	"\aWelcome\x12\x1f\n" +
-	"\vworld_width\x18\x01 \x01(\x02R\n" +
-	"worldWidth\x12!\n" +
-	"\fworld_height\x18\x02 \x01(\x02R\vworldHeight\x12!\n" +
-	"\fplayer_speed\x18\x03 \x01(\x02R\vplayerSpeed\x12#\n" +
-	"\rplayer_radius\x18\x04 \x01(\x02R\fplayerRadiusBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
+	"\apayload\"$\n" +
+	"\aWelcome\x12\x19\n" +
+	"\bmap_seed\x18\x01 \x01(\rR\amapSeedBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
 
 var (
 	file_gunsurvival_v1_game_proto_rawDescOnce sync.Once

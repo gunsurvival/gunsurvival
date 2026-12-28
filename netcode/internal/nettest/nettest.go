@@ -34,11 +34,11 @@ func NewGame() *Game {
 	return g
 }
 
-func (*Game) Join(netcode.PlayerID) ([]byte, error)        { return []byte("welcome"), nil }
-func (g *Game) Leave(netcode.PlayerID)                     { close(g.left) }
-func (g *Game) Receive(p netcode.PlayerID, message []byte) { g.host.Send(p, message) }
-func (g *Game) Apply(_ netcode.PlayerID, input []float64)  { g.applied <- input[0] }
-func (*Game) Step()                                        {}
+func (*Game) Join(netcode.PlayerID) ([]byte, error)              { return []byte("welcome"), nil }
+func (g *Game) Leave(netcode.PlayerID)                           { close(g.left) }
+func (g *Game) Receive(p netcode.PlayerID, message []byte)       { g.host.Send(p, message) }
+func (g *Game) Apply(_ netcode.PlayerID, input []float64, _ int) { g.applied <- input[0] }
+func (*Game) Step()                                              {}
 
 func (*Game) Capture(s *netcode.Snapshot) {
 	for id := range uint32(entities) {
@@ -85,8 +85,8 @@ func (g *Game) Play(ctx context.Context, t *testing.T, client netcode.Conn, hang
 		t.Fatalf("a message of %d bytes came back as %d", len(long), len(got))
 	}
 
-	// No snapshot seen, newest input 1, one input, its flag set.
-	if err := client.SendPacket(ctx, []byte{0x20, 0x44}); err != nil {
+	// No snapshot seen, none on screen, newest input 1, one input, its flag set.
+	if err := client.SendPacket(ctx, []byte{0x00, 0x84, 0x08}); err != nil {
 		t.Fatal(err)
 	}
 	select {

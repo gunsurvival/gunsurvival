@@ -31,7 +31,7 @@ func (b *inputBuffer) add(in input) {
 }
 
 // next calls play for each input of this tick, usually one.
-func (b *inputBuffer) next(play func(values []float64)) {
+func (b *inputBuffer) next(play func(in input)) {
 	// A quarter of a second is the most that waits and the most a player may catch up on.
 	most := b.second / 4
 	b.saved = min(b.saved+1, most)
@@ -53,14 +53,14 @@ func (b *inputBuffer) next(play func(values []float64)) {
 
 // playOne plays the next input, or skips it when the player has had all their moves. The
 // client then corrects its prediction.
-func (b *inputBuffer) playOne(play func(values []float64)) {
+func (b *inputBuffer) playOne(play func(in input)) {
 	if len(b.queue) == 0 {
 		return
 	}
 	in := b.take()
 	if b.saved > 0 {
 		b.saved--
-		play(in.values)
+		play(in)
 	}
 }
 
