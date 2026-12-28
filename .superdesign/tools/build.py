@@ -9,7 +9,8 @@ def data(path, mime):
     return f"data:image/{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 def sprite(name):
-    return data(SPRITES / f"{name}.png", "png")
+    vector = SPRITES / f"{name}.svg"
+    return data(vector, "svg+xml") if vector.exists() else data(SPRITES / f"{name}.png", "png")
 
 CSS = re.sub(r'@import "@fontsource.*\n', "", (ROOT / "client/src/ui/ui.css").read_text())
 MATCH = data(ROOT / ".superdesign/assets/match.webp", "webp")
@@ -41,6 +42,20 @@ def feed(*lines):
     items = "".join(f'<li class="panel{" mine" if mine else ""}">{text}</li>' for text, mine in lines)
     return f'<ol class="feed">{items}</ol>'
 
+def emoji(sign):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text x="16" y="26" font-size="26" text-anchor="middle">{sign}</text></svg>'
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+def law(icon, name, more=""):
+    return f'<li class="panel"><details{" open" if more else ""}><summary><img class="icon" src="{emoji(icon)}" alt="">{name}</summary><div class="more">{more}</div></details></li>'
+
+def left(*laws, pull=""):
+    return f'<div class="left-column">{BOARD}<ol class="laws">{"".join(laws)}</ol><ol class="pulls">{pull}</ol></div>'
+
+NEW_LAW = '<button class="new-law ready" type="button"><kbd class="key">L</kbd><span>New law</span><strong class="points">12/10</strong></button>'
+RUNTIME = f'<div class="runtime"><img src="{sprite("gopher")}" alt=""><div><strong>Go</strong><kbd class="key">F</kbd><span>sends out a goroutine</span></div></div>'
+REVIEW = '<li class="panel working review"><details><summary><i class="badge">review</i>A giant duck hunts the leader</summary></details></li>'
+
 BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
 <li>{CROWN}<span class="who">Uncle Ricochet</span><span>14</span></li>
 <li><span>2</span><span class="who">Khoai Lang</span><span>11</span></li>
@@ -62,7 +77,7 @@ page("menu", "Menu", f"""<main class="menu">
 <h1 class="logo"><img src="{sprite('bandit')}" alt="" style="rotate:24deg"><span><span>Gun</span><span class="second">Survival</span></span></h1>
 <p class="splash outlined">Some crates have legs. Do not ask.</p>
 <form class="enter"><input aria-label="Your name" placeholder="Name, or don't" value="Bean"><button class="button" type="button"><span>Play</span></button></form>
-<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("T","regret"))}</ul>
+<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("F","use runtime"),("T","regret"),("L","change the rules"))}</ul>
 <div class="corner left outlined"><span>7 idiots in there right now</span></div>
 <div class="corner right outlined"><button type="button">Sound: on</button><a id="source" href="https://github.com/gunsurvival/gunsurvival">Source (AGPL-3.0)</a></div>
 </main>""")
@@ -72,13 +87,20 @@ def slot(key, gun, ammo, spare, classes="", reloading=""):
 
 GUNS = f'<div class="guns">{slot(1, "revolver", 6, "∞")}{slot(2, "shotgun", 3, "/ 10", "held")}</div>'
 
-page("hud", "In the game", f"""{BOARD}{FEED}
+page("hud", "In the game", f"""{left(law("🐔", "Chicken guns"), law("🧟", "Zombie tag"), law("💪", "200 HP Bean"), pull=REVIEW)}{FEED}
+<div class="banner"><h2 class="outlined"><img class="emblem" src="{emoji("🧟")}" alt="">Zombie tag</h2></div>
 <div class="panel prompt" style="padding:6px 14px"><kbd class="key">E</kbd> Wear the box</div>
 <div class="life"><div class="moods"><span class="mood hidden-mood">Nobody sees you</span></div>
 <div class="health"><i class="lost" style="transform:scaleX(.82)"></i><i class="left" style="transform:scaleX(.64)"></i><span class="number outlined">64</span></div></div>
-{GUNS}""")
+{RUNTIME}{GUNS}{NEW_LAW}""")
 
-page("death", "Dead", f"""{BOARD}{feed(("<b>Khoai Lang</b> mailed <b>Bean</b> a rocket", True))}
+page("law", "Change the rules", f"""{left(law("🐔", "Chicken guns", 'Every gun shoots chickens. They look for somebody else to peck.<p class="about">by Bean</p><button type="button">Revert</button>'), law("🧟", "Zombie tag"))}{FEED}
+<section class="panel law-dialog"><h2>Change the rules</h2><form>
+<textarea rows="3" aria-label="Your law" placeholder="A giant duck hunts whoever has the most kills"></textarea>
+<div class="send"><p class="hint">Costs 10 of your 12 points</p><button class="button" type="button"><span>Open PR</span></button></div></form></section>
+{GUNS}{NEW_LAW}""")
+
+page("death", "Dead", f"""{left()}{feed(("<b>Khoai Lang</b> mailed <b>Bean</b> a rocket", True))}
 <div class="death"><div class="wasted"><span>Wasted</span></div>
 <p class="verdict outlined">Khoai Lang mailed Bean a rocket</p>
 <p class="back outlined">Your guns are in your grave. Back in <strong>2</strong></p></div>""")

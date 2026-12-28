@@ -18,6 +18,8 @@ const keys: [keys: string[], what: string][] = [
   [["T"], "regret"],
 ];
 
+const lawKey: (typeof keys)[number] = [["L"], "change the rules"];
+
 export type Sound = { readonly on: boolean; toggle(): void };
 
 /** One screen in front of the match that is being played. */
@@ -30,7 +32,7 @@ export class Menu {
   private readonly crowd = el("span");
   readonly root: HTMLElement;
 
-  constructor(onPlay: (name: string) => void, sound: Sound) {
+  constructor(onPlay: (name: string) => void, sound: Sound, hasLaws: boolean) {
     const play = el("button.button", { type: "submit" }, el("span", {}, "Play"));
     if (Math.random() < COWARDLY_BUTTONS) play.addEventListener("pointerenter", (e) => flee(play, e), { once: true });
     const form = el("form.enter", {}, this.name, play);
@@ -63,7 +65,9 @@ export class Menu {
       el(
         "ul.keys.outlined",
         {},
-        ...keys.map(([names, what]) => el("li", {}, ...names.map((name) => el("kbd.key", {}, name)), what)),
+        ...(hasLaws ? [...keys, lawKey] : keys).map(([names, what]) =>
+          el("li", {}, ...names.map((name) => el("kbd.key", {}, name)), what),
+        ),
       ),
       el("div.corner.left.outlined", {}, this.crowd),
       el("div.corner.right.outlined", {}, mute, source),

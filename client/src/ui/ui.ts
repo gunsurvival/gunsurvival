@@ -56,10 +56,14 @@ export class Ui {
     this.prompt = new Prompt(laws);
     this.desk = new LawDesk(options);
     this.people = people;
-    this.menu = new Menu((name) => {
-      document.body.classList.add("crosshair");
-      onPlay(name);
-    }, sound);
+    this.menu = new Menu(
+      (name) => {
+        document.body.classList.add("crosshair");
+        onPlay(name);
+      },
+      sound,
+      options.lawCost > 0,
+    );
     this.board = new Board(selfId);
     this.guns = new GunSlots(rules, laws);
     this.hud = el(
