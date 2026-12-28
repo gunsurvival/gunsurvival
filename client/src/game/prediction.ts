@@ -1,14 +1,5 @@
-import type { Input } from "./net";
+import { type Input, move, type Point, type Rules } from "./move";
 
-/** How the server moves players. It sends these numbers in Welcome. */
-export type Rules = {
-  tickRate: number;
-  worldWidth: number;
-  worldHeight: number;
-  playerSpeed: number;
-  playerRadius: number;
-};
-type Point = { x: number; y: number };
 export type NumberedInput = Input & { seq: number };
 
 // After a longer pause (a hidden tab) the missed ticks are dropped. The server
@@ -75,19 +66,4 @@ export class Prediction {
       y: this.previous.y + (this.current.y - this.previous.y) * t,
     };
   }
-}
-
-/** Must do exactly what World.ApplyInput does in server/internal/game. */
-function move(from: Point, input: Input, rules: Rules): Point {
-  const distance = rules.playerSpeed / rules.tickRate;
-  const length = Math.max(1, Math.hypot(input.moveX, input.moveY));
-  const { playerRadius: r } = rules;
-  return {
-    x: clamp(from.x + (input.moveX / length) * distance, r, rules.worldWidth - r),
-    y: clamp(from.y + (input.moveY / length) * distance, r, rules.worldHeight - r),
-  };
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(value, max));
 }

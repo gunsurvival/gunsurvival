@@ -1,13 +1,12 @@
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
+import type { NumberedInput } from "../game/prediction";
 import {
   ClientMessageSchema,
   InputSchema,
   ServerMessageSchema,
   type Snapshot,
   type Welcome,
-} from "./gen/gunsurvival/v1/game_pb";
-
-export type Input = { moveX: number; moveY: number; aim: number };
+} from "../gen/gunsurvival/v1/game_pb";
 
 type Handlers = {
   /** Returns what to do with every snapshot that follows. */
@@ -29,7 +28,7 @@ export function connect(handlers: Handlers) {
   socket.onclose = () => handlers.onClose();
 
   return {
-    sendInput(input: Input & { seq: number }) {
+    sendInput(input: NumberedInput) {
       if (socket.readyState !== WebSocket.OPEN) return;
       const message = create(ClientMessageSchema, {
         payload: { case: "input", value: create(InputSchema, input) },

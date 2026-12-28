@@ -1,9 +1,10 @@
 import { Application } from "pixi.js";
-import { trackControls } from "./controls";
-import { connect } from "./net";
-import { Prediction } from "./prediction";
-import { loadTextures, Scene } from "./scene";
-import { Timeline } from "./timeline";
+import { Prediction } from "./game/prediction";
+import { Timeline } from "./game/timeline";
+import { trackControls } from "./input/controls";
+import { connect } from "./net/connection";
+import { Scene } from "./render/scene";
+import { loadTextures } from "./render/textures";
 
 const status = document.querySelector<HTMLElement>("#status");
 if (!status) throw new Error("index.html has no #status");

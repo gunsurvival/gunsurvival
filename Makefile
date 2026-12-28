@@ -1,5 +1,5 @@
 .PHONY: setup gen dev dev-server dev-client check lint lint-proto lint-server lint-client \
-	test test-server test-client fmt build run
+	test test-server test-client fixtures fmt build run
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
@@ -41,6 +41,10 @@ test-server:
 
 test-client:
 	cd client && bun test
+
+# Rewrites the movement results that both the server and client tests check.
+fixtures:
+	cd server && go test ./internal/game -run Fixture -update
 
 fmt:
 	cd proto && ../client/node_modules/.bin/buf format -w

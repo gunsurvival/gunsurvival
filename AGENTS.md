@@ -1,10 +1,12 @@
 # Gun Survival
 
-See `README.md` for the layout and commands.
+See `README.md` for commands. Read `docs/architecture.md` before adding a package, folder, entity, message or
+player action: it says where each goes.
 
 - The server decides everything. The client sends what the player wants to do, never a position or a hit.
-- `server/internal/game` stays free of networking, clocks, goroutines and unseeded randomness.
-- `move` in `client/src/prediction.ts` and `World.ApplyInput` must give the same result. Change them together.
+- Import rules are linted allow lists (`server/.golangci.yml`, `client/biome.json`). When one blocks you, move
+  the code to the package that may do it. Do not loosen a rule or silence it to get past the error.
+- `move` exists in Go and TypeScript and must give the same result. Change both, then run `make fixtures`.
 - Treat every client message as hostile: check for NaN, infinity and out-of-range values.
 - Change messages in `proto/`, run `make gen`, and commit the generated code. Never edit `gen/` by hand.
 - Run `make -j check` before committing. Fix what a linter reports; every `nolint` or `biome-ignore` names

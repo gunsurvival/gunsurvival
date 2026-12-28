@@ -28,6 +28,7 @@ linters:
     - exhaustive
     - exptostd
     - fatcontext
+    - forbidigo
     - funcorder
     - gocheckcompilerdirectives
     - gochecknoinits
@@ -94,22 +95,101 @@ linters:
           deny:
             - pkg: log$
               desc: Use log/slog.
-        # The same inputs always produce the same world.
-        simulation:
+        # Which package may import what: allow lists, so anything new needs a line
+        # here. The list name is in the lint error. docs/architecture.md has the
+        # reasons; change it together with these.
+        game-is-pure-simulation:
+          list-mode: strict
           files:
+            - "**/internal/game/**/*.go"
             - "**/internal/game/*.go"
+            - "!$test"
+          allow:
+            - cmp$
+            - errors$
+            - fmt$
+            - iter$
+            - maps$
+            - math$
+            - math/rand/v2$
+            - slices$
+            - strconv$
+            - strings$
+            - github.com/gunsurvival/gunsurvival/server/internal/game
+        protocol-only-translates-messages:
+          list-mode: strict
+          files:
+            - "**/internal/protocol/**/*.go"
+            - "**/internal/protocol/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - google.golang.org/protobuf
+            - github.com/gunsurvival/gunsurvival/server/gen
+            - github.com/gunsurvival/gunsurvival/server/internal/game
+        room-has-no-transport-or-wire-format:
+          list-mode: strict
+          files:
+            - "**/internal/room/**/*.go"
+            - "**/internal/room/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/game
+            - github.com/gunsurvival/gunsurvival/server/internal/protocol
+        ws-does-not-touch-the-game:
+          list-mode: strict
+          files:
+            - "**/internal/ws/**/*.go"
+            - "**/internal/ws/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/coder/websocket
+            - github.com/gunsurvival/gunsurvival/server/internal/protocol
+            - github.com/gunsurvival/gunsurvival/server/internal/room
+        cmd-only-wires-packages:
+          list-mode: strict
+          files:
+            - "**/cmd/**/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/room
+            - github.com/gunsurvival/gunsurvival/server/internal/ws
+        new-package-needs-its-own-rule-in-golangci-yml:
+          list-mode: strict
+          files:
+            - "**/*.go"
+            - "!$test"
+            - "!**/cmd/**/*.go"
+            - "!**/internal/game/*.go"
+            - "!**/internal/game/**/*.go"
+            - "!**/internal/protocol/*.go"
+            - "!**/internal/protocol/**/*.go"
+            - "!**/internal/room/*.go"
+            - "!**/internal/room/**/*.go"
+            - "!**/internal/ws/*.go"
+            - "!**/internal/ws/**/*.go"
+          allow:
+            - errors$
+        transport stays in ws:
+          files:
+            - "**/internal/protocol/*.go"
+            - "**/internal/room/*.go"
             - "!$test"
           deny:
             - pkg: net
               desc: networking belongs in internal/ws.
-            - pkg: sync
-              desc: locking belongs in internal/room.
-            - pkg: time
-              desc: the simulation counts ticks.
-            - pkg: github.com/gunsurvival/gunsurvival/server/gen
-              desc: internal/room translates to and from messages.
     errcheck:
       check-type-assertions: true
+    forbidigo:
+      analyze-types: true
+      forbid:
+        # The package-level functions are seeded at random.
+        - pattern: ^rand\.(N|Int.*|Uint.*|Float.*|Perm|Shuffle|NormFloat64|ExpFloat64)$
+          pkg: ^math/rand/v2$
+          msg: use a *rand.Rand with a seed the caller chose, so a world can be replayed.
     funcorder:
       struct-method: false
     gocritic:
@@ -180,6 +260,10 @@ linters:
         - -ST1000
         - -ST1016
         - -QF1008
+    wrapcheck:
+      # Its errors already say what failed.
+      ignore-package-globs:
+        - github.com/gunsurvival/gunsurvival/server/internal/protocol
     usetesting:
       os-temp-dir: true
   exclusions:

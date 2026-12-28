@@ -1,4 +1,4 @@
-import type { Input } from "./net";
+import type { Input } from "../game/move";
 
 type Direction = readonly [x: number, y: number];
 

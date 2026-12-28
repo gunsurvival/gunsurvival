@@ -21,12 +21,12 @@ make dev     # http://localhost:5173, server on :8787
 | Path | What it is |
 | --- | --- |
 | `proto/` | The messages between client and server. Run `make gen` after a change. |
-| `server/internal/game` | The simulation, without networking or clocks |
-| `server/internal/room` | Runs one world at 60 ticks per second and sends out 30 snapshots |
-| `server/internal/ws` | Connects WebSockets to a room |
-| `client/src/prediction.ts` | Moves your own player without waiting for the server |
-| `client/src/timeline.ts` | Plays the other players back smoothly |
-| `client/src/sprites` | Art from the earlier versions of the game |
+| `server/internal/game` | The rules of the game, without networking or clocks |
+| `server/internal/{room,protocol,ws}` | Real time, messages and connections around it |
+| `client/src/game` | Movement prediction and playback of the other players |
+| `client/src/{net,input,render}` | Connection, controls and drawing |
+
+[docs/architecture.md](docs/architecture.md) explains how the parts fit together and where new code goes.
 
 `make check` runs every linter and test (`make -j check` is faster), and `make fmt` formats everything.
 `make setup` also turns on a pre-push hook that scans for secrets and lints what you push.

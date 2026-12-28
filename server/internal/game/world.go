@@ -3,41 +3,15 @@
 package game
 
 import (
-	"math"
+	"cmp"
 	"slices"
 )
 
 const (
-	TickRate     = 60
-	Width        = 2000
-	Height       = 2000
-	PlayerRadius = 40
-	PlayerSpeed  = 300 // units per second
-
-	// maxSavedMoves is how many moves a player may catch up on after their
-	// inputs arrived late: a quarter of a second.
-	maxSavedMoves = TickRate / 4
+	TickRate = 60
+	Width    = 2000
+	Height   = 2000
 )
-
-type PlayerID uint32
-
-// Input is what a player did during one tick.
-type Input struct {
-	Seq          uint32
-	MoveX, MoveY float64
-	Aim          float64
-}
-
-type Player struct {
-	ID   PlayerID
-	X, Y float64
-	Aim  float64
-	// InputSeq is the last input that the position includes.
-	InputSeq uint32
-	// savedMoves goes up by one per tick and down by one per move, so sending
-	// inputs faster than the tick rate does not make a player faster.
-	savedMoves int
-}
 
 // World is not safe for concurrent use.
 type World struct {
@@ -61,7 +35,9 @@ func (w *World) AddPlayer() PlayerID {
 }
 
 func (w *World) RemovePlayer(id PlayerID) {
-	w.players = slices.DeleteFunc(w.players, func(p *Player) bool { return p.ID == id })
+	if i, ok := w.find(id); ok {
+		w.players = slices.Delete(w.players, i, i+1)
+	}
 }
 
 // ApplyInput moves the player by one tick. A player moves only through inputs,
@@ -70,25 +46,9 @@ func (w *World) RemovePlayer(id PlayerID) {
 // Inputs come from untrusted clients: non-finite numbers are ignored and the
 // movement vector is capped at length 1.
 func (w *World) ApplyInput(id PlayerID, in Input) {
-	if !finite(in.MoveX) || !finite(in.MoveY) || !finite(in.Aim) {
-		return
+	if i, ok := w.find(id); ok && in.valid() {
+		w.players[i].apply(in)
 	}
-	i := slices.IndexFunc(w.players, func(p *Player) bool { return p.ID == id })
-	if i < 0 {
-		return
-	}
-	p := w.players[i]
-	p.InputSeq = in.Seq
-	p.Aim = in.Aim
-	if p.savedMoves == 0 {
-		return
-	}
-	p.savedMoves--
-
-	const distance = float64(PlayerSpeed) / TickRate
-	length := max(1, math.Hypot(in.MoveX, in.MoveY))
-	p.X = clamp(p.X+in.MoveX/length*distance, PlayerRadius, Width-PlayerRadius)
-	p.Y = clamp(p.Y+in.MoveY/length*distance, PlayerRadius, Height-PlayerRadius)
 }
 
 // Step advances the world by one tick.
@@ -99,6 +59,8 @@ func (w *World) Step() {
 	}
 }
 
-func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
-
-func clamp(v, lo, hi float64) float64 { return max(lo, min(v, hi)) }
+func (w *World) find(id PlayerID) (int, bool) {
+	return slices.BinarySearchFunc(w.players, id, func(p *Player, id PlayerID) int {
+		return cmp.Compare(p.ID, id)
+	})
+}

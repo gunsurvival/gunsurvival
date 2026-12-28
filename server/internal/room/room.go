@@ -3,14 +3,11 @@ package room
 
 import (
 	"context"
-	"fmt"
 	"sync"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
-	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
+	"github.com/gunsurvival/gunsurvival/server/internal/protocol"
 )
 
 // snapshotEvery is in ticks: 30 snapshots per second.
@@ -83,9 +80,9 @@ func (r *Room) step() error {
 		return nil
 	}
 	// Everyone gets the same bytes, so encode once.
-	data, err := proto.Marshal(snapshot(r.world))
+	data, err := protocol.EncodeSnapshot(r.world)
 	if err != nil {
-		return fmt.Errorf("encode snapshot: %w", err)
+		return err
 	}
 	for c := range r.clients {
 		select {
@@ -95,16 +92,4 @@ func (r *Room) step() error {
 		c.snapshots <- data // never blocks: this is the only sender
 	}
 	return nil
-}
-
-func snapshot(w *game.World) *pb.ServerMessage {
-	players := make([]*pb.Player, 0, len(w.Players()))
-	for _, p := range w.Players() {
-		players = append(players, &pb.Player{
-			Id: uint32(p.ID), X: float32(p.X), Y: float32(p.Y), Aim: float32(p.Aim), InputSeq: p.InputSeq,
-		})
-	}
-	return &pb.ServerMessage{Payload: &pb.ServerMessage_Snapshot{
-		Snapshot: &pb.Snapshot{Tick: w.Tick(), Players: players},
-	}}
 }
