@@ -1,0 +1,22 @@
+{
+  "name": "@gunsurvival/client",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "pixi.js": "^8.24.0"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

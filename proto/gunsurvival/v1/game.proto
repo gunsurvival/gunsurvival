@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package gunsurvival.v1;
+
+option go_package = "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1";
+
+// Every WebSocket binary frame from the client is one ClientMessage.
+message ClientMessage {
+  oneof payload {
+    Input input = 1;
+  }
+}
+
+// What the player wants to do. The server keeps the latest one until the next arrives.
+message Input {
+  // Movement direction. Longer than 1 is shortened to 1.
+  float move_x = 1;
+  float move_y = 2;
+  // Radians, 0 points along +x, y grows downwards.
+  float aim = 3;
+}
+
+// Every WebSocket binary frame from the server is one ServerMessage.
+message ServerMessage {
+  oneof payload {
+    Welcome welcome = 1;
+    Snapshot snapshot = 2;
+  }
+}
+
+// Always the first message on a connection.
+message Welcome {
+  uint32 player_id = 1;
+  uint32 tick_rate = 2;
+  float world_width = 3;
+  float world_height = 4;
+}
+
+// The full state of the world after a tick.
+message Snapshot {
+  uint32 tick = 1;
+  repeated Player players = 2;
+}
+
+message Player {
+  uint32 id = 1;
+  float x = 2;
+  float y = 3;
+  float aim = 4;
+}

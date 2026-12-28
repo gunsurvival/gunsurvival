@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #10231c;
+  color: #e8f0ec;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+#status {
+  position: fixed;
+  inset: 16px 0 auto;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+#source {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  color: inherit;
+  font-size: 13px;
+}
