@@ -12,6 +12,7 @@ import (
 	"io"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -68,7 +69,7 @@ func (m *Maintainer) Review(ctx context.Context, r *pull.Request, now pull.Situa
 	log := m.config.Log.With("pull_request", r.ID)
 	began := time.Now()
 	for attempt := range attempts {
-		v := &review{maintainer: m, now: now, progress: progress}
+		v := &review{maintainer: m, now: now, author: r.AuthorID, progress: progress}
 		err := m.turn(ctx, r, now, v)
 		if v.verdict != nil {
 			log.InfoContext(ctx, "reviewed", "text", r.Text, "merged", v.verdict.Source != "", "comment", v.verdict.Comment, "tests", v.tests, "took", time.Since(began).Round(time.Second))
@@ -121,22 +122,31 @@ func (m *Maintainer) turn(ctx context.Context, r *pull.Request, now pull.Situati
 type review struct {
 	maintainer *Maintainer
 	now        pull.Situation
+	author     uint32
 	progress   func(string)
 	done       func()
 
 	tests   int
-	passed  string // the source that passed last
+	passed  attempt // that passed last
 	verdict *pull.Verdict
 }
 
-type fileInput struct {
-	File client.File `json:"file" jsonschema:"the law, such as /workspace/law.star"`
+// attempt is a law on trial.
+type attempt struct {
+	source  string
+	instead uint32
+}
+
+type testInput struct {
+	File    client.File `json:"file"              jsonschema:"the law, such as /workspace/law.star"`
+	Instead uint32      `json:"instead,omitempty" jsonschema:"the number of a law in force by the same author that this one replaces. Leave it out for a law on top of the others"`
 }
 
 type mergeInput struct {
-	File    client.File `json:"file"    jsonschema:"the law, such as /workspace/law.star"`
-	Comment string      `json:"comment" jsonschema:"one short sentence to the author, in their language"`
-	Ideas   string      `json:"ideas"   jsonschema:"three wishes that others could make next, split by |. Each begins with an emoji and a space"`
+	File    client.File `json:"file"              jsonschema:"the law, such as /workspace/law.star"`
+	Instead uint32      `json:"instead,omitempty" jsonschema:"as in test"`
+	Comment string      `json:"comment"           jsonschema:"one short sentence to the author, in their language"`
+	Ideas   string      `json:"ideas"             jsonschema:"three wishes that others could make next, split by |. Each begins with an emoji and a space"`
 }
 
 type closeInput struct {
@@ -149,12 +159,12 @@ type reportOutput struct {
 
 func (v *review) lawTools() *client.Source {
 	return client.NewSource("law",
-		client.NewTool("test", "Check a law and play it with bots. Reports problems and what became different.", func(ctx context.Context, in fileInput) (reportOutput, error) {
+		client.NewTool("test", "Check a law and play it with bots. Reports problems and what became different.", func(ctx context.Context, in testInput) (reportOutput, error) {
 			source, err := read(ctx, in.File)
 			if err != nil {
 				return reportOutput{}, err
 			}
-			report, err := v.try(ctx, source)
+			report, err := v.try(ctx, attempt{source, in.Instead})
 			return reportOutput{report}, err
 		}),
 		client.NewTool("merge", "Put a law that passed the test in force, and end the review.", func(ctx context.Context, in mergeInput) (struct{}, error) {
@@ -162,16 +172,17 @@ func (v *review) lawTools() *client.Source {
 			if err != nil {
 				return struct{}{}, err
 			}
-			if source != v.passed {
-				report, err := v.try(ctx, source)
+			tried := attempt{source, in.Instead}
+			if tried != v.passed {
+				report, err := v.try(ctx, tried)
 				if err != nil {
 					return struct{}{}, err
 				}
-				if source != v.passed {
+				if tried != v.passed {
 					return struct{}{}, fmt.Errorf("not merged, the test failed:\n%s", report)
 				}
 			}
-			v.end(&pull.Verdict{Source: source, Comment: in.Comment, Ideas: ideasOf(in.Ideas)})
+			v.end(&pull.Verdict{Source: source, Instead: in.Instead, Comment: in.Comment, Ideas: ideasOf(in.Ideas)})
 			return struct{}{}, nil
 		}),
 		client.NewTool("close", "Refuse the request, and end the review.", func(_ context.Context, in closeInput) (struct{}, error) {
@@ -202,24 +213,30 @@ func (v *review) end(verdict *pull.Verdict) {
 	v.done() // whatever the model would still say, nobody reads it
 }
 
-func (v *review) try(ctx context.Context, source string) (string, error) {
+func (v *review) try(ctx context.Context, a attempt) (string, error) {
+	own := func(l pull.Law) bool { return l.ID == a.instead && l.AuthorID == v.author }
+	if a.instead != 0 && !slices.ContainsFunc(v.now.Laws, own) {
+		return fmt.Sprintf("FAILED\nproblem: law %d is not in force, or somebody else wrote it. Leave out instead", a.instead), nil
+	}
 	v.tests++
 	v.progress("Testing it on bots")
-	for _, look := range picturePattern.FindAllStringSubmatch(source, -1) {
+	for _, look := range picturePattern.FindAllStringSubmatch(a.source, -1) {
 		if !v.maintainer.config.Pictures.Has(look[1]) {
 			return fmt.Sprintf("FAILED\nproblem: there is no picture %s. Only the pictures tool makes them", look[0]), nil
 		}
 	}
-	c := trial.Case{Law: source, Players: v.now.Players}
+	c := trial.Case{Law: a.source, Players: v.now.Players}
 	for _, l := range v.now.Laws {
-		c.Laws = append(c.Laws, l.Source)
+		if l.ID != a.instead {
+			c.Laws = append(c.Laws, l.Source)
+		}
 	}
 	report, err := v.maintainer.config.Try(ctx, c)
 	if err != nil {
 		return "", fmt.Errorf("test: %w", err)
 	}
 	if report.OK() {
-		v.passed = source
+		v.passed = a
 	}
 	return report.String(), nil
 }

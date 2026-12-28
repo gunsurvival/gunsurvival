@@ -117,6 +117,7 @@ What keeps it playable, whatever a wish says:
   gone for good.
 - A law lasts five minutes, and a fifth one replaces the oldest. A bad idea is over soon, so nobody has to vote
   or pay to get rid of it.
+- Whoever corrects a law of their own gets it replaced, instead of a second one that argues with the first.
 - The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address,
   and every picture is decoded and written again before anybody gets it.
 

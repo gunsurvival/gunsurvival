@@ -24,7 +24,8 @@ type world struct {
 func (*world) Situation() Situation { return Situation{} }
 func (w *world) Refund(r *Request)  { w.refunded += r.Cost }
 func (w *world) Tell(r *Request)    { w.states = append(w.states, r.State) }
-func (w *world) Enact(r *Request, source string) (string, error) {
+func (w *world) Enact(r *Request, v Verdict) (string, error) {
+	source := v.Source
 	if source == "bad" {
 		return "", errors.New("bad")
 	}

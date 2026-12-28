@@ -57,7 +57,10 @@ type Idea struct{ Icon, Text string }
 type Failure struct{ Source, Reason string }
 
 // Law is one that is in force.
-type Law struct{ Name, Text, Author, Source string }
+type Law struct {
+	ID, AuthorID   uint32
+	Author, Source string
+}
 
 // Situation is the game at the moment when the maintainer begins.
 type Situation struct {
@@ -69,6 +72,8 @@ type Situation struct {
 type Verdict struct {
 	// Source is the law, "" if there is none.
 	Source string
+	// Instead is the law of the same author that it replaces, or 0.
+	Instead uint32
 	// Comment is for the author.
 	Comment string
 	Ideas   []Idea
@@ -83,7 +88,7 @@ type Maintainer interface {
 type Game interface {
 	Situation() Situation
 	// Enact returns the name of the law.
-	Enact(r *Request, source string) (name string, err error)
+	Enact(r *Request, v Verdict) (name string, err error)
 	Refund(r *Request)
 	// Tell everybody how it goes with a request.
 	Tell(r *Request)
@@ -180,7 +185,7 @@ func (d *Desk) finish(r *Request, v Verdict) {
 	d.working = nil
 	r.State, r.Comment = Closed, v.Comment
 	if v.Source != "" {
-		name, err := d.game.Enact(r, v.Source)
+		name, err := d.game.Enact(r, v)
 		if err != nil {
 			r.Comment = "Merge conflict. Somebody changed the laws in the meantime."
 		} else {

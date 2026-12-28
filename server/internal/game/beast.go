@@ -163,7 +163,7 @@ func (w *World) prey(at rules.Place, sight float64) (prey *Seat, distance float6
 func (w *World) preyFor(owner *Seat, at rules.Place, sight float64) (prey *Seat, distance float64) {
 	distance = sight
 	for _, s := range w.seats {
-		if !w.alive(s) || w.friends(owner, s) || w.hidden(s) || w.disguised(s) || w.hands.Get(s.entity).Protected {
+		if !w.alive(s) || s == owner || w.friends(owner, s) || w.hidden(s) || w.disguised(s) || w.hands.Get(s.entity).Protected {
 			continue
 		}
 		if d := at.Distance(*w.place.Get(s.entity)); d < distance {

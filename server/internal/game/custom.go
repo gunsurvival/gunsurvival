@@ -240,9 +240,7 @@ func (w *World) mindful(self ecs.Entity) {
 			w.walk(self, *w.place.Get(prey.entity), -1)
 		}
 	case "follow":
-		if to := *w.place.Get(leader.entity); at.Distance(to) > followAt {
-			w.walk(self, to, 1)
-		}
+		w.follow(self, *w.place.Get(leader.entity))
 	case "circle":
 		to := *w.place.Get(leader.entity)
 		angle := math.Atan2(at.Y-to.Y, at.X-to.X) + 0.6
@@ -254,6 +252,22 @@ func (w *World) mindful(self ecs.Entity) {
 	default:
 		w.wander(self)
 	}
+}
+
+// follow runs after a leader, and hangs around them once it is there.
+func (w *World) follow(self ecs.Entity, leader rules.Place) {
+	at, b := *w.place.Get(self), w.beast.Get(self)
+	if at.Distance(leader) > 2*followAt {
+		w.walk(self, leader, 1)
+		return
+	}
+	b.bored--
+	if b.bored <= 0 || at.Distance(b.goal) < followAt/4 || b.goal.Distance(leader) > 1.5*followAt {
+		b.bored = rules.TickRate + w.rng.IntN(rules.TickRate)
+		sin, cos := math.Sincos(w.rng.Float64() * 2 * math.Pi)
+		b.goal = w.Map.PushOut(rules.Place{X: leader.X + cos*followAt, Y: leader.Y + sin*followAt}, w.body.Get(self).Radius)
+	}
+	w.walk(self, b.goal, 0.6)
 }
 
 func (w *World) blameOf(b *Beast) Blame {

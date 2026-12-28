@@ -29,13 +29,13 @@ func (m *match) Situation() pull.Situation {
 		}
 	}
 	for _, r := range m.world.Rulings() {
-		now.Laws = append(now.Laws, pull.Law{Name: r.Name, Text: r.Text, Author: r.Author, Source: r.Source})
+		now.Laws = append(now.Laws, pull.Law{ID: r.ID, AuthorID: uint32(r.AuthorID), Author: r.Author, Source: r.Source})
 	}
 	return now
 }
 
-func (m *match) Enact(r *pull.Request, source string) (string, error) {
-	ruling, err := m.world.Enact(source, r.Author, game.PlayerID(r.AuthorID))
+func (m *match) Enact(r *pull.Request, v pull.Verdict) (string, error) {
+	ruling, err := m.world.Enact(v.Source, r.Author, game.PlayerID(r.AuthorID), v.Instead)
 	if err != nil {
 		return "", fmt.Errorf("enact: %w", err)
 	}

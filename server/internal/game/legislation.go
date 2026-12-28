@@ -159,13 +159,16 @@ func (w *World) TakeTalk() (shouts []Shout, notices []string) {
 }
 
 // Enact puts a law in force, on top of those that are.
-func (w *World) Enact(source, author string, id PlayerID) (*Ruling, error) {
+//
+// @param instead the ID of a law that makes room for it, or 0.
+func (w *World) Enact(source, author string, id PlayerID, instead uint32) (*Ruling, error) {
 	r := &Ruling{Author: author, AuthorID: id, state: new(starlark.Dict), ignored: map[string]int{}, calls: map[string]int{}}
 	l, err := law.Parse(source, w.functions(r), w.base)
 	if err != nil {
 		return nil, fmt.Errorf("the law is not valid:\n%w", err)
 	}
 	r.Law = l
+	w.repeal(instead)
 	for len(w.rulings) >= MaxLaws {
 		w.repeal(w.rulings[0].ID)
 	}

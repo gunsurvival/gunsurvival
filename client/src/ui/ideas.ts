@@ -24,7 +24,7 @@ const general: Two[] = [
   ["🎈", "Whoever gets hit grows", "Trúng đạn là phình to"],
   ["🩸", "Kills heal", "Giết người thì hồi máu"],
   ["🌪️", "The wind blows to the left", "Gió thổi ai cũng dạt sang trái"],
-  ["🎯", "One shot, one kill", "Một phát là chết"],
+  ["🎯", "Any hit kills, whoever shoots", "Ai bắn trúng ai cũng chết ngay"],
   ["🐌", "Bullets are slow as snails", "Đạn bay chậm như ốc sên"],
   ["👻", "Stand still and nobody sees you", "Đứng yên là tàng hình"],
   ["🕺", "Whoever stands still explodes", "Đứng yên quá lâu là nổ"],

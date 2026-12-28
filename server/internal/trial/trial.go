@@ -89,7 +89,7 @@ func Run(c Case) *Report {
 	var law *game.Ruling
 	after := play(w, names, c.Laws, func() error {
 		var err error
-		law, err = w.Enact(c.Law, "trial", 1)
+		law, err = w.Enact(c.Law, "trial", 1, 0)
 		return err //nolint:wrapcheck // it is for the author of the law, as it is
 	})
 	if law == nil {
@@ -149,7 +149,7 @@ func (r *Report) compare(law *game.Ruling, before, after *outcome) {
 func play(w *game.World, names, laws []string, enact func() error) *outcome {
 	o := &outcome{}
 	for _, source := range laws {
-		_, _ = w.Enact(source, "", 0) // it may only fail in a real game
+		_, _ = w.Enact(source, "", 0, 0) // it may only fail in a real game
 	}
 	for i, name := range names[:bots-1] {
 		w.Join(game.PlayerID(i + 1))
