@@ -50,7 +50,7 @@ Players come and go: handle those who are there in on_start, and the others in o
 A law is in force for 5 minutes, and there are at most 4: the oldest makes room.
 If the wish corrects or extends a law in force that the same player wrote ("my bees should not stand still"), write that law again with the change, and pass instead=<its number> to test and merge, so that there is one law and not two that argue. Everything of the old law stays unless the wish says otherwise. A law of somebody else you can only add to.
 A wish that does not say whom it is about is about everybody.
-"follow" keeps a creature with its owner. Creatures never hurt their owner, unless code sends them after them: do that only if the wish wants it.
+"guard" makes a creature stay with its owner and hunt whoever comes near, "follow" only keeps it with them. Creatures never hurt their owner, unless code sends them after them: do that only if the wish wants it.
 Limits for all laws together: 120 creatures, 160 items, 400 bullets, 6 explosions per tick. Give creatures that you spawn a lifetime. What goes over a limit is ignored. Code that fails three times is thrown out.
 `
 

@@ -94,7 +94,7 @@ const (
 )
 
 // Minds are what a creature can have on its mind.
-var Minds = []string{"wander", "chase", "flee", "follow", "circle", MindStill, MindShoot, "charge"}
+var Minds = []string{"wander", "chase", "flee", "follow", "guard", "circle", MindStill, MindShoot, "charge"}
 
 // Filters are what the whole picture can go through.
 var Filters = []string{"none", "gray", "invert", "sepia", "hue", "blur", "pixels", "noise", "night"}

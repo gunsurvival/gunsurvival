@@ -241,6 +241,13 @@ func (w *World) mindful(self ecs.Entity) {
 		}
 	case "follow":
 		w.follow(self, *w.place.Get(leader.entity))
+	case "guard":
+		home := *w.place.Get(leader.entity)
+		if prey != nil && home.Distance(*w.place.Get(prey.entity)) < c.Sight {
+			w.walk(self, *w.place.Get(prey.entity), 1)
+		} else {
+			w.follow(self, home)
+		}
 	case "circle":
 		to := *w.place.Get(leader.entity)
 		angle := math.Atan2(at.Y-to.Y, at.X-to.X) + 0.6

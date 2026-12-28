@@ -94,3 +94,22 @@ def on_start():
 		t.Errorf("walked %.0f, health %d", walked, w.healthOf(shooter))
 	}
 }
+
+func TestGuardsGoForWhoeverComesNear(t *testing.T) {
+	t.Parallel()
+	w := newDuel(350)
+	if _, err := w.Enact(`icon = "🐕"
+name = "Dog"
+text = "A dog."
+creatures = {"dog": {"look": "🐕", "mind": "guard", "health": 100, "size": 40, "speed": 400, "sight": 500, "damage": 10, "every": 0.5}}
+def on_start():
+    p = players()[0]
+    spawn("dog", p.x + 60, p.y, owner=p)
+`, "Bean", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	run(w, 2*rules.TickRate)
+	if w.healthOf(target) == rules.MaxHealth || w.healthOf(shooter) != rules.MaxHealth {
+		t.Errorf("health %d of the visitor, %d of the owner", w.healthOf(target), w.healthOf(shooter))
+	}
+}

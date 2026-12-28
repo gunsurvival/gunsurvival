@@ -52,7 +52,7 @@ func Reference(b *Book) string {
 
 	to.WriteString("\ncreatures = {\"<name>\": {...}}\n")
 	describe(&to, creatureKnobs, nil)
-	fmt.Fprintf(&to, "  look, drops (list of things), gun (for mind \"shoot\"), mind: one of %s\n", strings.Join(Minds, ", "))
+	fmt.Fprintf(&to, "  look, drops (list of things), gun (for mind \"shoot\"), mind: one of %s\n    guard stays around its owner and goes for whoever comes near; follow, circle: around their owner; charge: runs straight at somebody\n", strings.Join(Minds, ", "))
 	var here []string
 	for i := range b.Creatures {
 		if c := &b.Creatures[i]; c.Name != "" && c.Radius > 0 {
