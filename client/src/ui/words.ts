@@ -177,7 +177,8 @@ export type Phrase = { text: string; name: boolean }[];
 export function tell(obituary: Obituary, nameOf: (id: number) => string, gunNameOf: (gun: number) => string): Phrase {
   const { victim, killer, cause, gun, dethroned } = obituary;
   const byItself = killer === 0 || killer === victim;
-  const ofLaw = cause === Cause.Law || cause === Cause.Creature;
+  // A bomb of some law is a blast without a gun.
+  const ofLaw = cause === Cause.Law || cause === Cause.Creature || (gun === Gun.None && obituary.what !== "");
   const lines = ofLaw
     ? byItself
       ? byLaw
