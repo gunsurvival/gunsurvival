@@ -11,13 +11,16 @@ message ClientMessage {
   }
 }
 
-// What the player wants to do. The server keeps the latest one until the next arrives.
+// What the player did during one tick. The client sends one per tick and moves
+// its own player at once, without waiting for the server.
 message Input {
   // Movement direction. Longer than 1 is shortened to 1.
   float move_x = 1;
   float move_y = 2;
   // Radians, 0 points along +x, y grows downwards.
   float aim = 3;
+  // Counts up by one per input.
+  uint32 seq = 4;
 }
 
 // Every WebSocket binary frame from the server is one ServerMessage.
@@ -34,9 +37,12 @@ message Welcome {
   uint32 tick_rate = 2;
   float world_width = 3;
   float world_height = 4;
+  // The client moves its own player by the same rules as the server.
+  float player_speed = 5;
+  float player_radius = 6;
 }
 
-// The full state of the world after a tick.
+// The full state of the world, sent every few ticks.
 message Snapshot {
   uint32 tick = 1;
   repeated Player players = 2;
@@ -47,4 +53,6 @@ message Player {
   float x = 2;
   float y = 3;
   float aim = 4;
+  // The last input of this player that x and y include.
+  uint32 input_seq = 5;
 }

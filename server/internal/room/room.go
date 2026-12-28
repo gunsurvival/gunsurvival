@@ -13,6 +13,9 @@ import (
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 )
 
+// snapshotEvery is in ticks: 30 snapshots per second.
+const snapshotEvery = 2
+
 type Room struct {
 	mu      sync.Mutex // guards everything below
 	world   *game.World
@@ -63,10 +66,10 @@ func (c *Client) Leave() {
 	c.room.world.RemovePlayer(c.ID)
 }
 
-func (c *Client) SetInput(in game.Input) {
+func (c *Client) ApplyInput(in game.Input) {
 	c.room.mu.Lock()
 	defer c.room.mu.Unlock()
-	c.room.world.SetInput(c.ID, in)
+	c.room.world.ApplyInput(c.ID, in)
 }
 
 // Snapshots delivers encoded ServerMessages.
@@ -76,7 +79,7 @@ func (r *Room) step() error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.world.Step()
-	if len(r.clients) == 0 {
+	if len(r.clients) == 0 || r.world.Tick()%snapshotEvery != 0 {
 		return nil
 	}
 	// Everyone gets the same bytes, so encode once.
@@ -98,7 +101,7 @@ func snapshot(w *game.World) *pb.ServerMessage {
 	players := make([]*pb.Player, 0, len(w.Players()))
 	for _, p := range w.Players() {
 		players = append(players, &pb.Player{
-			Id: uint32(p.ID), X: float32(p.X), Y: float32(p.Y), Aim: float32(p.Aim()),
+			Id: uint32(p.ID), X: float32(p.X), Y: float32(p.Y), Aim: float32(p.Aim), InputSeq: p.InputSeq,
 		})
 	}
 	return &pb.ServerMessage{Payload: &pb.ServerMessage_Snapshot{

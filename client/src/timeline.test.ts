@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Timeline } from "./timeline";
 
-// At 10 ticks per second a tick is 100 ms, and playback runs 300 ms late.
+// At 10 ticks per second a tick is 100 ms, and playback runs 400 ms late.
 function play(a: { x: number; aim: number }, b: { x: number; aim: number }) {
   const timeline = new Timeline(10);
   timeline.push({ tick: 0, players: [{ id: 1, y: 0, ...a }] }, 0);
@@ -11,7 +11,7 @@ function play(a: { x: number; aim: number }, b: { x: number; aim: number }) {
 
 test("blends between two snapshots", () => {
   const timeline = play({ x: 0, aim: 0 }, { x: 10, aim: 0 });
-  expect(timeline.sample(350)[0]?.x).toBeCloseTo(5);
+  expect(timeline.sample(450)[0]?.x).toBeCloseTo(5);
 });
 
 test("holds the last snapshot when no newer one arrived", () => {
@@ -21,5 +21,5 @@ test("holds the last snapshot when no newer one arrived", () => {
 
 test("turns the short way across ±π", () => {
   const timeline = play({ x: 0, aim: 3 }, { x: 0, aim: -3 });
-  expect(Math.abs(timeline.sample(350)[0]?.aim ?? 0)).toBeCloseTo(Math.PI);
+  expect(Math.abs(timeline.sample(450)[0]?.aim ?? 0)).toBeCloseTo(Math.PI);
 });

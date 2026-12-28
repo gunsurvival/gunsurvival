@@ -22,9 +22,11 @@ make dev     # http://localhost:5173, server on :8787
 | --- | --- |
 | `proto/` | The messages between client and server. Run `make gen` after a change. |
 | `server/internal/game` | The simulation, without networking or clocks |
-| `server/internal/room` | Runs one world at 30 ticks per second and sends out snapshots |
+| `server/internal/room` | Runs one world at 60 ticks per second and sends out 30 snapshots |
 | `server/internal/ws` | Connects WebSockets to a room |
-| `client/src` | Rendering, input and snapshot playback |
+| `client/src/prediction.ts` | Moves your own player without waiting for the server |
+| `client/src/timeline.ts` | Plays the other players back smoothly |
+| `client/src/sprites` | Art from the earlier versions of the game |
 
 `make check` runs every linter and test (`make -j check` is faster), and `make fmt` formats everything.
 `make setup` also turns on a pre-push hook that scans for secrets and lints what you push.

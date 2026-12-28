@@ -88,14 +88,17 @@ type ClientMessage_Input struct {
 
 func (*ClientMessage_Input) isClientMessage_Payload() {}
 
-// What the player wants to do. The server keeps the latest one until the next arrives.
+// What the player did during one tick. The client sends one per tick and moves
+// its own player at once, without waiting for the server.
 type Input struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Movement direction. Longer than 1 is shortened to 1.
 	MoveX float32 `protobuf:"fixed32,1,opt,name=move_x,json=moveX,proto3" json:"move_x,omitempty"`
 	MoveY float32 `protobuf:"fixed32,2,opt,name=move_y,json=moveY,proto3" json:"move_y,omitempty"`
 	// Radians, 0 points along +x, y grows downwards.
-	Aim           float32 `protobuf:"fixed32,3,opt,name=aim,proto3" json:"aim,omitempty"`
+	Aim float32 `protobuf:"fixed32,3,opt,name=aim,proto3" json:"aim,omitempty"`
+	// Counts up by one per input.
+	Seq           uint32 `protobuf:"varint,4,opt,name=seq,proto3" json:"seq,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -147,6 +150,13 @@ func (x *Input) GetMoveY() float32 {
 func (x *Input) GetAim() float32 {
 	if x != nil {
 		return x.Aim
+	}
+	return 0
+}
+
+func (x *Input) GetSeq() uint32 {
+	if x != nil {
+		return x.Seq
 	}
 	return 0
 }
@@ -236,11 +246,14 @@ func (*ServerMessage_Snapshot) isServerMessage_Payload() {}
 
 // Always the first message on a connection.
 type Welcome struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PlayerId      uint32                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	TickRate      uint32                 `protobuf:"varint,2,opt,name=tick_rate,json=tickRate,proto3" json:"tick_rate,omitempty"`
-	WorldWidth    float32                `protobuf:"fixed32,3,opt,name=world_width,json=worldWidth,proto3" json:"world_width,omitempty"`
-	WorldHeight   float32                `protobuf:"fixed32,4,opt,name=world_height,json=worldHeight,proto3" json:"world_height,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId    uint32                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	TickRate    uint32                 `protobuf:"varint,2,opt,name=tick_rate,json=tickRate,proto3" json:"tick_rate,omitempty"`
+	WorldWidth  float32                `protobuf:"fixed32,3,opt,name=world_width,json=worldWidth,proto3" json:"world_width,omitempty"`
+	WorldHeight float32                `protobuf:"fixed32,4,opt,name=world_height,json=worldHeight,proto3" json:"world_height,omitempty"`
+	// The client moves its own player by the same rules as the server.
+	PlayerSpeed   float32 `protobuf:"fixed32,5,opt,name=player_speed,json=playerSpeed,proto3" json:"player_speed,omitempty"`
+	PlayerRadius  float32 `protobuf:"fixed32,6,opt,name=player_radius,json=playerRadius,proto3" json:"player_radius,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -303,7 +316,21 @@ func (x *Welcome) GetWorldHeight() float32 {
 	return 0
 }
 
-// The full state of the world after a tick.
+func (x *Welcome) GetPlayerSpeed() float32 {
+	if x != nil {
+		return x.PlayerSpeed
+	}
+	return 0
+}
+
+func (x *Welcome) GetPlayerRadius() float32 {
+	if x != nil {
+		return x.PlayerRadius
+	}
+	return 0
+}
+
+// The full state of the world, sent every few ticks.
 type Snapshot struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Tick          uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
@@ -357,11 +384,13 @@ func (x *Snapshot) GetPlayers() []*Player {
 }
 
 type Player struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	X             float32                `protobuf:"fixed32,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             float32                `protobuf:"fixed32,3,opt,name=y,proto3" json:"y,omitempty"`
-	Aim           float32                `protobuf:"fixed32,4,opt,name=aim,proto3" json:"aim,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	X     float32                `protobuf:"fixed32,2,opt,name=x,proto3" json:"x,omitempty"`
+	Y     float32                `protobuf:"fixed32,3,opt,name=y,proto3" json:"y,omitempty"`
+	Aim   float32                `protobuf:"fixed32,4,opt,name=aim,proto3" json:"aim,omitempty"`
+	// The last input of this player that x and y include.
+	InputSeq      uint32 `protobuf:"varint,5,opt,name=input_seq,json=inputSeq,proto3" json:"input_seq,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -424,6 +453,13 @@ func (x *Player) GetAim() float32 {
 	return 0
 }
 
+func (x *Player) GetInputSeq() uint32 {
+	if x != nil {
+		return x.InputSeq
+	}
+	return 0
+}
+
 var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
 
 const file_gunsurvival_v1_game_proto_rawDesc = "" +
@@ -431,29 +467,33 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"I\n" +
 	"\rClientMessage\x12-\n" +
 	"\x05input\x18\x01 \x01(\v2\x15.gunsurvival.v1.InputH\x00R\x05inputB\t\n" +
-	"\apayload\"G\n" +
+	"\apayload\"Y\n" +
 	"\x05Input\x12\x15\n" +
 	"\x06move_x\x18\x01 \x01(\x02R\x05moveX\x12\x15\n" +
 	"\x06move_y\x18\x02 \x01(\x02R\x05moveY\x12\x10\n" +
-	"\x03aim\x18\x03 \x01(\x02R\x03aim\"\x87\x01\n" +
+	"\x03aim\x18\x03 \x01(\x02R\x03aim\x12\x10\n" +
+	"\x03seq\x18\x04 \x01(\rR\x03seq\"\x87\x01\n" +
 	"\rServerMessage\x123\n" +
 	"\awelcome\x18\x01 \x01(\v2\x17.gunsurvival.v1.WelcomeH\x00R\awelcome\x126\n" +
 	"\bsnapshot\x18\x02 \x01(\v2\x18.gunsurvival.v1.SnapshotH\x00R\bsnapshotB\t\n" +
-	"\apayload\"\x87\x01\n" +
+	"\apayload\"\xcf\x01\n" +
 	"\aWelcome\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\rR\bplayerId\x12\x1b\n" +
 	"\ttick_rate\x18\x02 \x01(\rR\btickRate\x12\x1f\n" +
 	"\vworld_width\x18\x03 \x01(\x02R\n" +
 	"worldWidth\x12!\n" +
-	"\fworld_height\x18\x04 \x01(\x02R\vworldHeight\"P\n" +
+	"\fworld_height\x18\x04 \x01(\x02R\vworldHeight\x12!\n" +
+	"\fplayer_speed\x18\x05 \x01(\x02R\vplayerSpeed\x12#\n" +
+	"\rplayer_radius\x18\x06 \x01(\x02R\fplayerRadius\"P\n" +
 	"\bSnapshot\x12\x12\n" +
 	"\x04tick\x18\x01 \x01(\rR\x04tick\x120\n" +
-	"\aplayers\x18\x02 \x03(\v2\x16.gunsurvival.v1.PlayerR\aplayers\"F\n" +
+	"\aplayers\x18\x02 \x03(\v2\x16.gunsurvival.v1.PlayerR\aplayers\"c\n" +
 	"\x06Player\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x02R\x01x\x12\f\n" +
 	"\x01y\x18\x03 \x01(\x02R\x01y\x12\x10\n" +
-	"\x03aim\x18\x04 \x01(\x02R\x03aimBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
+	"\x03aim\x18\x04 \x01(\x02R\x03aim\x12\x1b\n" +
+	"\tinput_seq\x18\x05 \x01(\rR\binputSeqBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
 
 var (
 	file_gunsurvival_v1_game_proto_rawDescOnce sync.Once

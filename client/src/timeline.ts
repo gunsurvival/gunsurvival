@@ -1,7 +1,8 @@
 export type Pose = { id: number; x: number; y: number; aim: number };
 type Frame = { tick: number; players: Pose[] };
 
-const DELAY_TICKS = 3;
+// Two snapshots: the server sends one every other tick.
+const DELAY_TICKS = 4;
 
 /**
  * Plays snapshots back a few ticks late, so there are normally two to blend
@@ -18,7 +19,7 @@ export class Timeline {
     const sample = frame.tick - this.toTicks(now);
     this.offset = this.offset === undefined ? sample : this.offset + (sample - this.offset) * 0.1;
     this.frames.push(frame);
-    // A hidden tab receives snapshots but never samples, so keep one second at most.
+    // A hidden tab receives snapshots but never samples, so keep two seconds at most.
     if (this.frames.length > this.tickRate) this.frames.shift();
   }
 

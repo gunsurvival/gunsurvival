@@ -62,7 +62,8 @@ func read(ctx context.Context, conn *websocket.Conn, client *room.Client) error 
 			return fmt.Errorf("decode message: %w", err)
 		}
 		if in := msg.GetInput(); in != nil {
-			client.SetInput(game.Input{
+			client.ApplyInput(game.Input{
+				Seq:   in.Seq,
 				MoveX: float64(in.MoveX), MoveY: float64(in.MoveY), Aim: float64(in.Aim),
 			})
 		}
@@ -74,6 +75,7 @@ func write(ctx context.Context, conn *websocket.Conn, client *room.Client) error
 		Welcome: &pb.Welcome{
 			PlayerId: uint32(client.ID), TickRate: game.TickRate,
 			WorldWidth: game.Width, WorldHeight: game.Height,
+			PlayerSpeed: game.PlayerSpeed, PlayerRadius: game.PlayerRadius,
 		},
 	}})
 	if err != nil {

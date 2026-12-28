@@ -1,34 +1,49 @@
 import { Application } from "pixi.js";
 import { trackControls } from "./controls";
-import { connect, type Input } from "./net";
-import { Scene } from "./scene";
+import { connect } from "./net";
+import { Prediction } from "./prediction";
+import { loadTextures, Scene } from "./scene";
 import { Timeline } from "./timeline";
-
-const app = new Application();
-await app.init({ resizeTo: window, background: "#10231c", antialias: true });
-document.body.prepend(app.canvas);
 
 const status = document.querySelector<HTMLElement>("#status");
 if (!status) throw new Error("index.html has no #status");
+
+const app = new Application();
+const [textures] = await Promise.all([
+  loadTextures(),
+  app.init({ resizeTo: window, background: "#10231c", antialias: true }),
+]);
+document.body.prepend(app.canvas);
+
 const readInput = trackControls();
-let timeline: Timeline | undefined;
-let sent: Input | undefined;
 
 const connection = connect({
-  onWelcome({ playerId, tickRate, worldWidth, worldHeight }) {
+  onWelcome(welcome) {
     status.textContent = "WASD to move, mouse to aim";
-    const scene = new Scene(app, playerId, worldWidth, worldHeight);
-    const playback = new Timeline(tickRate);
-    timeline = playback;
-    app.ticker.add(() => scene.draw(playback.sample(performance.now())));
-  },
-  onSnapshot(snapshot) {
-    timeline?.push(snapshot, performance.now());
-    // One input per tick is all the server can use; skip it when nothing changed.
-    const input = readInput();
-    if (sent?.moveX === input.moveX && sent.moveY === input.moveY && sent.aim === input.aim) return;
-    connection.sendInput(input);
-    sent = input;
+    const { playerId, tickRate } = welcome;
+    const scene = new Scene(app, textures, playerId, welcome);
+    // Other players are drawn slightly in the past, your own right now.
+    const others = new Timeline(tickRate);
+    let self: Prediction | undefined;
+
+    app.ticker.add(() => {
+      const now = performance.now();
+      const poses = others.sample(now).filter((p) => p.id !== playerId);
+      if (self) {
+        for (const input of self.advance(now, readInput)) connection.sendInput(input);
+        poses.push({ id: playerId, ...self.position(now), aim: readInput().aim });
+      }
+      scene.draw(poses);
+    });
+
+    return (snapshot) => {
+      const now = performance.now();
+      others.push(snapshot, now);
+      const own = snapshot.players.find((p) => p.id === playerId);
+      if (!own) return;
+      self ??= new Prediction(welcome, own, now);
+      self.reconcile(own);
+    };
   },
   onClose() {
     status.textContent = "Disconnected. Reload the page to rejoin.";

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJCCg1DbGllbnRNZXNzYWdlEiYKBWlucHV0GAEgASgLMhUuZ3Vuc3Vydml2YWwudjEuSW5wdXRIAEIJCgdwYXlsb2FkIjQKBUlucHV0Eg4KBm1vdmVfeBgBIAEoAhIOCgZtb3ZlX3kYAiABKAISCwoDYWltGAMgASgCInQKDVNlcnZlck1lc3NhZ2USKgoHd2VsY29tZRgBIAEoCzIXLmd1bnN1cnZpdmFsLnYxLldlbGNvbWVIABIsCghzbmFwc2hvdBgCIAEoCzIYLmd1bnN1cnZpdmFsLnYxLlNuYXBzaG90SABCCQoHcGF5bG9hZCJaCgdXZWxjb21lEhEKCXBsYXllcl9pZBgBIAEoDRIRCgl0aWNrX3JhdGUYAiABKA0SEwoLd29ybGRfd2lkdGgYAyABKAISFAoMd29ybGRfaGVpZ2h0GAQgASgCIkEKCFNuYXBzaG90EgwKBHRpY2sYASABKA0SJwoHcGxheWVycxgCIAMoCzIWLmd1bnN1cnZpdmFsLnYxLlBsYXllciI3CgZQbGF5ZXISCgoCaWQYASABKA0SCQoBeBgCIAEoAhIJCgF5GAMgASgCEgsKA2FpbRgEIAEoAkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJCCg1DbGllbnRNZXNzYWdlEiYKBWlucHV0GAEgASgLMhUuZ3Vuc3Vydml2YWwudjEuSW5wdXRIAEIJCgdwYXlsb2FkIkEKBUlucHV0Eg4KBm1vdmVfeBgBIAEoAhIOCgZtb3ZlX3kYAiABKAISCwoDYWltGAMgASgCEgsKA3NlcRgEIAEoDSJ0Cg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSAASLAoIc25hcHNob3QYAiABKAsyGC5ndW5zdXJ2aXZhbC52MS5TbmFwc2hvdEgAQgkKB3BheWxvYWQihwEKB1dlbGNvbWUSEQoJcGxheWVyX2lkGAEgASgNEhEKCXRpY2tfcmF0ZRgCIAEoDRITCgt3b3JsZF93aWR0aBgDIAEoAhIUCgx3b3JsZF9oZWlnaHQYBCABKAISFAoMcGxheWVyX3NwZWVkGAUgASgCEhUKDXBsYXllcl9yYWRpdXMYBiABKAIiQQoIU25hcHNob3QSDAoEdGljaxgBIAEoDRInCgdwbGF5ZXJzGAIgAygLMhYuZ3Vuc3Vydml2YWwudjEuUGxheWVyIkoKBlBsYXllchIKCgJpZBgBIAEoDRIJCgF4GAIgASgCEgkKAXkYAyABKAISCwoDYWltGAQgASgCEhEKCWlucHV0X3NlcRgFIAEoDUJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
 
 /**
  * Every WebSocket binary frame from the client is one ClientMessage.
@@ -38,7 +38,8 @@ export const ClientMessageSchema: GenMessage<ClientMessage> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 0);
 
 /**
- * What the player wants to do. The server keeps the latest one until the next arrives.
+ * What the player did during one tick. The client sends one per tick and moves
+ * its own player at once, without waiting for the server.
  *
  * @generated from message gunsurvival.v1.Input
  */
@@ -61,6 +62,13 @@ export type Input = Message<"gunsurvival.v1.Input"> & {
    * @generated from field: float aim = 3;
    */
   aim: number;
+
+  /**
+   * Counts up by one per input.
+   *
+   * @generated from field: uint32 seq = 4;
+   */
+  seq: number;
 };
 
 /**
@@ -126,6 +134,18 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
    * @generated from field: float world_height = 4;
    */
   worldHeight: number;
+
+  /**
+   * The client moves its own player by the same rules as the server.
+   *
+   * @generated from field: float player_speed = 5;
+   */
+  playerSpeed: number;
+
+  /**
+   * @generated from field: float player_radius = 6;
+   */
+  playerRadius: number;
 };
 
 /**
@@ -136,7 +156,7 @@ export const WelcomeSchema: GenMessage<Welcome> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 3);
 
 /**
- * The full state of the world after a tick.
+ * The full state of the world, sent every few ticks.
  *
  * @generated from message gunsurvival.v1.Snapshot
  */
@@ -182,6 +202,13 @@ export type Player = Message<"gunsurvival.v1.Player"> & {
    * @generated from field: float aim = 4;
    */
   aim: number;
+
+  /**
+   * The last input of this player that x and y include.
+   *
+   * @generated from field: uint32 input_seq = 5;
+   */
+  inputSeq: number;
 };
 
 /**
