@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"slices"
 
 	"github.com/mlange-42/ark/ecs"
 
@@ -14,9 +15,11 @@ type Custom struct {
 	Look  string // "" for its own
 	Label string // over its head
 	Tint  string // a color, or ""
-	Team  int    // 0 for none
-	Pace  int    // in percent
-	Size  int    // in percent
+	// Beacon is what the arrow says that leads everybody there, "" for none.
+	Beacon string
+	Team   int // 0 for none
+	Pace   int // in percent
+	Size   int // in percent
 
 	law uint32 // the last one that changed something
 }
@@ -28,6 +31,7 @@ type Zone struct {
 	Radius float64
 	Color  string
 	Label  string
+	Beacon string // as in Custom
 
 	law    uint32
 	follow ecs.Entity
@@ -65,12 +69,26 @@ func (w *World) push(e ecs.Entity, x, y float64) {
 		hands.Push(x, y)
 		return
 	}
-	if b := w.beast.Get(e); b != nil {
-		// As far as a player would slide in the end.
-		const slides = 10.0 / rules.TickRate
-		at := w.place.Get(e)
-		*at = w.Map.PushOut(rules.Place{X: at.X + clamp(x*slides, 300), Y: at.Y + clamp(y*slides, 300)}, w.body.Get(e).Radius)
+	if w.beast.Get(e) == nil && w.crate.Get(e) == nil && w.item.Get(e) == nil {
+		return
 	}
+	// As far as a player would slide in the end.
+	const slides = 10.0 / rules.TickRate
+	at := w.place.Get(e)
+	to := rules.Place{X: at.X + clamp(x*slides, 300), Y: at.Y + clamp(y*slides, 300)}
+	w.withoutCrate(e, func() { *at = w.Map.PushOut(to, w.body.Get(e).Radius) })
+}
+
+// withoutCrate runs f as if e was not in anybody's way, if it is a crate: least of all in its own.
+func (w *World) withoutCrate(e ecs.Entity, f func()) {
+	if w.crate.Get(e) == nil {
+		f()
+		return
+	}
+	at, all := *w.place.Get(e), w.Map.Crates
+	w.Map.Crates = slices.DeleteFunc(slices.Clone(all), func(other rules.Place) bool { return other == at })
+	f()
+	w.Map.Crates = append(w.Map.Crates, *w.place.Get(e))
 }
 
 func clamp(v, most float64) float64 { return max(-most, min(v, most)) }

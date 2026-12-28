@@ -153,7 +153,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("read", 100), // percent
 			)},
 			// Those whom everybody can find, wherever they are.
-			beaconKind: {Name: "beacon", Fields: place()},
+			beaconKind: {Name: "beacon", Fields: place(netcode.Count("player", maxID), label, netcode.Count("color", maxWord))},
 			zoneKind: {Name: "zone", Fields: place(
 				netcode.Count("radius", 2000),
 				netcode.Count("color", maxWord), label,
@@ -230,7 +230,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 		s.Add(signKind, sign.ID&maxID, sign.X, sign.Y, bit(sign.Closed), math.Floor(100*sign.Read))
 	}
 	for _, r := range v.Beacons {
-		s.Add(beaconKind, uint32(r.ID), r.X, r.Y)
+		s.Add(beaconKind, r.ID&maxID, r.X, r.Y, float64(r.Player), float64(m.world.Word(r.Text)), float64(m.world.Word(r.Color)))
 	}
 	for _, z := range v.Zones {
 		s.Add(zoneKind, z.ID&maxID, z.X, z.Y, z.Radius, float64(m.world.Word(z.Color)), float64(m.world.Word(z.Label)))

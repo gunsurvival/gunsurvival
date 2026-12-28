@@ -71,7 +71,7 @@ export type Beast = Point & Custom & { id: number; kind: number; aim: number; he
 export type Zone = Point & { id: number; radius: number; color: number; label: number };
 export type Sign = Point & { id: number; closed: number /** Percent. */; read: number };
 /** Somebody whom everybody can find, wherever they are: root, or who has a wish. */
-export type Beacon = Point & { id: number };
+export type Beacon = Point & { id: number; player: number; label: number; color: number };
 export type Happening = Point & { id: number; what: number };
 
 /** Every kind of entity that the server sends. */

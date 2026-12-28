@@ -79,6 +79,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Lời bình của Maintainer hiện ở góc phải sau khi màn mực mở ra. Ai đang ở menu thì không bị chặn, ai đang gõ dở điều ước thì chữ vẫn còn.
   - Hết 8 phút mà chưa xong thì lấy bản gần nhất đã qua thử, để 100 điểm không mất trắng.
   - Đã thử thật: Minecraft, Mario Kart (đua ba vòng, có vỏ rùa), Liên Minh (đường giữa, trụ, bốn tướng), battle royale (chảo, bo, người chết thành mây bão), dating sim, bất tử (trái tim nằm ngoài người, bắn vỡ là chết được).
+  - Luật thấy được bụi, đá, thùng và đồ rơi thật trên map, đẩy được chúng, và dựng được mũi tên chỉ đường ở mép màn hình (cờ, khung thành, trùm). Maintainer có `print` để tự kiểm tra luật khi thử.
   - Tối đa 3 luật cùng lúc, mỗi luật 20 phút. Không có nút gỡ. Ước để sửa luật của chính mình thì thay luật cũ, không chồng thêm.
   - Giao diện ghi số luật thay cho emoji. Emoji hay dùng trong thế giới được vẽ riêng (59 hình), emoji khác được viền mực.
   - Để thử cho nhanh: chạy server với `-points 300`.

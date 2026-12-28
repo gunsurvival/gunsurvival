@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"slices"
 
 	"github.com/mlange-42/ark/ecs"
 
@@ -122,12 +123,19 @@ type SeenZone struct {
 	Zone
 }
 
-// Beacon is somebody whom everybody can find: who is root, and who has a wish.
+// Beacon is something that everybody can find: who is root, who has a wish, and what laws
+// want to be found.
 type Beacon struct {
+	Thing
 	rules.Place
 
-	ID PlayerID
+	Player PlayerID // 0 if it is none
+	Text   string   // instead of the name of the player
+	Color  string   // or ""
 }
+
+// maxBeacons is how many of them laws can have.
+const maxBeacons = 8
 
 // See looks at the world with the eyes of one player.
 func (w *World) See(id PlayerID) *View {
@@ -147,9 +155,10 @@ func (w *World) See(id PlayerID) *View {
 	for _, s := range w.seats {
 		w.seePlayer(v, viewer, s, inSight)
 		if s != viewer && w.alive(s) && (s.ID == w.wanted || w.player.Get(s.entity).root > 0) {
-			v.Beacons = append(v.Beacons, Beacon{*w.place.Get(s.entity), s.ID})
+			v.Beacons = append(v.Beacons, Beacon{Thing: *w.thing.Get(s.entity), Place: *w.place.Get(s.entity), Player: s.ID})
 		}
 	}
+	w.seeBeacons(v, viewer)
 	for q := w.decoys.Query(); q.Next(); {
 		if t, at, d := q.Get(); inSight(*at) && w.alive(d.owner) {
 			v.Players = append(v.Players, w.seeDecoy(t, *at, d))
@@ -198,6 +207,34 @@ func (w *World) See(id PlayerID) *View {
 		}
 	}
 	return v
+}
+
+// seeBeacons adds those of laws.
+func (w *World) seeBeacons(v *View, viewer *Seat) {
+	add := func(b Beacon) {
+		at := slices.IndexFunc(v.Beacons, func(other Beacon) bool { return other.ID == b.ID })
+		if at >= 0 { // the law has the word
+			v.Beacons[at] = b
+		} else if len(v.Beacons) < maxBeacons {
+			v.Beacons = append(v.Beacons, b)
+		}
+	}
+	for q := w.customs.Query(); q.Next(); {
+		e, c := q.Entity(), q.Get()
+		if c.Beacon == "" || e == viewer.entity || w.health.Get(e).Now == 0 {
+			continue
+		}
+		b := Beacon{Thing: *w.thing.Get(e), Place: *w.place.Get(e), Text: c.Beacon, Color: c.Tint}
+		if p := w.player.Get(e); p != nil {
+			b.Player = p.seat.ID
+		}
+		add(b)
+	}
+	for q := w.zones.Query(); q.Next(); {
+		if t, at, z := q.Get(); z.Beacon != "" {
+			add(Beacon{Thing: *t, Place: *at, Text: z.Beacon, Color: z.Color})
+		}
+	}
 }
 
 func (w *World) self(s *Seat) *Self {

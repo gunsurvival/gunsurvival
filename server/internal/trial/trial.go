@@ -140,6 +140,9 @@ func (r *Report) compare(law *game.Ruling, before, after *outcome) {
 	for _, what := range slices.Sorted(maps.Keys(law.Ignored())) {
 		note("  over the limit and ignored: %d %s", law.Ignored()[what], what)
 	}
+	for _, line := range law.Printed() {
+		note("  printed: %s", line)
+	}
 	if len(after.said) > 0 {
 		note("  it said: %s", strings.Join(after.said, " | "))
 	}

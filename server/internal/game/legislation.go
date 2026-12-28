@@ -75,12 +75,24 @@ type Ruling struct {
 	calls  map[string]int
 	// The ticks of the last ones.
 	announced, mischief uint32
+	// printed is for who tests it.
+	printed []string
 	// ignored counts what it wanted beyond the limits, by what it was.
 	ignored map[string]int
 }
 
 // Errors are the failures of its code so far.
 func (r *Ruling) Errors() []string { return r.errors }
+
+// Printed is what its code wrote for whoever tests it.
+func (r *Ruling) Printed() []string { return r.printed }
+
+func (r *Ruling) print(_ *starlark.Thread, text string) {
+	const most, longest = 40, 300
+	if len(r.printed) < most {
+		r.printed = append(r.printed, law.CleanText(text, longest))
+	}
+}
 
 // Ignored counts what it wanted beyond the limits.
 func (r *Ruling) Ignored() map[string]int { return r.ignored }
@@ -533,7 +545,7 @@ func (w *World) run(r *Ruling, f starlark.Callable, args starlark.Tuple) starlar
 	before := w.calling
 	w.calling = r.ID
 	defer func() { w.depth, w.calling = w.depth-1, before }()
-	thread := &starlark.Thread{Name: r.Name, Print: func(*starlark.Thread, string) {}}
+	thread := &starlark.Thread{Name: r.Name, Print: r.print}
 	thread.SetLocal(rulingKey, r)
 	thread.SetMaxExecutionSteps(callSteps)
 	v, err := starlark.Call(thread, f, args, nil)

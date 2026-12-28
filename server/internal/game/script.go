@@ -9,6 +9,7 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/law"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -86,8 +87,22 @@ var functions map[string]function
 
 func init() { //nolint:gochecknoinits // the table refers to functions that read it
 	functions = map[string]function{
-		"players":     {"(alive=True)", "list of all players who are alive, or of all", listPlayers},
-		"creatures":   {"(name=\"\")", "list of all creatures, or of that kind", listCreatures},
+		"players":   {"(alive=True)", "list of all players who are alive, or of all", listPlayers},
+		"creatures": {"(name=\"\")", "list of all creatures, or of that kind", listCreatures},
+		"crates": {"()", "list of all crates", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			q := w.crates.Query()
+			return w.listOf(&q, name, args, kwargs)
+		}},
+		"items": {"()", "list of everything on the ground that somebody can take", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			q := w.items.Query()
+			return w.listOf(&q, name, args, kwargs)
+		}},
+		"bushes": {"()", "list of all bushes, which hide players. Each has x, y and radius, and works wherever a place does. They never move", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			return circles("bush", w.Map.Bushes), starlark.UnpackArgs(name, args, kwargs)
+		}},
+		"rocks": {"()", "list of all rocks, which stop everybody and bounce bullets. The same as bushes", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			return circles("rock", w.Map.Rocks), starlark.UnpackArgs(name, args, kwargs)
+		}},
 		"near":        {"(where, radius)", "list of living players and creatures around a thing or an (x, y), the nearest first", listNear},
 		"spawn":       {"(name, x, y, owner=None)", "a creature. Returns it, so that it can get a look, a target and so on", spawnCreature},
 		"drop":        {"(thing, x, y)", "lies on the ground until somebody takes it", dropThing},
@@ -112,11 +127,13 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 			return number(w.rng.Float64()), starlark.UnpackArgs(name, args, kwargs)
 		}},
 		"randint": {"(low, high)", "a whole number, both included", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-			var low, high int
-			if err := starlark.UnpackArgs(name, args, kwargs, "low", &low, "high", &high); err != nil {
+			n := numbers{[]string{"low", "high"}, []float64{0, 0}}
+			if err := n.read(name, args, kwargs); err != nil {
 				return nil, err
 			}
-			if high < low || high-low > 1<<30 {
+			const most = 1 << 30
+			low, high := int(math.Round(clamp(n.values[0], most))), int(math.Round(clamp(n.values[1], most)))
+			if high < low {
 				return nil, errors.New("randint: high must be at least low")
 			}
 			return starlark.MakeInt(low + w.rng.IntN(high-low+1)), nil
@@ -169,6 +186,32 @@ func listCreatures(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs
 		}
 	}
 	return starlark.NewList(all), nil
+}
+
+// listOf are the things of a query, which this ends.
+func (w *World) listOf(q interface {
+	Next() bool
+	Entity() ecs.Entity
+	Close()
+}, name string, args starlark.Tuple, kwargs []starlark.Tuple,
+) (starlark.Value, error) {
+	if err := starlark.UnpackArgs(name, args, kwargs); err != nil {
+		q.Close()
+		return nil, err
+	}
+	var all []starlark.Value
+	for q.Next() {
+		all = append(all, w.thingOf(q.Entity()))
+	}
+	return starlark.NewList(all), nil
+}
+
+func circles(kind string, of []rules.Circle) starlark.Value {
+	all := make([]starlark.Value, 0, len(of))
+	for _, c := range of {
+		all = append(all, starlarkstruct.FromStringDict(starlark.String(kind), starlark.StringDict{"x": number(c.X), "y": number(c.Y), "radius": number(c.Radius)}))
+	}
+	return starlark.NewList(all)
 }
 
 func listNear(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -502,6 +545,7 @@ func ScriptReference() string {
 	for _, name := range sorted(functions) {
 		line(name, functions[name].usage, functions[name].doc)
 	}
+	to.WriteString("  print(...): only whoever tests the law reads it, in the report. For numbers that the report does not have\n")
 	to.WriteString("  state: a dict that the code may change, to remember things. Other globals are frozen. Things can be keys\n")
 	to.WriteString("  map_size, pi, and the usual ones of Starlark: len, range, min, max, abs, int, str, sorted, enumerate, ...\n")
 	to.WriteString("\nWhat a thing (player, creature, zone) has. (=) can be set\n")

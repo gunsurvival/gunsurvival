@@ -13,11 +13,21 @@ looks = {"rock": "🍞", "ground": "#334455", "player": "sprite:gopher"}
 screen = {"turn": 180, "zoom": 1.2, "filter": "sepia", "color": "#ff0000", "wobble": 0.3}
 
 def on_start():
+    for c in crates():
+        c.push(300, -200)
+        c.teleport(c.x + 40, c.y)
+    for b in bushes() + rocks():
+        if players()[0].dist(b) < b.radius:
+            print("inside of", b.x, b.y, len(items()))
+    print("ready", randint(1, map_size / 2))
     announce("Chaos!")
     every(5, storm)
     after(2, lambda: spawn("turret", *free_place()))
     z = zone(map_size / 2, map_size / 2, radius=400, color="#00ff00", seconds=60, label="heals")
     z.follow(players()[0])
+    z.beacon = "HEALS"
+    players()[0].beacon = "RUN"
+    print(z.beacon)
 
 def storm():
     p = choice(players())

@@ -6,6 +6,7 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/law"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -94,7 +95,7 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 				w.remove(e)
 			}
 		})},
-		"push": {takesPlace, "slide off, units per second at first: 600 is a shove, 2000 far", simple([]string{"x", "y"}, []float64{0, 0}, func(w *World, e ecs.Entity, v []float64) {
+		"push": {takesPlace, "slide off, units per second at first: 600 is a shove, 2000 far. Also crates and items, which jump there", simple([]string{"x", "y"}, []float64{0, 0}, func(w *World, e ecs.Entity, v []float64) {
 			w.push(e, clamp(v[0], 6000), clamp(v[1], 6000))
 		})},
 		"push_from": {"(other, speed=600)", "away from another thing, or towards it with a speed below 0", pushFrom},
@@ -172,12 +173,17 @@ func placeOf(w *World, v starlark.Value) (rules.Place, error) {
 		}
 		return rules.Place{}, nil
 	}
+	var x, y starlark.Value
 	if pair, ok := v.(starlark.Indexable); ok && pair.Len() == 2 {
-		x, okX := starlark.AsFloat(pair.Index(0))
-		y, okY := starlark.AsFloat(pair.Index(1))
-		if okX && okY && finite(x) && finite(y) {
-			return rules.Place{X: x, Y: y}, nil
-		}
+		x, y = pair.Index(0), pair.Index(1)
+	} else if s, ok := v.(*starlarkstruct.Struct); ok { // a bullet, a bush or a rock
+		x, _ = s.Attr("x")
+		y, _ = s.Attr("y")
+	}
+	atX, okX := starlark.AsFloat(x)
+	atY, okY := starlark.AsFloat(y)
+	if okX && okY && finite(atX) && finite(atY) {
+		return rules.Place{X: atX, Y: atY}, nil
 	}
 	return rules.Place{}, fmt.Errorf("must be a thing or (x, y), not %s", v)
 }
@@ -223,7 +229,8 @@ func teleport(w *World, e ecs.Entity, v []float64) {
 	if b := w.body.Get(e); b != nil {
 		radius = b.Radius
 	}
-	to := w.within(rules.Place{X: v[0], Y: v[1]}, radius)
+	to := rules.Place{X: v[0], Y: v[1]}
+	w.withoutCrate(e, func() { to = w.within(to, radius) })
 	if w.trail.Get(e) != nil {
 		w.moveTo(e, to)
 	} else {

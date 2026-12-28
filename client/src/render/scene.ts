@@ -4,7 +4,7 @@ import { type Crate, type Grave, Gun, type Item, type Player, type Sign, What } 
 import type { Laws } from "../game/laws";
 import { type Frame, heldGun } from "../game/match";
 import { PLAYER_RADIUS, type Point, type Rules } from "../game/rules";
-import { BeaconView } from "./beacons";
+import { type BeaconLook, BeaconView } from "./beacons";
 import { type BeastLook, BeastView } from "./beast-view";
 import { BugScreen } from "./bug-screen";
 import { BulletView } from "./bullet-view";
@@ -32,6 +32,7 @@ const ROCKET_FALLS_MS = 1250;
 const READABLE = 420;
 // The camera glides when it changes from one player to another.
 const GLIDE_MS = 160;
+const GOLD = 0xffd23f;
 
 /** How far the camera jumps back, in units. */
 const RECOIL: Record<number, number> = {
@@ -51,7 +52,7 @@ export class Scene {
   private readonly crates: EntityLayer<Crate, CrateView>;
   private readonly graves: EntityLayer<Grave, GraveView>;
   private readonly signs: EntityLayer<Sign>;
-  private readonly beacons: EntityLayer<Point & { id: number; name: string }>;
+  private readonly beacons: EntityLayer<BeaconLook>;
   private readonly items: EntityLayer<Item>;
   private readonly beasts: EntityLayer<BeastLook>;
   private readonly zones = new EntityLayer<ZoneLook>(() => new ZoneView());
@@ -179,8 +180,9 @@ export class Scene {
     this.darkness.update(frame.dark, eye, elapsed);
     this.beacons.root.position.set(width / 2, height / 2);
     this.beacons.draw(
-      frame.beacon.map(({ id, x, y }) => ({
-        ...{ id, name: this.labels.nameOf(id) },
+      frame.beacon.map(({ id, x, y, player, label, color }) => ({
+        ...{ id, name: this.laws.word(label) || this.labels.nameOf(player) },
+        color: color ? colorOf(this.laws.word(color)) : GOLD,
         ...this.onScreen({ x, y }),
       })),
       elapsed,
