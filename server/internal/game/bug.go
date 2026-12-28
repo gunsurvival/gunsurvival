@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	bugs = 2
+	bugs = 1
 	// newBugShare is the chance of a missing one, whenever creatures are counted.
 	newBugShare = 0.15
 	maxBugs     = 8

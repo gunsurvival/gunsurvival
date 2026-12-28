@@ -2,8 +2,8 @@ import { el } from "./dom";
 import { phraseNodes } from "./phrase";
 import type { Phrase } from "./words";
 
-const SHOWN = 5;
-const LINE_MS = 6500;
+const SHOWN = 3;
+const LINE_MS = 5000;
 const FADE_MS = 400;
 
 /** Who died lately, and how. */

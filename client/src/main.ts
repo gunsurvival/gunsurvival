@@ -6,7 +6,7 @@ import { People } from "./game/people";
 import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
 import { trackControls, turned } from "./input/controls";
-import { join, play, propose, revert } from "./net/join";
+import { join, play, propose } from "./net/join";
 import { isServerUp, openTransport } from "./net/open-transport";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
@@ -39,7 +39,7 @@ let ui: Ui | undefined;
 try {
   await join(
     openTransport(new URL(location.href), import.meta.env.DEV),
-    (connection, { mapSeed, tuning, rulebook, words, lawCost, revertCost, plays }) => {
+    (connection, { mapSeed, tuning, rulebook, words, lawCost, plays }) => {
       const rules = new Rules(rulesModule, mapSeed);
       const laws = new Laws(rules, tuning);
       if (rulebook) laws.update(rulebook);
@@ -51,10 +51,9 @@ try {
         epitaph: (owner, index) => `${people.nameOf(owner)}\n${epitaph(index)}`,
       });
       const screen = new Ui({
-        ...{ selfId: match.selfId, people, rules, laws, lawCost, revertCost, sound: audio },
+        ...{ selfId: match.selfId, people, rules, laws, lawCost, sound: audio },
         onPlay: (name) => play(connection, name),
         onPropose: (text) => propose(connection, text),
-        onRevert: (law) => revert(connection, law),
       });
       ui = screen;
       document.body.append(screen.root);

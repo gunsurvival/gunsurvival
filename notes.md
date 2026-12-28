@@ -73,16 +73,17 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **Dark mode** và **garbage collection** (cả map đứng hình 2,5 giây, trừ ai cài Rust) là hai sự cố mới.
 - **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
 - **Luật do người chơi viết** (lấy ý từ Culling Game): 10 điểm đổi một luật, bấm L. Agent "Maintainer" viết luật, cho bot chơi thử một phút, tự sửa rồi mới merge.
-  - Điểm: vào game có 10 (cả server có 16 suất, mỗi phút thêm một, để khỏi ai vào ra lấy điểm), giết người +5, giết quái +1. Tối đa 6 luật cùng lúc, luật cũ nhất bị thay.
+  - Điểm: vào game có 10 (cả server có 16 suất, mỗi phút thêm một, để khỏi ai vào ra lấy điểm), giết người +5, giết quái +1. Tối đa 4 luật cùng lúc, mỗi luật sống 5 phút, luật cũ nhất bị thay.
   - Luật đổi được mọi con số, hình, tên, màn hình, và chạy được code: súng bắn ra gà, zombie lây, vịt khổng lồ, `alert(10)`.
   - Agent tải ảnh từ link, hoặc tìm ảnh tự do trên mạng. Tự vẽ ảnh thì cần proxy có quyền dùng model ảnh.
-  - Giao diện chỉ hiện tên luật, bấm vào mới giải thích. Gỡ luật của người khác tốn 5 điểm.
+  - Giao diện chỉ hiện tên luật, bấm vào mới giải thích. Không có nút gỡ luật: luật tự hết hạn, bực thì ra luật khác đè lên.
+  - Ba gợi ý bấm một cái là gửi, mỗi người một kiểu (nhắc tên mình, tên người vừa giết mình), 15 giây đổi một lần. Agent góp gợi ý dựa trên luật vừa ra.
 
 ### Chưa làm, đang gợi ý
 
-- **Bỏ phiếu cho luật:** người khác góp điểm để luật được duyệt trước, hoặc để gỡ.
-
+- **Bỏ phiếu cho luật:** người khác góp điểm để luật được duyệt trước, hoặc sống lâu hơn.
 - **Bot của server khi vắng người.** `make bots` đã có bot dùng thử; đưa vào server thì phòng không bao giờ trống. Cần quyết: có ghi rõ là bot không.
+
 ### Công nghệ
 
 - [x] **Một bản luật game cho cả hai bên.** Viết bằng Go, biên dịch sang WASM bằng TinyGo.

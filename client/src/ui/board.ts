@@ -1,7 +1,7 @@
 import type { People, Person } from "../game/people";
 import { el } from "./dom";
 
-const SHOWN = 5;
+const SHOWN = 3;
 const CROWN =
   '<svg viewBox="0 0 34 26" role="img" aria-label="Leader"><path d="M4 23 2 5l9 7 6-10 6 10 9-7-2 18z" fill="#ffd23f" stroke="#20262b" stroke-width="3" stroke-linejoin="round"/></svg>';
 

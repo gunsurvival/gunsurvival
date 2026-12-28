@@ -13,7 +13,7 @@ import (
 // the language it is, and leaves its runtime behind.
 
 const (
-	languages = 5 // of them at once, never two of a kind
+	languages = 3 // of them at once, never two of a kind
 
 	goroutines  = 3
 	javaSmells  = 900 // items, from this far

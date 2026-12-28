@@ -38,7 +38,7 @@ type Warning struct {
 }
 
 const (
-	mischiefEvery = 70 * rules.TickRate // at least, and up to half as long again
+	mischiefEvery = 150 * rules.TickRate // at least, and up to half as long again
 	// Everybody is told this long before it starts.
 	mischiefWarning = 3 * rules.TickRate
 

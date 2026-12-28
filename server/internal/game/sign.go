@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	signs      = 3
+	signs      = 2
 	signRadius = 50
 	// readTicks is how long one has to stand there and read. Two read faster.
 	readTicks   = 3 * rules.TickRate

@@ -7,7 +7,15 @@ import { PLAYER_RADIUS, type Rules } from "./rules";
 // A look is how something is drawn: an emoji or a short text, "sprite:<name>" for a picture
 // that the client has, or "pic:<id>" for one that the server has. "" is as always.
 
-export type Law = { id: number; icon: string; name: string; text: string; author: string; authorId: number };
+export type Law = {
+  id: number;
+  icon: string;
+  name: string;
+  text: string;
+  author: string;
+  authorId: number;
+  secondsLeft: number;
+};
 export type GunLook = { kind: number; name: string; held: string; bullet: string };
 export type CreatureLook = { kind: number; name: string; look: string; radius: number; turns: boolean };
 
@@ -38,6 +46,8 @@ export type PullRequest = {
   state: number;
   comment: string;
   law: string;
+  /** What others could wish for next. */
+  ideas: { icon: string; text: string }[];
 };
 
 const PLAIN: Screen = { turn: 0, flip: false, zoom: 1, filter: "none", color: "", wobble: 0 };

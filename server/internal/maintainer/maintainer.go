@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/den-agent/den/agent"
 	"github.com/den-agent/den/api"
@@ -135,6 +136,7 @@ type fileInput struct {
 type mergeInput struct {
 	File    client.File `json:"file"    jsonschema:"the law, such as /workspace/law.star"`
 	Comment string      `json:"comment" jsonschema:"one short sentence to the author, in their language"`
+	Ideas   string      `json:"ideas"   jsonschema:"three wishes that others could make next, split by |. Each begins with an emoji and a space"`
 }
 
 type closeInput struct {
@@ -169,18 +171,34 @@ func (v *review) lawTools() *client.Source {
 					return struct{}{}, fmt.Errorf("not merged, the test failed:\n%s", report)
 				}
 			}
-			v.end(source, in.Comment)
+			v.end(&pull.Verdict{Source: source, Comment: in.Comment, Ideas: ideasOf(in.Ideas)})
 			return struct{}{}, nil
 		}),
 		client.NewTool("close", "Refuse the request, and end the review.", func(_ context.Context, in closeInput) (struct{}, error) {
-			v.end("", in.Comment)
+			v.end(&pull.Verdict{Comment: in.Comment})
 			return struct{}{}, nil
 		}),
 	)
 }
 
-func (v *review) end(source, comment string) {
-	v.verdict = &pull.Verdict{Source: source, Comment: law.CleanText(comment, maxComment)}
+// ideasOf leaves out what is not one.
+func ideasOf(text string) []pull.Idea {
+	const most, longest = 4, 60
+	const firstSymbol = '\u2000' // letters of all alphabets that players here write in come before
+	var all []pull.Idea
+	for line := range strings.SplitSeq(text, "|") {
+		icon, wish, _ := strings.Cut(strings.TrimSpace(line), " ")
+		symbol, _ := utf8.DecodeRuneInString(icon)
+		if wish = law.CleanText(wish, longest); wish != "" && symbol >= firstSymbol && law.IsLook(icon) && len(all) < most {
+			all = append(all, pull.Idea{Icon: icon, Text: wish})
+		}
+	}
+	return all
+}
+
+func (v *review) end(verdict *pull.Verdict) {
+	verdict.Comment = law.CleanText(verdict.Comment, maxComment)
+	v.verdict = verdict
 	v.done() // whatever the model would still say, nobody reads it
 }
 

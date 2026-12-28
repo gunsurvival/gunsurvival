@@ -349,7 +349,6 @@ type ClientMessage struct {
 	//
 	//	*ClientMessage_Play
 	//	*ClientMessage_Propose
-	//	*ClientMessage_Revert
 	Payload       isClientMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -410,15 +409,6 @@ func (x *ClientMessage) GetPropose() *Propose {
 	return nil
 }
 
-func (x *ClientMessage) GetRevert() *Revert {
-	if x != nil {
-		if x, ok := x.Payload.(*ClientMessage_Revert); ok {
-			return x.Revert
-		}
-	}
-	return nil
-}
-
 type isClientMessage_Payload interface {
 	isClientMessage_Payload()
 }
@@ -431,15 +421,9 @@ type ClientMessage_Propose struct {
 	Propose *Propose `protobuf:"bytes,2,opt,name=propose,proto3,oneof"`
 }
 
-type ClientMessage_Revert struct {
-	Revert *Revert `protobuf:"bytes,3,opt,name=revert,proto3,oneof"`
-}
-
 func (*ClientMessage_Play) isClientMessage_Payload() {}
 
 func (*ClientMessage_Propose) isClientMessage_Payload() {}
-
-func (*ClientMessage_Revert) isClientMessage_Payload() {}
 
 // Enters the world. Until then a player only watches.
 type Play struct {
@@ -531,51 +515,6 @@ func (x *Propose) GetText() string {
 	return ""
 }
 
-// Takes a law back. It costs points too, but not for who asked for that law.
-type Revert struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Law           uint32                 `protobuf:"varint,1,opt,name=law,proto3" json:"law,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Revert) Reset() {
-	*x = Revert{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Revert) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Revert) ProtoMessage() {}
-
-func (x *Revert) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Revert.ProtoReflect.Descriptor instead.
-func (*Revert) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *Revert) GetLaw() uint32 {
-	if x != nil {
-		return x.Law
-	}
-	return 0
-}
-
 // Always the first message on a connection.
 type Welcome struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -585,18 +524,17 @@ type Welcome struct {
 	Tuning   []float64 `protobuf:"fixed64,2,rep,packed,name=tuning,proto3" json:"tuning,omitempty"`
 	Rulebook *Rulebook `protobuf:"bytes,3,opt,name=rulebook,proto3" json:"rulebook,omitempty"`
 	Words    *Words    `protobuf:"bytes,4,opt,name=words,proto3" json:"words,omitempty"`
-	// What a new law and taking one back cost, 0 if nobody is there to write laws.
-	LawCost    uint32 `protobuf:"varint,5,opt,name=law_cost,json=lawCost,proto3" json:"law_cost,omitempty"`
-	RevertCost uint32 `protobuf:"varint,6,opt,name=revert_cost,json=revertCost,proto3" json:"revert_cost,omitempty"`
+	// What a new law costs, 0 if nobody is there to write laws.
+	LawCost uint32 `protobuf:"varint,5,opt,name=law_cost,json=lawCost,proto3" json:"law_cost,omitempty"`
 	// They came back to a player who is in the world: no menu, just go on.
-	Plays         bool `protobuf:"varint,7,opt,name=plays,proto3" json:"plays,omitempty"`
+	Plays         bool `protobuf:"varint,6,opt,name=plays,proto3" json:"plays,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Welcome) Reset() {
 	*x = Welcome{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[5]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -608,7 +546,7 @@ func (x *Welcome) String() string {
 func (*Welcome) ProtoMessage() {}
 
 func (x *Welcome) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[5]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -621,7 +559,7 @@ func (x *Welcome) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Welcome.ProtoReflect.Descriptor instead.
 func (*Welcome) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{5}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Welcome) GetMapSeed() uint32 {
@@ -659,13 +597,6 @@ func (x *Welcome) GetLawCost() uint32 {
 	return 0
 }
 
-func (x *Welcome) GetRevertCost() uint32 {
-	if x != nil {
-		return x.RevertCost
-	}
-	return 0
-}
-
 func (x *Welcome) GetPlays() bool {
 	if x != nil {
 		return x.Plays
@@ -685,7 +616,7 @@ type Roster struct {
 
 func (x *Roster) Reset() {
 	*x = Roster{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[6]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -697,7 +628,7 @@ func (x *Roster) String() string {
 func (*Roster) ProtoMessage() {}
 
 func (x *Roster) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[6]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -710,7 +641,7 @@ func (x *Roster) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Roster.ProtoReflect.Descriptor instead.
 func (*Roster) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{6}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Roster) GetEntries() []*RosterEntry {
@@ -740,7 +671,7 @@ type RosterEntry struct {
 
 func (x *RosterEntry) Reset() {
 	*x = RosterEntry{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -752,7 +683,7 @@ func (x *RosterEntry) String() string {
 func (*RosterEntry) ProtoMessage() {}
 
 func (x *RosterEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -765,7 +696,7 @@ func (x *RosterEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RosterEntry.ProtoReflect.Descriptor instead.
 func (*RosterEntry) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{7}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RosterEntry) GetId() uint32 {
@@ -815,7 +746,7 @@ type Obituary struct {
 
 func (x *Obituary) Reset() {
 	*x = Obituary{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[8]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +758,7 @@ func (x *Obituary) String() string {
 func (*Obituary) ProtoMessage() {}
 
 func (x *Obituary) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[8]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,7 +771,7 @@ func (x *Obituary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Obituary.ProtoReflect.Descriptor instead.
 func (*Obituary) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{8}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Obituary) GetVictim() uint32 {
@@ -898,7 +829,7 @@ type Mischief struct {
 
 func (x *Mischief) Reset() {
 	*x = Mischief{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[9]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -910,7 +841,7 @@ func (x *Mischief) String() string {
 func (*Mischief) ProtoMessage() {}
 
 func (x *Mischief) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[9]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -923,7 +854,7 @@ func (x *Mischief) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mischief.ProtoReflect.Descriptor instead.
 func (*Mischief) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{9}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Mischief) GetKind() uint32 {
@@ -962,7 +893,7 @@ type Rulebook struct {
 
 func (x *Rulebook) Reset() {
 	*x = Rulebook{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[10]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -974,7 +905,7 @@ func (x *Rulebook) String() string {
 func (*Rulebook) ProtoMessage() {}
 
 func (x *Rulebook) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[10]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -987,7 +918,7 @@ func (x *Rulebook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Rulebook.ProtoReflect.Descriptor instead.
 func (*Rulebook) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{10}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Rulebook) GetLaws() []*Law {
@@ -1055,14 +986,16 @@ type Law struct {
 	Author   string `protobuf:"bytes,4,opt,name=author,proto3" json:"author,omitempty"`
 	AuthorId uint32 `protobuf:"varint,5,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"`
 	// A look that stands for it.
-	Icon          string `protobuf:"bytes,6,opt,name=icon,proto3" json:"icon,omitempty"`
+	Icon string `protobuf:"bytes,6,opt,name=icon,proto3" json:"icon,omitempty"`
+	// How much longer it is in force, in seconds.
+	SecondsLeft   uint32 `protobuf:"varint,7,opt,name=seconds_left,json=secondsLeft,proto3" json:"seconds_left,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Law) Reset() {
 	*x = Law{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[11]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1074,7 +1007,7 @@ func (x *Law) String() string {
 func (*Law) ProtoMessage() {}
 
 func (x *Law) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[11]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1087,7 +1020,7 @@ func (x *Law) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Law.ProtoReflect.Descriptor instead.
 func (*Law) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{11}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Law) GetId() uint32 {
@@ -1132,6 +1065,13 @@ func (x *Law) GetIcon() string {
 	return ""
 }
 
+func (x *Law) GetSecondsLeft() uint32 {
+	if x != nil {
+		return x.SecondsLeft
+	}
+	return 0
+}
+
 type GunLook struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  uint32                 `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`
@@ -1145,7 +1085,7 @@ type GunLook struct {
 
 func (x *GunLook) Reset() {
 	*x = GunLook{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[12]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1157,7 +1097,7 @@ func (x *GunLook) String() string {
 func (*GunLook) ProtoMessage() {}
 
 func (x *GunLook) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[12]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1170,7 +1110,7 @@ func (x *GunLook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GunLook.ProtoReflect.Descriptor instead.
 func (*GunLook) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{12}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GunLook) GetKind() uint32 {
@@ -1215,7 +1155,7 @@ type CreatureLook struct {
 
 func (x *CreatureLook) Reset() {
 	*x = CreatureLook{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[13]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1227,7 +1167,7 @@ func (x *CreatureLook) String() string {
 func (*CreatureLook) ProtoMessage() {}
 
 func (x *CreatureLook) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[13]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1240,7 +1180,7 @@ func (x *CreatureLook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatureLook.ProtoReflect.Descriptor instead.
 func (*CreatureLook) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{13}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreatureLook) GetKind() uint32 {
@@ -1294,7 +1234,7 @@ type Screen struct {
 
 func (x *Screen) Reset() {
 	*x = Screen{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[14]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1306,7 +1246,7 @@ func (x *Screen) String() string {
 func (*Screen) ProtoMessage() {}
 
 func (x *Screen) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[14]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1319,7 +1259,7 @@ func (x *Screen) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Screen.ProtoReflect.Descriptor instead.
 func (*Screen) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{14}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Screen) GetTurn() float64 {
@@ -1374,7 +1314,7 @@ type Words struct {
 
 func (x *Words) Reset() {
 	*x = Words{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[15]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1386,7 +1326,7 @@ func (x *Words) String() string {
 func (*Words) ProtoMessage() {}
 
 func (x *Words) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[15]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1399,7 +1339,7 @@ func (x *Words) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Words.ProtoReflect.Descriptor instead.
 func (*Words) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{15}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Words) GetWords() map[uint32]string {
@@ -1423,7 +1363,7 @@ type Talk struct {
 
 func (x *Talk) Reset() {
 	*x = Talk{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1435,7 +1375,7 @@ func (x *Talk) String() string {
 func (*Talk) ProtoMessage() {}
 
 func (x *Talk) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1448,7 +1388,7 @@ func (x *Talk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Talk.ProtoReflect.Descriptor instead.
 func (*Talk) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{16}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Talk) GetPlayer() uint32 {
@@ -1479,6 +1419,60 @@ func (x *Talk) GetSeconds() float64 {
 	return 0
 }
 
+// A wish that somebody only has to agree with.
+type Idea struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A look.
+	Icon          string `protobuf:"bytes,1,opt,name=icon,proto3" json:"icon,omitempty"`
+	Text          string `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Idea) Reset() {
+	*x = Idea{}
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Idea) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Idea) ProtoMessage() {}
+
+func (x *Idea) ProtoReflect() protoreflect.Message {
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Idea.ProtoReflect.Descriptor instead.
+func (*Idea) Descriptor() ([]byte, []int) {
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *Idea) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
+func (x *Idea) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 // How it goes with a law that somebody asked for, after every change.
 type PullRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -1491,7 +1485,9 @@ type PullRequest struct {
 	// What the maintainer does right now, or says about it in the end.
 	Comment string `protobuf:"bytes,6,opt,name=comment,proto3" json:"comment,omitempty"`
 	// The law, once it is merged.
-	Law           string `protobuf:"bytes,7,opt,name=law,proto3" json:"law,omitempty"`
+	Law string `protobuf:"bytes,7,opt,name=law,proto3" json:"law,omitempty"`
+	// What others could wish for next, from the maintainer.
+	Ideas         []*Idea `protobuf:"bytes,8,rep,name=ideas,proto3" json:"ideas,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1575,6 +1571,13 @@ func (x *PullRequest) GetLaw() string {
 	return ""
 }
 
+func (x *PullRequest) GetIdeas() []*Idea {
+	if x != nil {
+		return x.Ideas
+	}
+	return nil
+}
+
 var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
 
 const file_gunsurvival_v1_game_proto_rawDesc = "" +
@@ -1589,27 +1592,22 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x05words\x18\x06 \x01(\v2\x15.gunsurvival.v1.WordsH\x00R\x05words\x12*\n" +
 	"\x04talk\x18\a \x01(\v2\x14.gunsurvival.v1.TalkH\x00R\x04talk\x12@\n" +
 	"\fpull_request\x18\b \x01(\v2\x1b.gunsurvival.v1.PullRequestH\x00R\vpullRequestB\t\n" +
-	"\apayload\"\xad\x01\n" +
+	"\apayload\"{\n" +
 	"\rClientMessage\x12*\n" +
 	"\x04play\x18\x01 \x01(\v2\x14.gunsurvival.v1.PlayH\x00R\x04play\x123\n" +
-	"\apropose\x18\x02 \x01(\v2\x17.gunsurvival.v1.ProposeH\x00R\apropose\x120\n" +
-	"\x06revert\x18\x03 \x01(\v2\x16.gunsurvival.v1.RevertH\x00R\x06revertB\t\n" +
+	"\apropose\x18\x02 \x01(\v2\x17.gunsurvival.v1.ProposeH\x00R\aproposeB\t\n" +
 	"\apayload\"\x1a\n" +
 	"\x04Play\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x1d\n" +
 	"\aPropose\x12\x12\n" +
-	"\x04text\x18\x01 \x01(\tR\x04text\"\x1a\n" +
-	"\x06Revert\x12\x10\n" +
-	"\x03law\x18\x01 \x01(\rR\x03law\"\xf1\x01\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\"\xd0\x01\n" +
 	"\aWelcome\x12\x19\n" +
 	"\bmap_seed\x18\x01 \x01(\rR\amapSeed\x12\x16\n" +
 	"\x06tuning\x18\x02 \x03(\x01R\x06tuning\x124\n" +
 	"\brulebook\x18\x03 \x01(\v2\x18.gunsurvival.v1.RulebookR\brulebook\x12+\n" +
 	"\x05words\x18\x04 \x01(\v2\x15.gunsurvival.v1.WordsR\x05words\x12\x19\n" +
-	"\blaw_cost\x18\x05 \x01(\rR\alawCost\x12\x1f\n" +
-	"\vrevert_cost\x18\x06 \x01(\rR\n" +
-	"revertCost\x12\x14\n" +
-	"\x05plays\x18\a \x01(\bR\x05plays\"W\n" +
+	"\blaw_cost\x18\x05 \x01(\rR\alawCost\x12\x14\n" +
+	"\x05plays\x18\x06 \x01(\bR\x05plays\"W\n" +
 	"\x06Roster\x125\n" +
 	"\aentries\x18\x01 \x03(\v2\x1b.gunsurvival.v1.RosterEntryR\aentries\x12\x16\n" +
 	"\x06leader\x18\x02 \x01(\rR\x06leader\"_\n" +
@@ -1643,14 +1641,15 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\n" +
 	"LooksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa9\x01\n" +
 	"\x03Law\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x12\x16\n" +
 	"\x06author\x18\x04 \x01(\tR\x06author\x12\x1b\n" +
 	"\tauthor_id\x18\x05 \x01(\rR\bauthorId\x12\x12\n" +
-	"\x04icon\x18\x06 \x01(\tR\x04icon\"]\n" +
+	"\x04icon\x18\x06 \x01(\tR\x04icon\x12!\n" +
+	"\fseconds_left\x18\a \x01(\rR\vsecondsLeft\"]\n" +
 	"\aGunLook\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -1679,7 +1678,10 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x06player\x18\x01 \x01(\rR\x06player\x12\x14\n" +
 	"\x05beast\x18\x02 \x01(\rR\x05beast\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x12\x18\n" +
-	"\aseconds\x18\x04 \x01(\x01R\aseconds\"\xc8\x02\n" +
+	"\aseconds\x18\x04 \x01(\x01R\aseconds\".\n" +
+	"\x04Idea\x12\x12\n" +
+	"\x04icon\x18\x01 \x01(\tR\x04icon\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\xf4\x02\n" +
 	"\vPullRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1b\n" +
 	"\tauthor_id\x18\x02 \x01(\rR\bauthorId\x12\x16\n" +
@@ -1687,7 +1689,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x127\n" +
 	"\x05state\x18\x05 \x01(\x0e2!.gunsurvival.v1.PullRequest.StateR\x05state\x12\x18\n" +
 	"\acomment\x18\x06 \x01(\tR\acomment\x12\x10\n" +
-	"\x03law\x18\a \x01(\tR\x03law\"{\n" +
+	"\x03law\x18\a \x01(\tR\x03law\x12*\n" +
+	"\x05ideas\x18\b \x03(\v2\x14.gunsurvival.v1.IdeaR\x05ideas\"{\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -1735,48 +1738,48 @@ var file_gunsurvival_v1_game_proto_goTypes = []any{
 	(*ClientMessage)(nil),  // 3: gunsurvival.v1.ClientMessage
 	(*Play)(nil),           // 4: gunsurvival.v1.Play
 	(*Propose)(nil),        // 5: gunsurvival.v1.Propose
-	(*Revert)(nil),         // 6: gunsurvival.v1.Revert
-	(*Welcome)(nil),        // 7: gunsurvival.v1.Welcome
-	(*Roster)(nil),         // 8: gunsurvival.v1.Roster
-	(*RosterEntry)(nil),    // 9: gunsurvival.v1.RosterEntry
-	(*Obituary)(nil),       // 10: gunsurvival.v1.Obituary
-	(*Mischief)(nil),       // 11: gunsurvival.v1.Mischief
-	(*Rulebook)(nil),       // 12: gunsurvival.v1.Rulebook
-	(*Law)(nil),            // 13: gunsurvival.v1.Law
-	(*GunLook)(nil),        // 14: gunsurvival.v1.GunLook
-	(*CreatureLook)(nil),   // 15: gunsurvival.v1.CreatureLook
-	(*Screen)(nil),         // 16: gunsurvival.v1.Screen
-	(*Words)(nil),          // 17: gunsurvival.v1.Words
-	(*Talk)(nil),           // 18: gunsurvival.v1.Talk
+	(*Welcome)(nil),        // 6: gunsurvival.v1.Welcome
+	(*Roster)(nil),         // 7: gunsurvival.v1.Roster
+	(*RosterEntry)(nil),    // 8: gunsurvival.v1.RosterEntry
+	(*Obituary)(nil),       // 9: gunsurvival.v1.Obituary
+	(*Mischief)(nil),       // 10: gunsurvival.v1.Mischief
+	(*Rulebook)(nil),       // 11: gunsurvival.v1.Rulebook
+	(*Law)(nil),            // 12: gunsurvival.v1.Law
+	(*GunLook)(nil),        // 13: gunsurvival.v1.GunLook
+	(*CreatureLook)(nil),   // 14: gunsurvival.v1.CreatureLook
+	(*Screen)(nil),         // 15: gunsurvival.v1.Screen
+	(*Words)(nil),          // 16: gunsurvival.v1.Words
+	(*Talk)(nil),           // 17: gunsurvival.v1.Talk
+	(*Idea)(nil),           // 18: gunsurvival.v1.Idea
 	(*PullRequest)(nil),    // 19: gunsurvival.v1.PullRequest
 	nil,                    // 20: gunsurvival.v1.Rulebook.TuningEntry
 	nil,                    // 21: gunsurvival.v1.Rulebook.LooksEntry
 	nil,                    // 22: gunsurvival.v1.Words.WordsEntry
 }
 var file_gunsurvival_v1_game_proto_depIdxs = []int32{
-	7,  // 0: gunsurvival.v1.ServerMessage.welcome:type_name -> gunsurvival.v1.Welcome
-	8,  // 1: gunsurvival.v1.ServerMessage.roster:type_name -> gunsurvival.v1.Roster
-	10, // 2: gunsurvival.v1.ServerMessage.obituary:type_name -> gunsurvival.v1.Obituary
-	11, // 3: gunsurvival.v1.ServerMessage.mischief:type_name -> gunsurvival.v1.Mischief
-	12, // 4: gunsurvival.v1.ServerMessage.rulebook:type_name -> gunsurvival.v1.Rulebook
-	17, // 5: gunsurvival.v1.ServerMessage.words:type_name -> gunsurvival.v1.Words
-	18, // 6: gunsurvival.v1.ServerMessage.talk:type_name -> gunsurvival.v1.Talk
+	6,  // 0: gunsurvival.v1.ServerMessage.welcome:type_name -> gunsurvival.v1.Welcome
+	7,  // 1: gunsurvival.v1.ServerMessage.roster:type_name -> gunsurvival.v1.Roster
+	9,  // 2: gunsurvival.v1.ServerMessage.obituary:type_name -> gunsurvival.v1.Obituary
+	10, // 3: gunsurvival.v1.ServerMessage.mischief:type_name -> gunsurvival.v1.Mischief
+	11, // 4: gunsurvival.v1.ServerMessage.rulebook:type_name -> gunsurvival.v1.Rulebook
+	16, // 5: gunsurvival.v1.ServerMessage.words:type_name -> gunsurvival.v1.Words
+	17, // 6: gunsurvival.v1.ServerMessage.talk:type_name -> gunsurvival.v1.Talk
 	19, // 7: gunsurvival.v1.ServerMessage.pull_request:type_name -> gunsurvival.v1.PullRequest
 	4,  // 8: gunsurvival.v1.ClientMessage.play:type_name -> gunsurvival.v1.Play
 	5,  // 9: gunsurvival.v1.ClientMessage.propose:type_name -> gunsurvival.v1.Propose
-	6,  // 10: gunsurvival.v1.ClientMessage.revert:type_name -> gunsurvival.v1.Revert
-	12, // 11: gunsurvival.v1.Welcome.rulebook:type_name -> gunsurvival.v1.Rulebook
-	17, // 12: gunsurvival.v1.Welcome.words:type_name -> gunsurvival.v1.Words
-	9,  // 13: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
-	0,  // 14: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
-	13, // 15: gunsurvival.v1.Rulebook.laws:type_name -> gunsurvival.v1.Law
-	20, // 16: gunsurvival.v1.Rulebook.tuning:type_name -> gunsurvival.v1.Rulebook.TuningEntry
-	14, // 17: gunsurvival.v1.Rulebook.guns:type_name -> gunsurvival.v1.GunLook
-	15, // 18: gunsurvival.v1.Rulebook.creatures:type_name -> gunsurvival.v1.CreatureLook
-	21, // 19: gunsurvival.v1.Rulebook.looks:type_name -> gunsurvival.v1.Rulebook.LooksEntry
-	16, // 20: gunsurvival.v1.Rulebook.screen:type_name -> gunsurvival.v1.Screen
-	22, // 21: gunsurvival.v1.Words.words:type_name -> gunsurvival.v1.Words.WordsEntry
-	1,  // 22: gunsurvival.v1.PullRequest.state:type_name -> gunsurvival.v1.PullRequest.State
+	11, // 10: gunsurvival.v1.Welcome.rulebook:type_name -> gunsurvival.v1.Rulebook
+	16, // 11: gunsurvival.v1.Welcome.words:type_name -> gunsurvival.v1.Words
+	8,  // 12: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
+	0,  // 13: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
+	12, // 14: gunsurvival.v1.Rulebook.laws:type_name -> gunsurvival.v1.Law
+	20, // 15: gunsurvival.v1.Rulebook.tuning:type_name -> gunsurvival.v1.Rulebook.TuningEntry
+	13, // 16: gunsurvival.v1.Rulebook.guns:type_name -> gunsurvival.v1.GunLook
+	14, // 17: gunsurvival.v1.Rulebook.creatures:type_name -> gunsurvival.v1.CreatureLook
+	21, // 18: gunsurvival.v1.Rulebook.looks:type_name -> gunsurvival.v1.Rulebook.LooksEntry
+	15, // 19: gunsurvival.v1.Rulebook.screen:type_name -> gunsurvival.v1.Screen
+	22, // 20: gunsurvival.v1.Words.words:type_name -> gunsurvival.v1.Words.WordsEntry
+	1,  // 21: gunsurvival.v1.PullRequest.state:type_name -> gunsurvival.v1.PullRequest.State
+	18, // 22: gunsurvival.v1.PullRequest.ideas:type_name -> gunsurvival.v1.Idea
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name
@@ -1802,7 +1805,6 @@ func file_gunsurvival_v1_game_proto_init() {
 	file_gunsurvival_v1_game_proto_msgTypes[1].OneofWrappers = []any{
 		(*ClientMessage_Play)(nil),
 		(*ClientMessage_Propose)(nil),
-		(*ClientMessage_Revert)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

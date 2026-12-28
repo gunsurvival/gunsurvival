@@ -22,7 +22,9 @@ import (
 
 const (
 	// MaxLaws are in force at once. One more, and the oldest is garbage.
-	MaxLaws = 6
+	MaxLaws = 4
+	// lawLasts is how long. Then the game is as before, and there is room for a new idea.
+	lawLasts = 5 * 60 * rules.TickRate
 
 	callSteps    = 40_000  // of one call into a law
 	tickSteps    = 120_000 // of all calls into one law in a tick
@@ -62,6 +64,8 @@ type Ruling struct {
 	Author string
 	// AuthorID may have left by now.
 	AuthorID PlayerID
+	// ends is the tick after which it is over.
+	ends uint32
 
 	patch  *law.Law // what its code changed since
 	state  *starlark.Dict
@@ -163,10 +167,11 @@ func (w *World) Enact(source, author string, id PlayerID) (*Ruling, error) {
 	}
 	r.Law = l
 	for len(w.rulings) >= MaxLaws {
-		w.Repeal(w.rulings[0].ID)
+		w.repeal(w.rulings[0].ID)
 	}
 	w.lastRuling++
 	r.ID = w.lastRuling
+	r.ends = w.tick + lawLasts
 	w.rulings = append(w.rulings, r)
 	w.fold()
 	w.call(r, "on_start")
@@ -183,11 +188,14 @@ func (w *World) Kill(id PlayerID) {
 	}
 }
 
-// Repeal takes a law back, with everything that it left behind.
-func (w *World) Repeal(id uint32) bool {
+// SecondsLeft is how much longer a law is in force.
+func (w *World) SecondsLeft(r *Ruling) uint32 { return (r.ends - w.tick) / rules.TickRate }
+
+// repeal takes a law back, with everything that it left behind.
+func (w *World) repeal(id uint32) {
 	i := slices.IndexFunc(w.rulings, func(r *Ruling) bool { return r.ID == id })
 	if i < 0 {
-		return false
+		return
 	}
 	w.rulings = slices.Delete(w.rulings, i, i+1)
 	for q := w.zones.Query(); q.Next(); {
@@ -209,7 +217,6 @@ func (w *World) Repeal(id uint32) bool {
 	}
 	w.fold()
 	w.flush()
-	return true
 }
 
 // fold makes the book from all laws, and the world like the book.
@@ -354,9 +361,13 @@ func (w *World) runLaws() {
 			r.errors = append(r.errors, fmt.Sprintf("state: holds more than %d values", maxState))
 			r.errors = append(r.errors, r.errors...)
 		}
+		if w.tick >= r.ends {
+			w.repeal(r.ID)
+			continue
+		}
 		if len(r.errors) >= maxErrors {
 			w.broken = append(w.broken, Broken{r, r.errors[len(r.errors)-1]})
-			w.Repeal(r.ID)
+			w.repeal(r.ID)
 		}
 	}
 }

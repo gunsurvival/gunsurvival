@@ -2,9 +2,11 @@ package maintainer
 
 import (
 	"path"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/gunsurvival/gunsurvival/server/internal/pull"
 	"github.com/gunsurvival/gunsurvival/server/internal/trial"
 )
 
@@ -38,4 +40,13 @@ func TestInstructionsHaveEverything(t *testing.T) {
 		}
 	}
 	t.Logf("%d bytes", len(text))
+}
+
+func TestIdeasLeaveOutNonsense(t *testing.T) {
+	t.Parallel()
+	got := ideasOf("🦆 Ducks everywhere| 🧊  Ice |no picture here|🎯||🐔 " + strings.Repeat("long ", 40))
+	want := []pull.Idea{{Icon: "🦆", Text: "Ducks everywhere"}, {Icon: "🧊", Text: "Ice"}}
+	if len(got) != 3 || !slices.Equal(got[:2], want) || len([]rune(got[2].Text)) > 61 {
+		t.Errorf("%q", got)
+	}
 }

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSL9AgoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSAASLAoIcnVsZWJvb2sYBSABKAsyGC5ndW5zdXJ2aXZhbC52MS5SdWxlYm9va0gAEiYKBXdvcmRzGAYgASgLMhUuZ3Vuc3Vydml2YWwudjEuV29yZHNIABIkCgR0YWxrGAcgASgLMhQuZ3Vuc3Vydml2YWwudjEuVGFsa0gAEjMKDHB1bGxfcmVxdWVzdBgIIAEoCzIbLmd1bnN1cnZpdmFsLnYxLlB1bGxSZXF1ZXN0SABCCQoHcGF5bG9hZCKWAQoNQ2xpZW50TWVzc2FnZRIkCgRwbGF5GAEgASgLMhQuZ3Vuc3Vydml2YWwudjEuUGxheUgAEioKB3Byb3Bvc2UYAiABKAsyFy5ndW5zdXJ2aXZhbC52MS5Qcm9wb3NlSAASKAoGcmV2ZXJ0GAMgASgLMhYuZ3Vuc3Vydml2YWwudjEuUmV2ZXJ0SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiFwoHUHJvcG9zZRIMCgR0ZXh0GAEgASgJIhUKBlJldmVydBILCgNsYXcYASABKA0iswEKB1dlbGNvbWUSEAoIbWFwX3NlZWQYASABKA0SDgoGdHVuaW5nGAIgAygBEioKCHJ1bGVib29rGAMgASgLMhguZ3Vuc3Vydml2YWwudjEuUnVsZWJvb2sSJAoFd29yZHMYBCABKAsyFS5ndW5zdXJ2aXZhbC52MS5Xb3JkcxIQCghsYXdfY29zdBgFIAEoDRITCgtyZXZlcnRfY29zdBgGIAEoDRINCgVwbGF5cxgHIAEoCCJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJ+CghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCBIMCgR3aGF0GAYgASgJIigKCE1pc2NoaWVmEgwKBGtpbmQYASABKA0SDgoGcGxheWVyGAIgASgNIpADCghSdWxlYm9vaxIhCgRsYXdzGAEgAygLMhMuZ3Vuc3Vydml2YWwudjEuTGF3EjQKBnR1bmluZxgCIAMoCzIkLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLlR1bmluZ0VudHJ5EiUKBGd1bnMYAyADKAsyFy5ndW5zdXJ2aXZhbC52MS5HdW5Mb29rEi8KCWNyZWF0dXJlcxgEIAMoCzIcLmd1bnN1cnZpdmFsLnYxLkNyZWF0dXJlTG9vaxIyCgVsb29rcxgFIAMoCzIjLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLkxvb2tzRW50cnkSJgoGc2NyZWVuGAYgASgLMhYuZ3Vuc3Vydml2YWwudjEuU2NyZWVuEgwKBGZsYXQYByABKAgSDAoEYmFyZRgIIAEoCBotCgtUdW5pbmdFbnRyeRILCgNrZXkYASABKA0SDQoFdmFsdWUYAiABKAE6AjgBGiwKCkxvb2tzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJeCgNMYXcSCgoCaWQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBmF1dGhvchgEIAEoCRIRCglhdXRob3JfaWQYBSABKA0SDAoEaWNvbhgGIAEoCSJDCgdHdW5Mb29rEgwKBGtpbmQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgRoZWxkGAMgASgJEg4KBmJ1bGxldBgEIAEoCSJXCgxDcmVhdHVyZUxvb2sSDAoEa2luZBgBIAEoDRIMCgRuYW1lGAIgASgJEgwKBGxvb2sYAyABKAkSDgoGcmFkaXVzGAQgASgBEg0KBXR1cm5zGAUgASgIImEKBlNjcmVlbhIMCgR0dXJuGAEgASgBEgwKBGZsaXAYAiABKAgSDAoEem9vbRgDIAEoARIOCgZmaWx0ZXIYBCABKAkSDQoFY29sb3IYBSABKAkSDgoGd29iYmxlGAYgASgBImYKBVdvcmRzEi8KBXdvcmRzGAEgAygLMiAuZ3Vuc3Vydml2YWwudjEuV29yZHMuV29yZHNFbnRyeRosCgpXb3Jkc0VudHJ5EgsKA2tleRgBIAEoDRINCgV2YWx1ZRgCIAEoCToCOAEiRAoEVGFsaxIOCgZwbGF5ZXIYASABKA0SDQoFYmVhc3QYAiABKA0SDAoEdGV4dBgDIAEoCRIPCgdzZWNvbmRzGAQgASgBIpcCCgtQdWxsUmVxdWVzdBIKCgJpZBgBIAEoDRIRCglhdXRob3JfaWQYAiABKA0SDgoGYXV0aG9yGAMgASgJEgwKBHRleHQYBCABKAkSMAoFc3RhdGUYBSABKA4yIS5ndW5zdXJ2aXZhbC52MS5QdWxsUmVxdWVzdC5TdGF0ZRIPCgdjb21tZW50GAYgASgJEgsKA2xhdxgHIAEoCSJ7CgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEg4KClNUQVRFX09QRU4QARITCg9TVEFURV9SRVZJRVdJTkcQAhIQCgxTVEFURV9NRVJHRUQQAxIQCgxTVEFURV9DTE9TRUQQBBISCg5TVEFURV9SRVZFUlRFRBAFKoICCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIQCgxDQVVTRV9EQUVNT04QBBIRCg1DQVVTRV9DUkFXTEVSEAUSDwoLQ0FVU0VfQ0xPV04QBhIOCgpDQVVTRV9DUkFCEAcSEAoMQ0FVU0VfUFlUSE9OEAgSEgoOQ0FVU0VfRUxFUEhBTlQQCRINCglDQVVTRV9TS1kQChINCglDQVVTRV9QT0QQCxISCg5DQVVTRV9DUkVBVFVSRRAMEg0KCUNBVVNFX0xBVxANQkxaSmdpdGh1Yi5jb20vZ3Vuc3Vydml2YWwvZ3Vuc3Vydml2YWwvc2VydmVyL2dlbi9ndW5zdXJ2aXZhbC92MTtndW5zdXJ2aXZhbHYxYgZwcm90bzM");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSL9AgoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSAASLAoIcnVsZWJvb2sYBSABKAsyGC5ndW5zdXJ2aXZhbC52MS5SdWxlYm9va0gAEiYKBXdvcmRzGAYgASgLMhUuZ3Vuc3Vydml2YWwudjEuV29yZHNIABIkCgR0YWxrGAcgASgLMhQuZ3Vuc3Vydml2YWwudjEuVGFsa0gAEjMKDHB1bGxfcmVxdWVzdBgIIAEoCzIbLmd1bnN1cnZpdmFsLnYxLlB1bGxSZXF1ZXN0SABCCQoHcGF5bG9hZCJsCg1DbGllbnRNZXNzYWdlEiQKBHBsYXkYASABKAsyFC5ndW5zdXJ2aXZhbC52MS5QbGF5SAASKgoHcHJvcG9zZRgCIAEoCzIXLmd1bnN1cnZpdmFsLnYxLlByb3Bvc2VIAEIJCgdwYXlsb2FkIhQKBFBsYXkSDAoEbmFtZRgBIAEoCSIXCgdQcm9wb3NlEgwKBHRleHQYASABKAkingEKB1dlbGNvbWUSEAoIbWFwX3NlZWQYASABKA0SDgoGdHVuaW5nGAIgAygBEioKCHJ1bGVib29rGAMgASgLMhguZ3Vuc3Vydml2YWwudjEuUnVsZWJvb2sSJAoFd29yZHMYBCABKAsyFS5ndW5zdXJ2aXZhbC52MS5Xb3JkcxIQCghsYXdfY29zdBgFIAEoDRINCgVwbGF5cxgGIAEoCCJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJ+CghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCBIMCgR3aGF0GAYgASgJIigKCE1pc2NoaWVmEgwKBGtpbmQYASABKA0SDgoGcGxheWVyGAIgASgNIpADCghSdWxlYm9vaxIhCgRsYXdzGAEgAygLMhMuZ3Vuc3Vydml2YWwudjEuTGF3EjQKBnR1bmluZxgCIAMoCzIkLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLlR1bmluZ0VudHJ5EiUKBGd1bnMYAyADKAsyFy5ndW5zdXJ2aXZhbC52MS5HdW5Mb29rEi8KCWNyZWF0dXJlcxgEIAMoCzIcLmd1bnN1cnZpdmFsLnYxLkNyZWF0dXJlTG9vaxIyCgVsb29rcxgFIAMoCzIjLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLkxvb2tzRW50cnkSJgoGc2NyZWVuGAYgASgLMhYuZ3Vuc3Vydml2YWwudjEuU2NyZWVuEgwKBGZsYXQYByABKAgSDAoEYmFyZRgIIAEoCBotCgtUdW5pbmdFbnRyeRILCgNrZXkYASABKA0SDQoFdmFsdWUYAiABKAE6AjgBGiwKCkxvb2tzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJ0CgNMYXcSCgoCaWQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBmF1dGhvchgEIAEoCRIRCglhdXRob3JfaWQYBSABKA0SDAoEaWNvbhgGIAEoCRIUCgxzZWNvbmRzX2xlZnQYByABKA0iQwoHR3VuTG9vaxIMCgRraW5kGAEgASgNEgwKBG5hbWUYAiABKAkSDAoEaGVsZBgDIAEoCRIOCgZidWxsZXQYBCABKAkiVwoMQ3JlYXR1cmVMb29rEgwKBGtpbmQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgRsb29rGAMgASgJEg4KBnJhZGl1cxgEIAEoARINCgV0dXJucxgFIAEoCCJhCgZTY3JlZW4SDAoEdHVybhgBIAEoARIMCgRmbGlwGAIgASgIEgwKBHpvb20YAyABKAESDgoGZmlsdGVyGAQgASgJEg0KBWNvbG9yGAUgASgJEg4KBndvYmJsZRgGIAEoASJmCgVXb3JkcxIvCgV3b3JkcxgBIAMoCzIgLmd1bnN1cnZpdmFsLnYxLldvcmRzLldvcmRzRW50cnkaLAoKV29yZHNFbnRyeRILCgNrZXkYASABKA0SDQoFdmFsdWUYAiABKAk6AjgBIkQKBFRhbGsSDgoGcGxheWVyGAEgASgNEg0KBWJlYXN0GAIgASgNEgwKBHRleHQYAyABKAkSDwoHc2Vjb25kcxgEIAEoASIiCgRJZGVhEgwKBGljb24YASABKAkSDAoEdGV4dBgCIAEoCSK8AgoLUHVsbFJlcXVlc3QSCgoCaWQYASABKA0SEQoJYXV0aG9yX2lkGAIgASgNEg4KBmF1dGhvchgDIAEoCRIMCgR0ZXh0GAQgASgJEjAKBXN0YXRlGAUgASgOMiEuZ3Vuc3Vydml2YWwudjEuUHVsbFJlcXVlc3QuU3RhdGUSDwoHY29tbWVudBgGIAEoCRILCgNsYXcYByABKAkSIwoFaWRlYXMYCCADKAsyFC5ndW5zdXJ2aXZhbC52MS5JZGVhInsKBVN0YXRlEhUKEVNUQVRFX1VOU1BFQ0lGSUVEEAASDgoKU1RBVEVfT1BFThABEhMKD1NUQVRFX1JFVklFV0lORxACEhAKDFNUQVRFX01FUkdFRBADEhAKDFNUQVRFX0NMT1NFRBAEEhIKDlNUQVRFX1JFVkVSVEVEEAUqggIKBUNhdXNlEhUKEUNBVVNFX1VOU1BFQ0lGSUVEEAASEAoMQ0FVU0VfQlVMTEVUEAESEgoOQ0FVU0VfUklDT0NIRVQQAhIPCgtDQVVTRV9CTEFTVBADEhAKDENBVVNFX0RBRU1PThAEEhEKDUNBVVNFX0NSQVdMRVIQBRIPCgtDQVVTRV9DTE9XThAGEg4KCkNBVVNFX0NSQUIQBxIQCgxDQVVTRV9QWVRIT04QCBISCg5DQVVTRV9FTEVQSEFOVBAJEg0KCUNBVVNFX1NLWRAKEg0KCUNBVVNFX1BPRBALEhIKDkNBVVNFX0NSRUFUVVJFEAwSDQoJQ0FVU0VfTEFXEA1CTFpKZ2l0aHViLmNvbS9ndW5zdXJ2aXZhbC9ndW5zdXJ2aXZhbC9zZXJ2ZXIvZ2VuL2d1bnN1cnZpdmFsL3YxO2d1bnN1cnZpdmFsdjFiBnByb3RvMw");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -99,12 +99,6 @@ export type ClientMessage = Message<"gunsurvival.v1.ClientMessage"> & {
      */
     value: Propose;
     case: "propose";
-  } | {
-    /**
-     * @generated from field: gunsurvival.v1.Revert revert = 3;
-     */
-    value: Revert;
-    case: "revert";
   } | { case: undefined; value?: undefined };
 };
 
@@ -154,25 +148,6 @@ export const ProposeSchema: GenMessage<Propose> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 3);
 
 /**
- * Takes a law back. It costs points too, but not for who asked for that law.
- *
- * @generated from message gunsurvival.v1.Revert
- */
-export type Revert = Message<"gunsurvival.v1.Revert"> & {
-  /**
-   * @generated from field: uint32 law = 1;
-   */
-  law: number;
-};
-
-/**
- * Describes the message gunsurvival.v1.Revert.
- * Use `create(RevertSchema)` to create a new message.
- */
-export const RevertSchema: GenMessage<Revert> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 4);
-
-/**
  * Always the first message on a connection.
  *
  * @generated from message gunsurvival.v1.Welcome
@@ -203,21 +178,16 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
   words?: Words | undefined;
 
   /**
-   * What a new law and taking one back cost, 0 if nobody is there to write laws.
+   * What a new law costs, 0 if nobody is there to write laws.
    *
    * @generated from field: uint32 law_cost = 5;
    */
   lawCost: number;
 
   /**
-   * @generated from field: uint32 revert_cost = 6;
-   */
-  revertCost: number;
-
-  /**
    * They came back to a player who is in the world: no menu, just go on.
    *
-   * @generated from field: bool plays = 7;
+   * @generated from field: bool plays = 6;
    */
   plays: boolean;
 };
@@ -227,7 +197,7 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
  * Use `create(WelcomeSchema)` to create a new message.
  */
 export const WelcomeSchema: GenMessage<Welcome> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 5);
+  messageDesc(file_gunsurvival_v1_game, 4);
 
 /**
  * Everyone who plays, after every change.
@@ -253,7 +223,7 @@ export type Roster = Message<"gunsurvival.v1.Roster"> & {
  * Use `create(RosterSchema)` to create a new message.
  */
 export const RosterSchema: GenMessage<Roster> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 6);
+  messageDesc(file_gunsurvival_v1_game, 5);
 
 /**
  * @generated from message gunsurvival.v1.RosterEntry
@@ -287,7 +257,7 @@ export type RosterEntry = Message<"gunsurvival.v1.RosterEntry"> & {
  * Use `create(RosterEntrySchema)` to create a new message.
  */
 export const RosterEntrySchema: GenMessage<RosterEntry> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 7);
+  messageDesc(file_gunsurvival_v1_game, 6);
 
 /**
  * Somebody died.
@@ -339,7 +309,7 @@ export type Obituary = Message<"gunsurvival.v1.Obituary"> & {
  * Use `create(ObituarySchema)` to create a new message.
  */
 export const ObituarySchema: GenMessage<Obituary> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 8);
+  messageDesc(file_gunsurvival_v1_game, 7);
 
 /**
  * Something that everybody should know: mostly what happens to them in a few seconds.
@@ -367,7 +337,7 @@ export type Mischief = Message<"gunsurvival.v1.Mischief"> & {
  * Use `create(MischiefSchema)` to create a new message.
  */
 export const MischiefSchema: GenMessage<Mischief> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 9);
+  messageDesc(file_gunsurvival_v1_game, 8);
 
 /**
  * The game as all laws together made it, after every change. A look is an emoji or short
@@ -430,7 +400,7 @@ export type Rulebook = Message<"gunsurvival.v1.Rulebook"> & {
  * Use `create(RulebookSchema)` to create a new message.
  */
 export const RulebookSchema: GenMessage<Rulebook> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 10);
+  messageDesc(file_gunsurvival_v1_game, 9);
 
 /**
  * @generated from message gunsurvival.v1.Law
@@ -469,6 +439,13 @@ export type Law = Message<"gunsurvival.v1.Law"> & {
    * @generated from field: string icon = 6;
    */
   icon: string;
+
+  /**
+   * How much longer it is in force, in seconds.
+   *
+   * @generated from field: uint32 seconds_left = 7;
+   */
+  secondsLeft: number;
 };
 
 /**
@@ -476,7 +453,7 @@ export type Law = Message<"gunsurvival.v1.Law"> & {
  * Use `create(LawSchema)` to create a new message.
  */
 export const LawSchema: GenMessage<Law> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 11);
+  messageDesc(file_gunsurvival_v1_game, 10);
 
 /**
  * @generated from message gunsurvival.v1.GunLook
@@ -510,7 +487,7 @@ export type GunLook = Message<"gunsurvival.v1.GunLook"> & {
  * Use `create(GunLookSchema)` to create a new message.
  */
 export const GunLookSchema: GenMessage<GunLook> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 12);
+  messageDesc(file_gunsurvival_v1_game, 11);
 
 /**
  * @generated from message gunsurvival.v1.CreatureLook
@@ -549,7 +526,7 @@ export type CreatureLook = Message<"gunsurvival.v1.CreatureLook"> & {
  * Use `create(CreatureLookSchema)` to create a new message.
  */
 export const CreatureLookSchema: GenMessage<CreatureLook> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 13);
+  messageDesc(file_gunsurvival_v1_game, 12);
 
 /**
  * What everybody sees the game through.
@@ -595,7 +572,7 @@ export type Screen = Message<"gunsurvival.v1.Screen"> & {
  * Use `create(ScreenSchema)` to create a new message.
  */
 export const ScreenSchema: GenMessage<Screen> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 14);
+  messageDesc(file_gunsurvival_v1_game, 13);
 
 /**
  * What the numbers of short texts in snapshots stand for. A new one replaces the old.
@@ -614,7 +591,7 @@ export type Words = Message<"gunsurvival.v1.Words"> & {
  * Use `create(WordsSchema)` to create a new message.
  */
 export const WordsSchema: GenMessage<Words> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 15);
+  messageDesc(file_gunsurvival_v1_game, 14);
 
 /**
  * Somebody says something, or everybody is told something.
@@ -650,6 +627,32 @@ export type Talk = Message<"gunsurvival.v1.Talk"> & {
  * Use `create(TalkSchema)` to create a new message.
  */
 export const TalkSchema: GenMessage<Talk> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 15);
+
+/**
+ * A wish that somebody only has to agree with.
+ *
+ * @generated from message gunsurvival.v1.Idea
+ */
+export type Idea = Message<"gunsurvival.v1.Idea"> & {
+  /**
+   * A look.
+   *
+   * @generated from field: string icon = 1;
+   */
+  icon: string;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Idea.
+ * Use `create(IdeaSchema)` to create a new message.
+ */
+export const IdeaSchema: GenMessage<Idea> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 16);
 
 /**
@@ -698,6 +701,13 @@ export type PullRequest = Message<"gunsurvival.v1.PullRequest"> & {
    * @generated from field: string law = 7;
    */
   law: string;
+
+  /**
+   * What others could wish for next, from the maintainer.
+   *
+   * @generated from field: repeated gunsurvival.v1.Idea ideas = 8;
+   */
+  ideas: Idea[];
 };
 
 /**

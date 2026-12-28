@@ -23,7 +23,7 @@ crates have legs, and the programming languages have gone feral:
 | E | Take what lies here instead of what you have |
 | F or right click | Use the runtime |
 | T | Regret |
-| L | Change the rules. Click a law to read or revert it |
+| L | Change the rules. Click an idea or write your own. Click a law to read it |
 
 ## Run it
 

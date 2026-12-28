@@ -47,7 +47,10 @@ def emoji(sign):
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 def law(icon, name, more=""):
-    return f'<li class="panel"><details{" open" if more else ""}><summary><img class="icon" src="{emoji(icon)}" alt="">{name}</summary><div class="more">{more}</div></details></li>'
+    return f'<li class="panel"><details{" open" if more else ""}><summary><img class="icon" src="{emoji(icon)}" alt="">{name}</summary><div class="more">{more}</div></details>{'<i class="time-left" style="animation:none;transform:scaleX(.6)"></i>'}</li>'
+
+def idea(icon, text):
+    return f'<li><button class="idea" type="button"><img class="icon" src="{emoji(icon)}" alt="">{text}</button></li>'
 
 def left(*laws, pull=""):
     return f'<div class="left-column">{BOARD}<ol class="laws">{"".join(laws)}</ol><ol class="pulls">{pull}</ol></div>'
@@ -60,8 +63,6 @@ BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
 <li>{CROWN}<span class="who">Uncle Ricochet</span><span>14</span></li>
 <li><span>2</span><span class="who">Khoai Lang</span><span>11</span></li>
 <li class="me"><span>3</span><span class="who">Bean</span><span>9</span></li>
-<li><span>4</span><span class="who">Definitely Crate</span><span>6</span></li>
-<li><span>5</span><span class="who">Bush Wookiee</span><span>2</span></li>
 </ol></section>"""
 
 FEED = feed(
@@ -94,8 +95,8 @@ page("hud", "In the game", f"""{left(law("🐔", "Chicken guns"), law("🧟", "Z
 <div class="health"><i class="lost" style="transform:scaleX(.82)"></i><i class="left" style="transform:scaleX(.64)"></i><span class="number outlined">64</span></div></div>
 {RUNTIME}{GUNS}{NEW_LAW}""")
 
-page("law", "Change the rules", f"""{left(law("🐔", "Chicken guns", 'Every gun shoots chickens. They look for somebody else to peck.<p class="about">by Bean</p><button type="button">Revert</button>'), law("🧟", "Zombie tag"))}{FEED}
-<section class="panel law-dialog"><h2>Change the rules</h2><form>
+page("law", "Change the rules", f"""{left(law("🐔", "Chicken guns", 'Every gun shoots chickens. They look for somebody else to peck.<p class="about">by Bean</p>'), law("🧟", "Zombie tag"))}{FEED}
+<section class="panel law-dialog"><h2>Change the rules</h2><ul class="ideas">{idea("🤡", "Khoai Lang is a clown now")}{idea("🧊", "The floor is ice")}{idea("🦆", "The chickens fight back")}</ul><form>
 <textarea rows="3" aria-label="Your law" placeholder="A giant duck hunts whoever has the most kills"></textarea>
 <div class="send"><p class="hint">Costs 10 of your 12 points</p><button class="button" type="button"><span>Open PR</span></button></div></form></section>
 {GUNS}{NEW_LAW}""")

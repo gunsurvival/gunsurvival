@@ -88,9 +88,9 @@ func (w *World) stats(kind BeastKind) beastStats {
 func (k BeastKind) Radius() float64 { return statsOf(k).radius }
 
 const (
-	daemons       = 5
+	daemons       = 3
 	daemonsPerTwo = 1 // more daemons for every two players
-	maxDaemons    = 11
+	maxDaemons    = 7
 	newBeastEach  = 4 * rules.TickRate
 
 	daemonBite, daemonBiteEvery   = 12, 42

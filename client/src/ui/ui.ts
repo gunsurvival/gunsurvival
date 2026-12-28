@@ -22,13 +22,11 @@ export type UiOptions = {
   people: People;
   rules: Rules;
   laws: Laws;
-  /** What a new law costs and taking one back, 0 if there are none. */
+  /** What a new law costs, 0 if there are none. */
   lawCost: number;
-  revertCost: number;
   sound: Sound;
   onPlay(name: string): void;
   onPropose(text: string): void;
-  onRevert(law: number): void;
 };
 
 /** Everything in front of the world: the menu, the HUD and the death screen. */
@@ -152,6 +150,8 @@ export class Ui {
     );
     const { victim, killer } = obituary;
     this.feed.add(phrase, victim === this.selfId || killer === this.selfId);
-    if (victim === this.selfId) this.death.explain(phrase);
+    if (victim !== this.selfId) return;
+    this.death.explain(phrase);
+    if (killer !== victim) this.desk.blame(killer);
   }
 }

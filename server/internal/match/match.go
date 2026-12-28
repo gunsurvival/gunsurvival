@@ -63,7 +63,7 @@ func (m *match) Return(p netcode.PlayerID) ([]byte, error) {
 func (m *match) welcome(p netcode.PlayerID) ([]byte, error) {
 	welcome := &pb.Welcome{MapSeed: m.world.Seed, Tuning: m.numbers, Rulebook: m.rulebook(), Words: wordsOf(m.world.Words()), Plays: m.world.NameOf(game.PlayerID(p)) != ""}
 	if m.desk.Staffed() {
-		welcome.LawCost, welcome.RevertCost = lawCost, revertCost
+		welcome.LawCost = lawCost
 	}
 	data, err := proto.Marshal(&pb.ServerMessage{Payload: &pb.ServerMessage_Welcome{Welcome: welcome}})
 	if err != nil {
@@ -84,8 +84,6 @@ func (m *match) Receive(p netcode.PlayerID, data []byte) {
 		m.world.Play(id, cleanName(payload.Play.GetName(), uint32(p)))
 	case *pb.ClientMessage_Propose:
 		m.propose(id, payload.Propose.GetText())
-	case *pb.ClientMessage_Revert:
-		m.revert(id, payload.Revert.GetLaw())
 	default:
 	}
 }

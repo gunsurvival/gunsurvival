@@ -40,6 +40,8 @@ type Request struct {
 	Comment string
 	// Law is the name of the law that came of it.
 	Law string
+	// Ideas are what others could ask for next.
+	Ideas []Idea
 	// Cost is what the author paid, and gets back if nothing comes of it.
 	Cost int
 	// Failure is why a law of this request has to be repaired. nil for a new one.
@@ -47,6 +49,9 @@ type Request struct {
 
 	fixes int
 }
+
+// Idea is a wish that somebody only has to agree with.
+type Idea struct{ Icon, Text string }
 
 // Failure is a law whose code failed in the game.
 type Failure struct{ Source, Reason string }
@@ -66,6 +71,7 @@ type Verdict struct {
 	Source string
 	// Comment is for the author.
 	Comment string
+	Ideas   []Idea
 }
 
 // Maintainer writes laws. It may take minutes, and stops when the context ends.
@@ -178,7 +184,7 @@ func (d *Desk) finish(r *Request, v Verdict) {
 		if err != nil {
 			r.Comment = "Merge conflict. Somebody changed the laws in the meantime."
 		} else {
-			r.State, r.Law = Merged, name
+			r.State, r.Law, r.Ideas = Merged, name, v.Ideas
 		}
 	}
 	if r.State == Closed {

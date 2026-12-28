@@ -464,6 +464,10 @@ canvas {
     font: 400 17px / 1.2 var(--loud);
   }
 
+  &:not(.new, .tired) .does {
+    display: none;
+  }
+
   &.tired {
     --worn-out: grayscale(1) brightness(0.7);
   }
@@ -718,8 +722,10 @@ canvas {
   list-style: none;
 
   & li {
+    position: relative;
     max-width: 100%;
-    padding: 3px 12px 2px 6px;
+    padding: 3px 12px 4px 6px;
+    overflow: hidden;
     animation: drop-in 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
 
@@ -761,15 +767,21 @@ canvas {
   & .about {
     margin: 3px 0 0;
   }
+}
 
-  & button {
-    margin-top: 6px;
-    padding: 4px 10px 2px;
-    border: 3px solid var(--ink);
-    border-radius: 9px;
-    background: var(--red);
-    color: white;
-    cursor: pointer;
+/* How much longer a law is in force. */
+.time-left {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: run-out linear both;
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
   }
 }
 
@@ -798,16 +810,13 @@ canvas {
     font-weight: 800;
   }
 
-  & .working .badge {
+  & .open .badge,
+  & .review .badge {
     animation: wait 0.9s infinite alternate;
   }
 
-  & .merged .badge {
-    background: var(--leaf);
-  }
-
   & .closed .badge,
-  & .reverted .badge {
+  & .crashed .badge {
     background: var(--red);
     color: white;
   }
@@ -816,6 +825,42 @@ canvas {
 @keyframes wait {
   to {
     opacity: 0.45;
+  }
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &[inert] {
+    opacity: 0.45;
+  }
+}
+
+.idea {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px 5px 9px;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  background: var(--wood);
+  cursor: pointer;
+  text-align: left;
+  animation: drop-in 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  &:hover {
+    background: var(--red);
+  }
+
+  & .icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
   }
 }
 
@@ -834,6 +879,10 @@ canvas {
 
   & .points {
     color: var(--muted);
+  }
+
+  &:not(.ready) span {
+    display: none;
   }
 
   &.ready {

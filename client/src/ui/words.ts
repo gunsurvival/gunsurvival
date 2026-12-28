@@ -27,18 +27,6 @@ export const splashes = [
   "Rewrite it in Rust. Or it will rewrite you.",
 ];
 
-/** What somebody could wish for. */
-export const wishes = [
-  "Every gun shoots chickens",
-  "Take all guns away. Fists only",
-  "Whoever kills somebody becomes twice as large",
-  "The floor is ice and the wind blows to the left",
-  "One of us is a zombie, and it is contagious",
-  "My shotgun should look like a banana",
-  "Every 20 seconds everybody swaps places",
-  "A giant duck hunts whoever has the most kills",
-];
-
 /** On graves. As many as Epitaphs in server/internal/game/grave.go. */
 export const epitaphs = [
   "Reloaded at a bad time",

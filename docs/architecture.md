@@ -114,9 +114,14 @@ What keeps it playable, whatever a wish says:
 - `trial` plays a minute with six bots, once without and once with the law, and tells the agent what broke
   and what became different. It runs in a child process with a memory limit, because Starlark counts steps only.
 - A law that fails three times is thrown out, and goes back to the agent with the error. After two repairs it is
-  gone for good. Anybody can revert a law for points.
+  gone for good.
+- A law lasts five minutes, and a fifth one replaces the oldest. A bad idea is over soon, so nobody has to vote
+  or pay to get rid of it.
 - The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address,
   and every picture is decoded and written again before anybody gets it.
+
+With each law the agent also writes down what others could ask for next. The client mixes these with its own
+ideas (`ui/ideas.ts`) into the three chips above the text box, different ones for each player.
 
 The reference that the agent reads is made from the same tables that check and run a law (`law.Reference`,
 `game.ScriptReference`), so it cannot be out of date.

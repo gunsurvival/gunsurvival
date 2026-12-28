@@ -2,6 +2,7 @@ package match
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"unicode/utf8"
 
@@ -14,7 +15,6 @@ import (
 
 const (
 	lawCost      = 10
-	revertCost   = 5
 	maxWish      = 300 // characters
 	fewestLetter = 3
 )
@@ -53,8 +53,12 @@ func pullMessage(r *pull.Request) *pb.ServerMessage {
 		pull.Open: pb.PullRequest_STATE_OPEN, pull.Reviewing: pb.PullRequest_STATE_REVIEWING, pull.Merged: pb.PullRequest_STATE_MERGED,
 		pull.Closed: pb.PullRequest_STATE_CLOSED, pull.Reverted: pb.PullRequest_STATE_REVERTED,
 	}
+	ideas := make([]*pb.Idea, 0, len(r.Ideas))
+	for _, i := range r.Ideas {
+		ideas = append(ideas, &pb.Idea{Icon: i.Icon, Text: i.Text})
+	}
 	return &pb.ServerMessage{Payload: &pb.ServerMessage_PullRequest{PullRequest: &pb.PullRequest{
-		Id: r.ID, AuthorId: r.AuthorID, Author: r.Author, Text: r.Text, State: states[r.State], Comment: r.Comment, Law: r.Law,
+		Id: r.ID, AuthorId: r.AuthorID, Author: r.Author, Text: r.Text, State: states[r.State], Comment: r.Comment, Law: r.Law, Ideas: ideas,
 	}}}
 }
 
@@ -65,28 +69,6 @@ func (m *match) propose(id game.PlayerID, text string) {
 		return
 	}
 	m.desk.Open(uint32(id), name, text, lawCost)
-}
-
-func (m *match) revert(id game.PlayerID, ruling uint32) {
-	if m.world.NameOf(id) == "" {
-		return
-	}
-	for _, r := range m.world.Rulings() {
-		if r.ID != ruling {
-			continue
-		}
-		if r.AuthorID != id && !m.world.Pay(id, -revertCost) {
-			return
-		}
-		m.world.Repeal(ruling)
-		if request := m.requests[ruling]; request != nil {
-			gone := *request
-			gone.State, gone.Comment = pull.Reverted, m.world.NameOf(id)+" reverted it."
-			m.Tell(&gone)
-		}
-		delete(m.requests, ruling)
-		return
-	}
 }
 
 // tellLaws passes on what the laws did in this tick.
@@ -114,6 +96,11 @@ func (m *match) tellLaws() {
 
 func (m *match) tellRules() {
 	if m.world.TakeRulesChanged() {
+		inForce := map[uint32]bool{}
+		for _, r := range m.world.Rulings() {
+			inForce[r.ID] = true
+		}
+		maps.DeleteFunc(m.requests, func(id uint32, _ *pull.Request) bool { return !inForce[id] })
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Rulebook{Rulebook: m.rulebook()}})
 	}
 }
@@ -138,7 +125,7 @@ func (m *match) rulebook() *pb.Rulebook {
 		}
 	}
 	for _, r := range m.world.Rulings() {
-		book.Laws = append(book.Laws, &pb.Law{Id: r.ID, Icon: r.Icon, Name: r.Name, Text: r.Text, Author: r.Author, AuthorId: uint32(r.AuthorID)})
+		book.Laws = append(book.Laws, &pb.Law{Id: r.ID, Icon: r.Icon, Name: r.Name, Text: r.Text, Author: r.Author, AuthorId: uint32(r.AuthorID), SecondsLeft: m.world.SecondsLeft(r)})
 	}
 	for kind, look := range &b.GunLooks {
 		if look != (law.GunLook{}) {

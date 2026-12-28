@@ -82,11 +82,6 @@ export function propose(connection: Connection, text: string) {
   send(connection, { case: "propose", value: { text } });
 }
 
-/** Takes a law back. */
-export function revert(connection: Connection, law: number) {
-  send(connection, { case: "revert", value: { law } });
-}
-
 function send(connection: Connection, payload: MessageInitShape<typeof ClientMessageSchema>["payload"]) {
   connection.send(
     toBinary(ClientMessageSchema, create(ClientMessageSchema, { payload: payload ?? { case: undefined } })),

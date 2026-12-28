@@ -35,8 +35,9 @@ seriously and never explains a joke.
   right, as in other shooters of this kind, so nobody has to learn it. Moods (hidden, painted, crowned) are above the
   health because they change what is safe to do.
 - **Laws.** Each law is a card of its own under the board: a picture and up to three words, so that they are told apart
-  at a glance. What a law does, who wrote it and the button to revert it come after a click. So do the reasons of the
-  maintainer. The dialog is one box to write in; its placeholder shows what is possible.
+  at a glance. What a law does, who wrote it and how long it lasts come after a click; a line under the card runs
+  out with it. So do the reasons of the maintainer. The dialog has three ideas to click, different for everybody and
+  new every 15 seconds, and one box to write in.
 - **Death.** The camera stays with the killer, so the screen only darkens at the edges. WASTED, one line that says
   what happened, and the seconds until coming back.
 - **No server.** A joke, the truth, and one button.
