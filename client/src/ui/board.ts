@@ -22,9 +22,15 @@ export class Board {
     );
   }
 
-  private line({ id, name, kills }: Person, place: number, leader: number) {
+  private line({ id, name, kills, bot }: Person, place: number, leader: number) {
     const rank = el("span", {}, String(place));
     if (id === leader) rank.innerHTML = CROWN;
-    return el(id === this.selfId ? "li.me" : "li", {}, rank, el("span.who", {}, name), el("span", {}, String(kills)));
+    return el(
+      id === this.selfId ? "li.me" : "li",
+      {},
+      rank,
+      el(bot ? "span.who.bot" : "span.who", {}, name),
+      el("span", {}, String(kills)),
+    );
   }
 }

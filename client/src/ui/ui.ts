@@ -48,6 +48,7 @@ export class Ui {
   private readonly decree = new Decree();
   private readonly lawCost: number;
   private lawsBefore: Law[] = [];
+  private lawsShown: Law[] = [];
   private readonly prompt: Prompt;
   private readonly death = new Death();
   private readonly hud: HTMLElement;
@@ -94,7 +95,7 @@ export class Ui {
     );
     this.showPeople();
     this.desk.showLaws();
-    this.lawsBefore = laws.list;
+    this.lawsBefore = this.lawsShown = laws.list;
   }
 
   /**
@@ -125,7 +126,7 @@ export class Ui {
   showPeople() {
     this.board.show(this.people);
     setHidden(this.board.root, this.people.ranking.length === 0);
-    this.menu.show(this.people.ranking.length);
+    this.menu.show(this.people.count, this.people.ranking.length - this.people.count);
   }
 
   /** Something is about to happen to everybody. */
@@ -135,6 +136,19 @@ export class Ui {
   }
 
   showLaws() {
+    const { list } = this.laws;
+    const isNews = list.some(({ id }) => !this.lawsShown.some((law) => law.id === id));
+    // A law that makes room for another is crossed out in the decree.
+    for (const { id, name } of isNews ? [] : this.lawsShown) {
+      if (list.some((law) => law.id === id)) continue;
+      const end = [
+        { text: `Law ${id}: `, name: false },
+        { text: name, name: true },
+        { text: " is over", name: false },
+      ];
+      this.feed.add(end, false, REMARK_MS);
+    }
+    this.lawsShown = list;
     this.desk.showLaws();
   }
 

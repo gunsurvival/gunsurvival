@@ -31,8 +31,8 @@ You need Go 1.27+, [Bun](https://bun.sh), Node.js and [golangci-lint](https://go
 
 ```sh
 make setup
-make dev     # http://localhost:5173, server on :8787
-make bots    # nobody around? In another terminal
+make dev         # http://localhost:5173, server on :8787
+make dev BOTS=0  # the same without bots, which leave when others play
 ```
 
 `make run` builds everything and serves the game from http://localhost:8787.

@@ -1,5 +1,5 @@
 .PHONY: lint-netcode lint-server test-netcode test-server setup gen rules dev dev-server dev-client check lint lint-proto lint-go lint-ts \
-	test test-go test-ts fixtures bench-net bots fmt build run agent ask
+	test test-go test-ts fixtures bench-net fmt build run agent ask
 
 # Where the agent is, see README.md. Without it nobody can make laws.
 -include .env
@@ -20,11 +20,13 @@ gen:
 rules:
 	cd server && tinygo build -o ../client/src/game/rules.wasm -target wasm-unknown -opt 2 -no-debug ./cmd/rules
 
+# With bots until enough people play: make dev BOTS=0
+BOTS ?= 6
 dev:
 	$(MAKE) -j2 dev-server dev-client
 
 dev-server:
-	cd server && go run ./cmd/gunsurvival
+	cd server && go run ./cmd/gunsurvival -bots $(BOTS)
 
 dev-client:
 	cd client && bun run dev
@@ -73,10 +75,6 @@ test-ts:
 bench-net:
 	cd server && go build -o bin/gunsurvival ./cmd/gunsurvival
 	cd client && bun bench/netcode.ts
-
-# Fills the running development server with players who are not there: make bots BOTS=12
-bots:
-	cd client && bun bench/bots.ts
 
 # Rewrites the test data that both the Go and the TypeScript tests check.
 fixtures:

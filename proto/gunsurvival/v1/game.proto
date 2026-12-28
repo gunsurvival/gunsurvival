@@ -63,6 +63,8 @@ message RosterEntry {
   uint32 kills = 3;
   // Kills since the last death.
   uint32 streak = 4;
+  // Nobody: the server plays it itself.
+  bool bot = 5;
 }
 
 // Somebody died.

@@ -148,6 +148,15 @@ linters:
             - github.com/gunsurvival/gunsurvival/server/internal/game$
             - github.com/gunsurvival/gunsurvival/server/internal/law$
             - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        bots-see-only-what-players-see:
+          list-mode: strict
+          files:
+            - "**/internal/bots/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/game$
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
         pull-knows-neither-the-game-nor-the-agent:
           list-mode: strict
           files:
@@ -190,6 +199,7 @@ linters:
             - google.golang.org/protobuf
             - github.com/gunsurvival/gunsurvival/netcode$
             - github.com/gunsurvival/gunsurvival/server/gen
+            - github.com/gunsurvival/gunsurvival/server/internal/bots$
             - github.com/gunsurvival/gunsurvival/server/internal/game
             - github.com/gunsurvival/gunsurvival/server/internal/law$
             - github.com/gunsurvival/gunsurvival/server/internal/pull$
@@ -265,6 +275,7 @@ linters:
             - "!**/internal/pull/*.go"
             - "!**/internal/pictures/*.go"
             - "!**/internal/maintainer/*.go"
+            - "!**/internal/bots/*.go"
             - "!**/internal/match/*.go"
             - "!**/internal/match/**/*.go"
             - "!**/netcode/*.go"

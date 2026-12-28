@@ -81,11 +81,13 @@ export class Menu {
   }
 
   /** @param players how many are in the match */
-  show(players: number) {
+  show(players: number, bots: number) {
     setText(
       this.crowd,
       players === 0
-        ? "Nobody is in there. Suspicious."
+        ? bots > 0
+          ? "Only background processes in there"
+          : "Nobody is in there. Suspicious."
         : players === 1
           ? "1 lonely idiot in there right now"
           : `${players} idiots in there right now`,

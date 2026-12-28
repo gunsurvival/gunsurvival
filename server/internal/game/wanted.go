@@ -4,6 +4,7 @@ package game
 const (
 	pointsForPlayer   = 5
 	pointsForCreature = 1
+	pointsForBot      = 1
 	mostPoints        = 999
 	// One of so many points of the victim goes to the killer, so a fortune is never safe.
 	spoils = 5
@@ -11,6 +12,10 @@ const (
 
 // rob pays for a kill, and returns how much the killer got.
 func (w *World) rob(killer, victim *Seat) int {
+	if victim.Bot {
+		w.earn(killer, pointsForBot)
+		return pointsForBot
+	}
 	taken := victim.Points / spoils
 	victim.Points -= taken
 	w.earn(killer, taken+pointsForPlayer)
@@ -18,6 +23,9 @@ func (w *World) rob(killer, victim *Seat) int {
 }
 
 func (w *World) earn(s *Seat, points int) {
+	if s.Bot {
+		return
+	}
 	s.Points = min(mostPoints, s.Points+points)
 	w.want()
 }

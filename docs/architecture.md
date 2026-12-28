@@ -22,9 +22,10 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 | --- | --- | --- |
 | `cmd/gunsurvival` | Flags, wiring, shutdown. With `-child` it is the process that plays a law on trial or paints an SVG, and that can be killed (`child.go`) | `match`, `maintainer`, `pictures`, `pull`, `trial`, `netcode/ws`, `netcode/wt` |
 | `cmd/rules` | Exports `rules` to the browser as WebAssembly | `rules` |
-| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
+| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `bots`, `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
 | `internal/game` | The world, as an entity component system | `rules`, `law`, Ark, Starlark, a few pure standard packages |
 | `internal/law` | What a law can say: every setting with its limits, and the book that laws are folded into | `rules`, Starlark |
+| `internal/bots` | Players who are not there: they see what a player sees, and press the same keys | `game`, `rules` |
 | `internal/trial` | Plays a law with bots before it counts | `game`, `law`, `rules` |
 | `internal/pull` | The queue of wishes, from open to merged or closed | The standard library |
 | `internal/maintainer` | The agent that turns a wish into a law. Nothing else talks to [den](https://github.com/den-agent/den) | `game`, `law`, `pictures`, `pull`, `trial`, den |
@@ -187,7 +188,8 @@ Changes to netcode are judged by numbers, not by feel on localhost.
   and over QUIC datagrams. "Frozen" and "jumps" are the share of frames in which a walking player moved much
   too little or too much on screen; "late" is how old the other player's position is. "Seen" and "counted" are
   the shooter's hits on their own screen and on the server.
-- `make bots` fills the development server with players who are not there.
+- `-bots 6` fills up the match until six play. `make dev` does that; a server without the flag has none. They are
+  named after processes, save no points and are worth one, so killing them is no way to a wish.
 - `?net=wifi`, `?net=mobile` or `?net=bad` on the development page lets you feel the same networks. Add
   `&link=stream` for TCP instead of QUIC.
 

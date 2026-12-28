@@ -668,7 +668,9 @@ type RosterEntry struct {
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Kills uint32                 `protobuf:"varint,3,opt,name=kills,proto3" json:"kills,omitempty"`
 	// Kills since the last death.
-	Streak        uint32 `protobuf:"varint,4,opt,name=streak,proto3" json:"streak,omitempty"`
+	Streak uint32 `protobuf:"varint,4,opt,name=streak,proto3" json:"streak,omitempty"`
+	// Nobody: the server plays it itself.
+	Bot           bool `protobuf:"varint,5,opt,name=bot,proto3" json:"bot,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -729,6 +731,13 @@ func (x *RosterEntry) GetStreak() uint32 {
 		return x.Streak
 	}
 	return 0
+}
+
+func (x *RosterEntry) GetBot() bool {
+	if x != nil {
+		return x.Bot
+	}
+	return false
 }
 
 // Somebody died.
@@ -1578,12 +1587,13 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x05plays\x18\x06 \x01(\bR\x05plays\"W\n" +
 	"\x06Roster\x125\n" +
 	"\aentries\x18\x01 \x03(\v2\x1b.gunsurvival.v1.RosterEntryR\aentries\x12\x16\n" +
-	"\x06leader\x18\x02 \x01(\rR\x06leader\"_\n" +
+	"\x06leader\x18\x02 \x01(\rR\x06leader\"q\n" +
 	"\vRosterEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05kills\x18\x03 \x01(\rR\x05kills\x12\x16\n" +
-	"\x06streak\x18\x04 \x01(\rR\x06streak\"\xc3\x01\n" +
+	"\x06streak\x18\x04 \x01(\rR\x06streak\x12\x10\n" +
+	"\x03bot\x18\x05 \x01(\bR\x03bot\"\xc3\x01\n" +
 	"\bObituary\x12\x16\n" +
 	"\x06victim\x18\x01 \x01(\rR\x06victim\x12\x16\n" +
 	"\x06killer\x18\x02 \x01(\rR\x06killer\x12+\n" +

@@ -29,6 +29,7 @@ type match struct {
 	// requests are those that each law came from.
 	requests map[uint32]*pull.Request
 	numbers  []float64 // of the tuning without any law
+	crew     crew
 }
 
 // Config is what a room is like.
@@ -40,6 +41,8 @@ type Config struct {
 	LawCost int
 	// Points are what everybody begins with. To try laws out: they cost real money.
 	Points int
+	// Bots play as long as fewer than this many players do.
+	Bots int
 }
 
 // NewRoom makes a room with a new world.
@@ -51,7 +54,7 @@ func NewRoom(c Config) *netcode.Room {
 }
 
 func newMatch(host netcode.Host, world *game.World, c Config) *match {
-	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers()}
+	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers(), crew: crew{size: c.Bots}}
 	if c.Maintainer != nil {
 		world.WishPrice = c.LawCost
 	}
@@ -117,6 +120,7 @@ func (m *match) Step() {
 			m.enact()
 		}
 	}
+	m.staff()
 	m.world.Step()
 	news, rosterChanged := m.world.TakeNews()
 	for _, n := range news {
@@ -147,7 +151,7 @@ func (m *match) roster() *pb.Roster {
 			continue // only watches
 		}
 		roster.Entries = append(roster.Entries, &pb.RosterEntry{
-			Id: uint32(s.ID), Name: s.Name, Kills: uint32(s.Kills), Streak: uint32(s.Streak), //nolint:gosec // never negative
+			Id: uint32(s.ID), Name: s.Name, Kills: uint32(s.Kills), Streak: uint32(s.Streak), Bot: s.Bot, //nolint:gosec // never negative
 		})
 	}
 	return roster

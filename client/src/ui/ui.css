@@ -296,6 +296,10 @@ canvas {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+
+      &.bot {
+        opacity: 0.6;
+      }
     }
 
     &.me {

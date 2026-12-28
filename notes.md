@@ -83,10 +83,11 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Giao diện ghi số luật thay cho emoji. Emoji hay dùng trong thế giới được vẽ riêng (59 hình), emoji khác được viền mực.
   - Để thử cho nhanh: chạy server với `-points 300`.
 
+- [x] **Bot của server khi vắng người** (`-bots 6`, mặc định tắt). Tên là các tiến trình chạy trên server (cron, nginx, zombie process, left-pad...) nên ai cũng hiểu là máy, không giả làm người. Không để dành điểm, giết chỉ được 1 điểm. Có người vào thì bot chết xong sẽ rời đi.
+
 ### Chưa làm, đang gợi ý
 
 - **Bỏ phiếu cho luật:** người khác góp điểm để luật được duyệt trước, hoặc sống lâu hơn.
-- **Bot của server khi vắng người.** `make bots` đã có bot dùng thử; đưa vào server thì phòng không bao giờ trống. Cần quyết: có ghi rõ là bot không.
 
 ### Công nghệ
 

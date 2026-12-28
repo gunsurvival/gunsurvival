@@ -24,6 +24,7 @@ func main() {
 	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements")
 	lawCost := flag.Int("law-cost", 100, "points that a new law costs: 5 for a player, 1 for a creature")
 	points := flag.Int("points", 0, "points that everybody begins with, to try laws out")
+	bots := flag.Int("bots", 0, "fill up the match with bots, to so many who play")
 	child := flag.String("child", "", "only do this task, with the input on stdin: the server runs itself like this")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -34,7 +35,7 @@ func main() {
 		}
 		return
 	}
-	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points}); err != nil { //nolint:gosec // any number will do
+	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points, Bots: *bots}); err != nil { //nolint:gosec // any number will do
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}

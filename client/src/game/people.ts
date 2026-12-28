@@ -1,5 +1,5 @@
 /** One line of the list of who plays. */
-export type Person = { id: number; name: string; kills: number; streak: number };
+export type Person = { id: number; name: string; kills: number; streak: number; bot: boolean };
 
 export type Roster = { entries: Person[]; leader: number };
 
@@ -42,6 +42,11 @@ export class People {
     this.leader = leader;
     this.ranking = entries.toSorted((a, b) => b.kills - a.kills || a.id - b.id);
     for (const { id, name } of entries) this.names.set(id, name);
+  }
+
+  /** How many of them are somebody. */
+  get count(): number {
+    return this.ranking.filter(({ bot }) => !bot).length;
   }
 
   nameOf(id: number): string {

@@ -22,6 +22,8 @@ type Seat struct {
 	Streak int // kills since the last death
 	// Points pay for new laws.
 	Points int
+	// Bot is nobody. It saves no points, and is not worth many.
+	Bot bool
 
 	entity ecs.Entity // zero while they watch
 	// watching is who the camera follows while the player is dead or watches.
@@ -64,6 +66,13 @@ func (w *World) Join(id PlayerID) {
 		w.seats = slices.Insert(w.seats, i, &Seat{ID: id})
 		w.rosterChanged = true
 	}
+}
+
+// Hire gives a bot a seat, and it plays at once.
+func (w *World) Hire(id PlayerID, name string) {
+	w.Join(id)
+	w.seat(id).Bot = true
+	w.Play(id, name)
 }
 
 // Away is for a player who lost their connection. They stand there, for everybody to see.
