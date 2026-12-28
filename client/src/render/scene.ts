@@ -296,6 +296,15 @@ export class Scene {
           this.effects.confetti(happening);
           this.effects.say(happening, "# whoami: root");
           break;
+        case What.Smoke:
+          this.effects.puff(happening, 0xd7dbe0);
+          break;
+        case What.Rise:
+          this.effects.puff(happening, 0x8f9bd0);
+          break;
+        case What.Sparkle:
+          this.effects.puff(happening, 0xffd23f);
+          break;
         case What.Death:
           this.effects.confetti(happening);
           break;

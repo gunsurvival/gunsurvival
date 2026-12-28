@@ -370,8 +370,8 @@ func shootAt(w *World, r *Ruling, name string, args starlark.Tuple, kwargs []sta
 }
 
 var effects = map[string]What{
-	"explosion": Explosion, "splat": Splat, "poof": Poof, "honk": Honk, "squeal": Squeal, "taunt": Taunt, "death": Death,
-	"alarm": Paged, "reborn": Reborn, "sparkle": Answered, crateWord: CrateBroke, "pickup": Pickup, "bite": Bite, "rocket": Incoming,
+	"explosion": Explosion, "splat": Splat, "poof": Smoke, "honk": Honk, "squeal": Squeal, "taunt": Taunt, "death": Death,
+	"alarm": Paged, "reborn": Rise, "sparkle": Sparkle, crateWord: CrateBroke, "pickup": Pickup, "bite": Bite, "rocket": Incoming,
 }
 
 func effectNames() []string { return sorted(effects) }

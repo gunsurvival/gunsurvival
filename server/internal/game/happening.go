@@ -33,6 +33,12 @@ const (
 	Answered   // by the sign
 	Duplicate  // the sign knows nothing
 	Rooted     // somebody used sudo
+
+	// For laws: like Poof, Reborn and Answered, without what the forest says to them.
+
+	Smoke
+	Rise
+	Sparkle
 )
 
 // Happening is over at once, but stays listed until everyone has heard of it.

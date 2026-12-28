@@ -47,6 +47,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 			"Incoming": int(game.Incoming), "Poof": int(game.Poof), "Reborn": int(game.Reborn), "Borrowed": int(game.Borrowed),
 			"Restarted": int(game.Restarted), "Bugged": int(game.Bugged), "Fixed": int(game.Fixed), "Regression": int(game.Regression),
 			"Answered": int(game.Answered), "Duplicate": int(game.Duplicate), "Rooted": int(game.Rooted),
+			"Smoke": int(game.Smoke), "Rise": int(game.Rise), "Sparkle": int(game.Sparkle),
 		},
 		"Mischief": {
 			"NpmInstall": int(game.NpmInstall), "StandUp": int(game.StandUp), "OnCall": int(game.OnCall),

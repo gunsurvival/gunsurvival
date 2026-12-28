@@ -160,4 +160,7 @@ export const What = {
   Answered: 20,
   Duplicate: 21,
   Rooted: 22,
+  Smoke: 23,
+  Rise: 24,
+  Sparkle: 25,
 } as const;

@@ -32,6 +32,21 @@ export const shots: Record<number, Layer[]> = {
   ],
 };
 
+const poof: Layer[] = [
+  { hiss: "bandpass", from: 700, to: 2600, ms: 220, gain: 0.3, attack: 10 },
+  { wave: "sine", from: 420, to: 880, ms: 150, gain: 0.12 },
+];
+
+const reborn: Layer[] = [
+  { wave: "sawtooth", from: 190, to: 520, ms: 420, gain: 0.2, attack: 40, wobble: { hertz: 19, depth: 26 } },
+  { wave: "square", from: 520, to: 500, ms: 300, gain: 0.12, at: 380, wobble: { hertz: 12, depth: 20 } },
+];
+
+const answered: Layer[] = [
+  { wave: "triangle", from: 660, to: 660, ms: 110, gain: 0.24 },
+  { wave: "triangle", from: 990, to: 990, ms: 260, gain: 0.24, at: 110 },
+];
+
 export const happenings: Record<number, Layer[]> = {
   [What.Explosion]: [
     { hiss: "lowpass", from: 2600, to: 60, ms: 1100, gain: 0.95 },
@@ -83,14 +98,8 @@ export const happenings: Record<number, Layer[]> = {
     { hiss: "highpass", from: 2800, to: 5200, ms: 240, gain: 0.2, at: 40 },
   ],
   [What.Incoming]: [{ wave: "sine", from: 1900, to: 420, ms: 1200, gain: 0.12, attack: 60 }],
-  [What.Poof]: [
-    { hiss: "bandpass", from: 700, to: 2600, ms: 220, gain: 0.3, attack: 10 },
-    { wave: "sine", from: 420, to: 880, ms: 150, gain: 0.12 },
-  ],
-  [What.Reborn]: [
-    { wave: "sawtooth", from: 190, to: 520, ms: 420, gain: 0.2, attack: 40, wobble: { hertz: 19, depth: 26 } },
-    { wave: "square", from: 520, to: 500, ms: 300, gain: 0.12, at: 380, wobble: { hertz: 12, depth: 20 } },
-  ],
+  [What.Poof]: poof,
+  [What.Reborn]: reborn,
   [What.Borrowed]: [
     { hiss: "highpass", from: 3000, to: 5200, ms: 70, gain: 0.25 },
     { wave: "square", from: 880, to: 440, ms: 90, gain: 0.12, at: 50 },
@@ -106,11 +115,11 @@ export const happenings: Record<number, Layer[]> = {
     { wave: "sawtooth", from: 260, to: 210, ms: 260, gain: 0.14, wobble: { hertz: 36, depth: 60 } },
     { wave: "sawtooth", from: 330, to: 280, ms: 320, gain: 0.14, at: 90, wobble: { hertz: 41, depth: 60 } },
   ],
-  [What.Answered]: [
-    { wave: "triangle", from: 660, to: 660, ms: 110, gain: 0.24 },
-    { wave: "triangle", from: 990, to: 990, ms: 260, gain: 0.24, at: 110 },
-  ],
+  [What.Answered]: answered,
   [What.Duplicate]: [{ wave: "square", from: 170, to: 150, ms: 420, gain: 0.15 }],
+  [What.Smoke]: poof,
+  [What.Rise]: reborn,
+  [What.Sparkle]: answered,
   [What.Rooted]: [440, 554, 659, 880].map((note, i) => ({
     ...{ wave: "square", from: note, to: note, gain: 0.13, at: i * 90 },
     ms: i === 3 ? 520 : 100,
