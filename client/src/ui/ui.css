@@ -1081,7 +1081,7 @@ canvas {
 
 /* ---- A new law ---- */
 
-.ui:has(.decree:not(.over)) > :not(:has(.decree)) {
+.ui:has(.decree:not(.over)):not(:has(> .menu)) > :not(:has(.decree)) {
   visibility: hidden;
 }
 
@@ -1116,6 +1116,11 @@ canvas {
 
     --away: 102%;
   }
+}
+
+/* Whoever still types a name can read the laws later. */
+.ui:has(> .menu) .decree {
+  display: none;
 }
 
 @keyframes close-in {

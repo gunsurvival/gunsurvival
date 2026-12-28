@@ -67,17 +67,25 @@ func New(c Config) *Maintainer {
 func (m *Maintainer) Review(ctx context.Context, r *pull.Request, now pull.Situation, progress func(string)) pull.Verdict {
 	log := m.config.Log.With("pull_request", r.ID)
 	began := time.Now()
-	for attempt := range attempts {
+	var passed attempt
+	for i := range attempts {
 		v := &review{maintainer: m, now: now, author: r.AuthorID, progress: progress}
 		err := m.turn(ctx, r, now, v)
 		if v.verdict != nil {
 			log.InfoContext(ctx, "reviewed", "text", r.Text, "merged", v.verdict.Source != "", "comment", v.verdict.Comment, "tests", v.tests, "took", time.Since(began).Round(time.Second))
 			return *v.verdict
 		}
-		log.WarnContext(ctx, "review failed", "attempt", attempt, "err", err)
+		log.WarnContext(ctx, "review failed", "attempt", i, "err", err, "tests", v.tests)
+		if v.passed.source != "" {
+			passed = v.passed
+		}
 		if ctx.Err() != nil {
 			break
 		}
+	}
+	// It was still polishing. What passed is better than nothing for a hundred points.
+	if passed.source != "" {
+		return pull.Verdict{Source: passed.source, Instead: passed.instead, Comment: "Shipped at the deadline, like everything else."}
 	}
 	return pull.Verdict{Comment: "The Maintainer is on vacation. Points refunded."}
 }

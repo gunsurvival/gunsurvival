@@ -23,10 +23,13 @@ export class Decree {
   readonly root = el("div", { role: "status" });
   private scene: HTMLElement | undefined;
   private timers: number[] = [];
+  /** Where somebody was typing. */
+  private interrupted: Element | null = null;
 
   /** The world has stopped. */
   open() {
     this.end();
+    this.interrupted = document.activeElement;
     this.scene = el("div.decree", {}, slab("up"), slab("down"));
     this.root.replaceChildren(this.scene);
     this.timers = [
@@ -72,8 +75,10 @@ export class Decree {
   /** At once, also if nothing came of the law. */
   end() {
     for (const timer of this.timers) clearTimeout(timer);
-    this.scene?.remove();
+    if (!this.scene) return;
+    this.scene.remove();
     this.scene = undefined;
+    if (this.interrupted instanceof HTMLTextAreaElement) this.interrupted.focus();
   }
 }
 
