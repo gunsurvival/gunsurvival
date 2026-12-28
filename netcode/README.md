@@ -61,3 +61,7 @@ const connection = await connect(firstThatWorks(webTransport(infoUrl), webSocket
   games on phones the most.
 - Snapshots that differ per player, for hidden players and for large worlds.
 - Shooting at what the player saw (lag compensation).
+
+## License
+
+[Apache-2.0](LICENSE), unlike the game around it, so any game can use it.

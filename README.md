@@ -35,5 +35,5 @@ make dev     # http://localhost:5173, server on :8787
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE). If you run a modified version for other people, you must offer them its
+The game is [AGPL-3.0-or-later](LICENSE); the library in `netcode/` is [Apache-2.0](netcode/LICENSE). If you run a modified version of the game for other people, you must offer them its
 source code; the link in the corner of the game is there for that.

@@ -12,8 +12,10 @@
 - Netcode làm trước gameplay. Mục tiêu: chơi vẫn ổn khi ping cao và rớt gói.
   - Transport: WebTransport (QUIC datagram), WebSocket dự phòng. Không dùng Cap'n Proto: đo thử thì to hơn protobuf, mà CPU không phải chỗ nghẽn.
   - Snapshot đóng gói theo bit, chỉ gửi phần khác với bản client đã xác nhận. Protobuf giữ cho tin ít gửi.
-  - Lõi multiplayer là thư viện `netcode/`, không biết gì về game, để game khác dùng lại (cả theo lượt lẫn mô phỏng thế giới).
+  - Lõi multiplayer là thư viện `netcode/`, không biết gì về game, để game khác dùng lại (cả theo lượt lẫn mô phỏng thế giới). License Apache-2.0, game vẫn AGPL.
   - Bù trễ khi bắn tối đa 150 ms. Ping cao hơn thì phải bắn đón phần còn lại, để người đang nấp không bị thiệt.
+
+- Giữ Pixi (đã là WebGL/WebGPU). Chỉ đổi bộ vẽ nếu đo trên điện thoại yếu mà phần vẽ không giữ được 60 FPS.
 
 ## Vòng chơi
 
@@ -47,6 +49,11 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **Tiếng động là vũ khí.** Chạy qua bụi thì bụi rung, bắn thì lộ. Server không gửi vị trí người đang trốn, nên hack cũng không nhìn thấy.
 - **Bia mộ giữ đồ.** Chết để lại bia mộ. Ai phá thì lấy đồ, kể cả chính chủ quay lại. Mỗi cái chết tạo ra một điểm tranh chấp.
 - **Đạn nảy khỏi đá** (nếu kịp). Bắn dội góc, đá thành công cụ chứ không chỉ là vật cản.
+
+### Công nghệ
+
+- **Một bản luật game cho cả hai bên.** Viết bằng Go, biên dịch sang WASM bằng TinyGo, thay cho `move` viết hai lần. Thử nhỏ và đo trước khi làm đạn.
+- **Shader riêng trên Pixi:** bụi rung, tầm nhìn bị đá che, chớp đầu nòng, sơn của clown.
 
 ### Sau POC
 
