@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Ant</title>
+<path d="M76 116L58 168M100 116v54M118 116l22 52M76 104L60 60M118 104l22-46" fill="none"/>
+<ellipse cx="156" cy="110" rx="38" ry="30" fill="#dd3b2a"/>
+<ellipse cx="104" cy="110" rx="24" ry="20" fill="#dd3b2a"/>
+<circle cx="52" cy="102" r="34" fill="#dd3b2a"/>
+<path d="M36 74L16 44M56 68L52 34" fill="none"/>
+<circle cx="42" cy="98" r="14" fill="#fff" stroke-width="8"/>
+<circle cx="38" cy="98" r="6.3" fill="#20262b" stroke="none"/>
+<path d="M142 96c8-6 16-7 24-5" fill="none" stroke="#ff8d72" stroke-width="9"/>
+</svg>

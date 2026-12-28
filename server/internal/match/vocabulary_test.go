@@ -9,6 +9,7 @@ import (
 
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
+	"github.com/gunsurvival/gunsurvival/server/internal/law"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
@@ -66,7 +67,11 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 	for name, kind := range got["BeastKind"] {
 		got["radiusOfBeast"][name] = int(game.BeastKind(kind).Radius())
 	}
-	data, err := json.MarshalIndent(got, "", " ")
+	all := map[string]any{"drawn": law.Drawn}
+	for name, numbers := range got {
+		all[name] = numbers
+	}
+	data, err := json.MarshalIndent(all, "", " ")
 	if err != nil {
 		t.Fatal(err)
 	}

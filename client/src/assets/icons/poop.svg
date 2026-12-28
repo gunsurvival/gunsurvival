@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Poop</title>
+<path d="M92 12c40 8 44 34 32 46 30 6 34 32 22 44 34 6 44 74-6 80H56c-46-6-40-72-2-78-14-20 0-42 26-46 20-6 24-26 12-46z" fill="#96592c"/>
+<circle cx="76" cy="112" r="17" fill="#fff" stroke-width="8"/>
+<circle cx="72" cy="112" r="7.65" fill="#20262b" stroke="none"/>
+<circle cx="124" cy="112" r="17" fill="#fff" stroke-width="8"/>
+<circle cx="120" cy="112" r="7.65" fill="#20262b" stroke="none"/>
+<path d="M76 146c14 14 36 14 48 0z" fill="#fff" stroke-width="7"/>
+<path d="M94 40c2 6 0 12-4 18" fill="none" stroke="#c98a55" stroke-width="9"/>
+</svg>

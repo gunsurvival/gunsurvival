@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Flip</title>
+<circle cx="100" cy="100" r="84" fill="#ffd23f"/>
+<path d="M56 74c16-32 72-32 88 0" fill="none" stroke-width="12"/>
+<ellipse cx="74" cy="122" rx="10" ry="15" fill="#20262b" stroke="none"/>
+<ellipse cx="126" cy="122" rx="10" ry="15" fill="#20262b" stroke="none"/>
+<path d="M34 112c4 18 14 32 28 40" fill="none" stroke="#fff0a8" stroke-width="9"/>
+</svg>

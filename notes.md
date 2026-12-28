@@ -77,6 +77,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Luật đổi được mọi con số, hình, tên, màn hình, và chạy được code: súng bắn ra gà, zombie lây, vịt khổng lồ, `alert(10)`.
   - Agent tải ảnh từ link, hoặc tìm ảnh tự do trên mạng. Tự vẽ ảnh thì cần proxy có quyền dùng model ảnh.
   - Giao diện chỉ hiện tên luật, bấm vào mới giải thích. Không có nút gỡ luật: luật tự hết hạn, bực thì ra luật khác đè lên.
+  - Emoji hay dùng được vẽ riêng cho hợp game (58 hình, nét mực dày). Emoji khác vẫn chạy, được viền mực thêm.
   - Ba gợi ý bấm một cái là gửi, mỗi người một kiểu (nhắc tên mình, tên người vừa giết mình), 15 giây đổi một lần. Agent góp gợi ý dựa trên luật vừa ra.
 
 ### Chưa làm, đang gợi ý

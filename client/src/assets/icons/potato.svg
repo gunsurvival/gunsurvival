@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Potato</title>
+<path d="M40 60C70 6 150 20 172 74c20 56-16 106-72 106C30 180 12 114 40 60z" fill="#d2a05c"/>
+<circle cx="72" cy="62" r="6" fill="#20262b" stroke="none"/>
+<circle cx="140" cy="72" r="6" fill="#20262b" stroke="none"/>
+<circle cx="134" cy="142" r="6" fill="#20262b" stroke="none"/>
+<circle cx="56" cy="126" r="6" fill="#20262b" stroke="none"/>
+<path d="M78 108c12 10 30 10 42 0" fill="none"/>
+<circle cx="82" cy="90" r="7" fill="#20262b" stroke="none"/>
+<circle cx="116" cy="90" r="7" fill="#20262b" stroke="none"/>
+<path d="M62 44c10-8 22-12 34-12" fill="none" stroke="#f0cd94" stroke-width="9"/>
+</svg>

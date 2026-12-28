@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Ufo</title>
+<path d="M62 128L38 188h124l-24-60z" fill="#c9f17a" opacity=".9"/>
+<path d="M56 82c0-74 88-74 88 0z" fill="#7fd8f0"/>
+<ellipse cx="100" cy="104" rx="90" ry="32" fill="#a9b0bd"/>
+<circle cx="48" cy="106" r="9" fill="#ffd23f" stroke="none"/>
+<circle cx="82" cy="116" r="9" fill="#dd3b2a" stroke="none"/>
+<circle cx="118" cy="116" r="9" fill="#ffd23f" stroke="none"/>
+<circle cx="152" cy="106" r="9" fill="#dd3b2a" stroke="none"/>
+<path d="M76 62c3-10 9-15 17-17" fill="none" stroke="#fff" stroke-width="9"/>
+</svg>

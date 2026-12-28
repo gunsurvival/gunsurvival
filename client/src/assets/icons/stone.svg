@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Stone</title>
+<path d="M44 40c0-34 112-34 112 0v124c0 26-112 26-112 0z" fill="#a9b0bd"/>
+<path d="M40 66c40-18 80-18 120 0v14l-44-4-8 42h12l-8 14H84l-8-14 10-4-6-38-40 4z" fill="#7f8896"/>
+<path d="M72 154h56" fill="none" stroke-width="11"/>
+<path d="M60 40c6-6 14-9 24-10" fill="none" stroke="#dfe5e8" stroke-width="9"/>
+</svg>

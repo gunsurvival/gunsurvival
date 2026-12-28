@@ -42,7 +42,15 @@ def feed(*lines):
     items = "".join(f'<li class="panel{" mine" if mine else ""}">{text}</li>' for text, mine in lines)
     return f'<ol class="feed">{items}</ol>'
 
+ICONS = dict(re.findall(r'(\w+): "(.)', (ROOT / "client/src/assets/emoji.ts").read_text()))
+NAMES = {sign: name for name, sign in ICONS.items()}
+
 def emoji(sign):
+    drawn = ROOT / f"client/src/assets/icons/{NAMES.get(sign)}.svg"
+    if drawn.exists():
+        return data(drawn, "svg+xml")
+    if sign in NAMES:
+        return sprite(NAMES[sign])
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text x="16" y="26" font-size="26" text-anchor="middle">{sign}</text></svg>'
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 

@@ -433,3 +433,17 @@ func TestPointsForNewPlayersRunOut(t *testing.T) {
 		t.Fatalf("%d got points a minute later", n)
 	}
 }
+
+func TestNobodyComesBackIntoAMouth(t *testing.T) {
+	t.Parallel()
+	const enough = 300
+	for seed := range uint32(20) {
+		w := NewWorld(seed)
+		w.Join(shooter)
+		run(w, 60*rules.TickRate) // for creatures to show up
+		w.Play(shooter, "somebody")
+		if d := w.toNearestBeast(w.at(shooter)); d < enough {
+			t.Errorf("seed %d: a creature is %.0f away", seed, d)
+		}
+	}
+}

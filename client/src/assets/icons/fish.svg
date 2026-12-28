@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Fish</title>
+<path d="M144 100l48-44v88z" fill="#f08a24"/>
+<path d="M12 102c30-66 114-70 146-2-32 68-116 66-146 2z" fill="#1f9fd0"/>
+<path d="M92 54c4-24 36-28 46-14l-10 22zM92 116c14-10 28-6 32 4-6 12-20 14-32 10z" fill="#f08a24"/>
+<circle cx="52" cy="90" r="15" fill="#fff" stroke-width="8"/>
+<circle cx="48" cy="90" r="6.75" fill="#20262b" stroke="none"/>
+<path d="M20 116c10 4 18 4 26-2" fill="none" stroke-width="7"/>
+<path d="M78 70c12-2 24 0 34 5" fill="none" stroke="#8ad6f3" stroke-width="9"/>
+</svg>

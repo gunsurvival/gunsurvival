@@ -24,6 +24,9 @@ seriously and never explains a joke.
 - **Type.** Bungee for shouting (logo, numbers, WASTED), Baloo 2 for everything else. Both have Vietnamese letters,
   because players type their names. Text straight on the world has a 6px ink stroke.
 - **Shape.** 14px corners, no soft shadows, no gradients except the hard shine on the health bar.
+- **Icons.** Emoji are how laws name a picture, but nobody sees those of the system if it can be helped: the usual ones
+  are drawn like the sprites (`client/src/assets/icons/`: ink outline, two flat colours, one shine, animals look left),
+  all others get the same outline.
 - **Movement.** Things drop in with a little overshoot (220 ms); WASTED slams. Nothing moves with
   `prefers-reduced-motion`.
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Cat</title>
+<path d="M30 88L26 14l50 30h48l50-30-4 74c10 60-26 96-70 96s-80-36-70-96z" fill="#f08a24"/>
+<ellipse cx="70" cy="96" rx="10" ry="15" fill="#20262b" stroke="none"/>
+<ellipse cx="130" cy="96" rx="10" ry="15" fill="#20262b" stroke="none"/>
+<path d="M90 122h20l-10 10zM100 132c-4 14-22 14-26 4M100 132c4 14 22 14 26 4" fill="#e8749f" stroke-width="7"/>
+<path d="M12 116l32 6M188 116l-32 6M100 46v20M80 48v14M120 48v14" fill="none" stroke-width="7"/>
+</svg>

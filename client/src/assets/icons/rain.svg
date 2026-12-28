@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Rain</title>
+<path d="M46 128c-46-4-44-64 2-64 4-56 92-58 100-6 48-2 50 66 4 70z" fill="#dfe5e8"/>
+<path d="M58 146l-12 34M102 146l-12 34M146 146l-12 34" fill="none" stroke="#20262b" stroke-width="22"/>
+<path d="M58 146l-12 34M102 146l-12 34M146 146l-12 34" fill="none" stroke="#7fd8f0" stroke-width="10"/>
+<path d="M66 68c4-12 12-18 24-20" fill="none" stroke="#fff" stroke-width="9"/>
+</svg>

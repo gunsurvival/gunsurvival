@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Ghost</title>
+<path d="M34 180V92c0-90 132-90 132 0v88l-22-18-22 18-22-18-22 18-22-18z" fill="#fff"/>
+<ellipse cx="76" cy="88" rx="12" ry="17" fill="#20262b" stroke="none"/>
+<ellipse cx="120" cy="88" rx="12" ry="17" fill="#20262b" stroke="none"/>
+<ellipse cx="98" cy="124" rx="14" ry="10" fill="#20262b" stroke="none"/>
+<path d="M144 76c4 12 4 40 3 58" fill="none" stroke="#cfd9e2" stroke-width="9"/>
+</svg>

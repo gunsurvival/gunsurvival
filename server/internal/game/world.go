@@ -258,6 +258,15 @@ func (w *World) chance(share float64) bool { return w.rng.Float64() < share }
 
 // freePlace is not in anything solid, and as far from living players as a few tries find.
 func (w *World) freePlace(radius float64) rules.Place {
+	return w.placeFarFrom(w.toNearestPlayer, radius)
+}
+
+// safePlace is far from creatures too, so that nobody comes back into a mouth.
+func (w *World) safePlace(radius float64) rules.Place {
+	return w.placeFarFrom(func(at rules.Place) float64 { return min(w.toNearestPlayer(at), w.toNearestBeast(at)) }, radius)
+}
+
+func (w *World) placeFarFrom(danger func(rules.Place) float64, radius float64) rules.Place {
 	if len(w.Map.Spots) == 0 {
 		return rules.Place{X: w.Map.Size / 2, Y: w.Map.Size / 2}
 	}
@@ -272,12 +281,20 @@ func (w *World) freePlace(radius float64) rules.Place {
 			if !w.Map.Free(at, radius) {
 				continue
 			}
-			if d := w.toNearestPlayer(at); d > farthest {
+			if d := danger(at); d > farthest {
 				best, farthest = at, d
 			}
 		}
 	}
 	return best
+}
+
+func (w *World) toNearestBeast(at rules.Place) float64 {
+	nearest := 2 * w.Map.Size
+	for q := w.beasts.Query(); q.Next(); {
+		nearest = min(nearest, at.Distance(*w.place.Get(q.Entity())))
+	}
+	return nearest
 }
 
 func (w *World) toNearestPlayer(at rules.Place) float64 {

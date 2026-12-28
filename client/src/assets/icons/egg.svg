@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Egg</title>
+<path d="M100 10c36 0 64 66 64 106 0 42-28 70-64 70s-64-28-64-70C36 76 64 10 100 10z" fill="#fff4dd"/>
+<circle cx="120" cy="80" r="8" fill="#d9bd8a" stroke="none"/>
+<circle cx="84" cy="128" r="9" fill="#d9bd8a" stroke="none"/>
+<circle cx="128" cy="138" r="6" fill="#d9bd8a" stroke="none"/>
+<path d="M60 96c4-20 12-36 22-46" fill="none" stroke="#fff" stroke-width="9"/>
+</svg>

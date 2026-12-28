@@ -105,6 +105,16 @@ var Sprites = []string{
 	"crawler", "rock", "bush", "grave", "revolver", "ak47", "shotgun", "awp", "uzi", "gatling", "bazooka", "paintgun",
 }
 
+// Drawn are the emoji that clients have a picture for in the style of the game. For all
+// others they take the one of the system.
+var Drawn = []string{
+	"🐔", "🦆", "🐌", "🐢", "🐷", "🐝", "🐜", "👻", "🧟", "👊", "🧊", "🌋", "🌪", "💣",
+	"💥", "🔥", "⚡", "❄", "🌑", "💡", "🙃", "👑", "🍌", "🎈", "🫧", "🩸", "❤", "💪",
+	"🎯", "💀", "🚨", "👁", "🛸", "🔁", "🥔", "🥚", "🕺", "💩", "🐱", "🐶", "🐸", "🐟",
+	"🦈", "🚀", "🎲", "⭐", "🍄", "🍕", "🌧", "🧲", "🛡", "⏰", "🦖", "🌵", "🗿", "🧪",
+	"🎁", "🤡", "🎵", "📦", "🐘", "🦀", "🐍", "☕", "🐛", "🪦", "🪨", "😈",
+}
+
 // GunNames are those that the game comes with, by kind.
 var GunNames = [rules.FirstNewGun]string{"", "revolver", "ak47", "shotgun", "awp", "uzi", "gatling", "bazooka", "paintgun"}
 

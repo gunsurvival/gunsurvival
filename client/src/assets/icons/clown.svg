@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Clown</title>
+<circle cx="38" cy="92" r="30" fill="#dd3b2a"/>
+<circle cx="162" cy="92" r="30" fill="#dd3b2a"/>
+<circle cx="44" cy="56" r="22" fill="#f08a24"/>
+<circle cx="156" cy="56" r="22" fill="#f08a24"/>
+<path d="M40 100c0-84 120-84 120 0 0 100-120 100-120 0z" fill="#fff"/>
+<path d="M66 50L104 4l30 46c-20 8-48 8-68 0z" fill="#1f9fd0"/>
+<circle cx="104" cy="8" r="9" fill="#ffd23f" stroke-width="7"/>
+<circle cx="76" cy="90" r="9" fill="#20262b" stroke="none"/>
+<circle cx="124" cy="90" r="9" fill="#20262b" stroke="none"/>
+<circle cx="100" cy="108" r="17" fill="#dd3b2a"/>
+<path d="M62 132c22 14 54 14 76 0-6 36-70 36-76 0z" fill="#dd3b2a" stroke-width="8"/>
+<path d="M76 68v8M124 68v8" fill="none" stroke="#1f9fd0"/>
+</svg>

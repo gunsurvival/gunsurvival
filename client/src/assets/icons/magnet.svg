@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Magnet</title>
+<path d="M24 182v-86c0-108 152-108 152 0v86h-50V98c0-38-52-38-52 0v84z" fill="#dd3b2a"/>
+<path d="M24 146h50v36H24zM126 146h50v36h-50z" fill="#fff"/>
+<path d="M44 92c2-18 10-30 24-37" fill="none" stroke="#ff9b88" stroke-width="9"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Siren</title>
+<path d="M48 142v-44c0-68 104-68 104 0v44z" fill="#dd3b2a"/>
+<path d="M28 142h144v36H28z" fill="#46525c"/>
+<path d="M100 34V8M40 58L20 40M160 58l20-18" fill="none" stroke-width="12"/>
+<circle cx="100" cy="102" r="17" fill="#ffd23f" stroke-width="7"/>
+<path d="M64 98c0-14 6-22 16-27" fill="none" stroke="#ff9b88" stroke-width="9"/>
+</svg>

@@ -70,7 +70,7 @@ func (w *World) newPlayer(s *Seat) ecs.Entity {
 }
 
 func (w *World) spawn(e ecs.Entity) {
-	w.moveTo(e, w.freePlace(rules.PlayerRadius))
+	w.moveTo(e, w.safePlace(rules.PlayerRadius))
 	p, hands := w.player.Get(e), w.newHands()
 	fresh := Player{seat: p.seat, timer: w.book.World.Protection}
 	if !w.book.World.Looting && p.seat.kept != nil {

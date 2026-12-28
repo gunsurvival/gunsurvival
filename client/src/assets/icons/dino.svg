@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Dino</title>
+<path d="M102 16h66c18 0 22 14 22 24v30h-54v22h32v22h-30c-2 34-14 50-28 58v22H80v-16H66v16H38v-34c-24-16-26-52-26-86 14 30 32 32 44 24 22-14 34-34 34-58 0-12 4-24 12-24z" fill="#5fae3a" transform="matrix(-1 0 0 1 202 -4)"/>
+<circle cx="68" cy="38" r="9" fill="#20262b" stroke="none"/>
+<path d="M106 60c0 18-4 30-14 42" fill="none" stroke="#a5e07f" stroke-width="9"/>
+</svg>

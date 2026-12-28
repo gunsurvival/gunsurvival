@@ -25,7 +25,8 @@ export class LookSprite extends Sprite {
     else if (look === "") {
       if (usual) this.wear(usual);
     } else {
-      Assets.load<Texture>({ src: pictureOf(look), parser: "texture" })
+      const src = pictureOf(look);
+      Assets.load<Texture>({ src, parser: /\.svg|^data:image\/svg/.test(src) ? "svg" : "texture" })
         .then((texture) => {
           if (this.look === look && !this.destroyed && texture) this.wear(texture);
         })

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Music</title>
+<path d="M70 150V34l98-20v116" fill="none" stroke-width="16"/>
+<path d="M70 34l98-20v28L70 62z" fill="#20262b"/>
+<ellipse cx="48" cy="152" rx="28" ry="22" fill="#a77bdc"/>
+<ellipse cx="146" cy="134" rx="28" ry="22" fill="#a77bdc"/>
+</svg>

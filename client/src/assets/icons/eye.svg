@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Eye</title>
+<path d="M8 100c40-76 144-76 184 0-40 76-144 76-184 0z" fill="#fff"/>
+<circle cx="92" cy="100" r="40" fill="#1f9fd0"/>
+<circle cx="88" cy="100" r="20" fill="#20262b" stroke="none"/>
+<circle cx="98" cy="86" r="8" fill="#fff" stroke="none"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Rocket</title>
+<path d="M62 118l-34 10 8-44 40-10zM126 138l-10 36-44-6 8-44z" fill="#dd3b2a"/>
+<path d="M52 148c-20 4-34 20-38 40 22-2 38-16 42-34z" fill="#ffd23f"/>
+<path d="M186 14c4 60-34 104-94 132l-38-38C80 48 126 10 186 14z" fill="#fff"/>
+<path d="M186 14c0 18-2 32-8 46L140 22c14-6 28-8 46-8z" fill="#dd3b2a"/>
+<circle cx="118" cy="82" r="18" fill="#7fd8f0"/>
+<path d="M84 92c6-12 14-22 24-32" fill="none" stroke="#dfe5e8" stroke-width="9"/>
+</svg>

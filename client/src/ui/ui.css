@@ -737,8 +737,9 @@ canvas {
 
   & .icon {
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
+    margin-block: -2px;
     object-fit: contain;
   }
 }
@@ -858,8 +859,9 @@ canvas {
   }
 
   & .icon {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
+    margin-block: -3px;
     object-fit: contain;
   }
 }

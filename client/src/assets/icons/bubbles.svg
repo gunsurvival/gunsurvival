@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Bubbles</title>
+<circle cx="76" cy="112" r="62" fill="#7fd8f0"/>
+<circle cx="150" cy="58" r="34" fill="#7fd8f0"/>
+<circle cx="154" cy="154" r="24" fill="#7fd8f0"/>
+<path d="M44 104c4-16 12-24 26-28" fill="none" stroke="#fff" stroke-width="9"/>
+<path d="M134 52c3-6 7-9 13-10" fill="none" stroke="#fff" stroke-width="9"/>
+<path d="M146 148c2-2 4-3 7-4" fill="none" stroke="#fff" stroke-width="9"/>
+</svg>

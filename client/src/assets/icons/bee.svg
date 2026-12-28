@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Bee</title>
+<path d="M96 74C70 10 126 0 124 66zM126 76c10-60 66-42 26 6z" fill="#7fd8f0"/>
+<path d="M182 116l14 8-16 10" fill="none"/>
+<ellipse cx="106" cy="122" rx="78" ry="50" fill="#ffd23f"/>
+<path d="M96 74c-10 30-10 66 0 96M134 76c10 28 10 62 0 90" fill="none" stroke-width="18"/>
+<circle cx="56" cy="110" r="9" fill="#20262b" stroke="none"/>
+<path d="M44 80L30 58M64 74l-8-26" fill="none"/>
+<path d="M42 136c8 8 16 8 24 2" fill="none" stroke-width="7"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Bulb</title>
+<path d="M74 148c0-22-34-34-34-74 0-78 120-78 120 0 0 40-34 52-34 74z" fill="#ffd23f"/>
+<path d="M74 148h52v26c-6 18-46 18-52 0z" fill="#a9b0bd"/>
+<path d="M76 162h48M84 144l-8-46 24 14 24-14-8 46" fill="none" stroke-width="7"/>
+<path d="M58 72c2-16 10-24 22-30" fill="none" stroke="#fff4c0" stroke-width="9"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Dog</title>
+<path d="M44 86c0-80 112-80 112 0v34c0 80-112 80-112 0z" fill="#b5651d"/>
+<path d="M52 42C10 26 2 74 20 118c16 14 34-2 32-26zM148 42c42-16 50 32 32 76-16 14-34-2-32-26z" fill="#7a4316"/>
+<ellipse cx="100" cy="134" rx="34" ry="28" fill="#fff4dd"/>
+<ellipse cx="100" cy="118" rx="14" ry="10" fill="#20262b" stroke="none"/>
+<circle cx="74" cy="86" r="10" fill="#20262b" stroke="none"/>
+<circle cx="126" cy="86" r="10" fill="#20262b" stroke="none"/>
+<path d="M90 146v16c0 18 22 18 22 0v-16z" fill="#f59ac0" stroke-width="7"/>
+</svg>

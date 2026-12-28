@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Turtle</title>
+<path d="M52 148l-8 28h28l6-22M136 150l6 26h28l-8-34" fill="#5fae3a"/>
+<path d="M176 128l18 14-24 6z" fill="#5fae3a"/>
+<path d="M52 130c-30 8-46-8-44-30 2-20 34-22 42-2l10 20z" fill="#5fae3a"/>
+<path d="M44 146c0-60 30-94 68-94s70 40 70 94c-40 14-100 14-138 0z" fill="#b5651d"/>
+<path d="M112 72l24 22-8 28H96l-8-28zM88 94l-28 10M136 94l28 10M96 122l-8 28M128 122l8 28" fill="none"/>
+<circle cx="26" cy="96" r="7" fill="#20262b" stroke="none"/>
+</svg>

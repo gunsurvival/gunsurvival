@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Dance</title>
+<path d="M100 86l-14 44-40 14 6 40M100 86l18 46 36 6 0 46M96 66L52 88 26 56M106 66l36 10 36-52" fill="none" stroke-width="30"/>
+<path d="M100 86l-14 44-40 14 6 40M100 86l18 46 36 6 0 46" fill="none" stroke="#1f9fd0" stroke-width="13"/>
+<path d="M98 62v50M96 66L52 88 26 56M106 66l36 10 36-52" fill="none" stroke="#f59ac0" stroke-width="15"/>
+<circle cx="98" cy="34" r="24" fill="#f6c493"/>
+<path d="M74 30c2-34 48-32 48 0-16-6-32-6-48 0z" fill="#20262b" stroke-width="4"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Cactus</title>
+<path d="M74 184V44c0-40 52-40 52 0v44h16V66c0-24 34-24 34 0v36c0 20-14 26-26 26h-24v56zM74 148H50c-14 0-26-8-26-26V90c0-24 34-24 34 0v22h16" fill="#5fae3a"/>
+<path d="M100 50v16M100 88v16M100 126v16" fill="none" stroke="#a5e07f" stroke-width="8"/>
+</svg>

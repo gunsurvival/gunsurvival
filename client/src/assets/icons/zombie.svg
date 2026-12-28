@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Zombie</title>
+<path d="M40 74c0-70 120-70 120 0v50c0 74-120 74-120 0z" fill="#8fbf6a"/>
+<path d="M38 78c-4-80 128-84 124 0-10-10-14-22-14-30-14 14-26 2-36-4-10 14-26 14-38 6-10 6-26 8-36 28z" fill="#4a4038"/>
+<circle cx="74" cy="98" r="19" fill="#fff"/>
+<circle cx="128" cy="98" r="14" fill="#fff"/>
+<circle cx="70" cy="100" r="6" fill="#20262b" stroke="none"/>
+<circle cx="128" cy="96" r="5" fill="#20262b" stroke="none"/>
+<path d="M66 142h68M78 134v16M98 134v16M118 134v16" fill="none" stroke-width="7"/>
+<path d="M144 104c1 10 1 18-1 26" fill="none" stroke="#b8dc98" stroke-width="9"/>
+</svg>

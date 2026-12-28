@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Frog</title>
+<path d="M16 118c0-40 38-60 84-60s84 20 84 60-38 60-84 60-84-20-84-60z" fill="#5fae3a"/>
+<circle cx="56" cy="56" r="30" fill="#5fae3a"/>
+<circle cx="144" cy="56" r="30" fill="#5fae3a"/>
+<circle cx="54" cy="54" r="18" fill="#fff" stroke-width="8"/>
+<circle cx="50" cy="54" r="8.1" fill="#20262b" stroke="none"/>
+<circle cx="142" cy="54" r="18" fill="#fff" stroke-width="8"/>
+<circle cx="138" cy="54" r="8.1" fill="#20262b" stroke="none"/>
+<path d="M42 120c30 32 86 32 116 0" fill="none"/>
+<path d="M38 104c4-8 8-12 14-15" fill="none" stroke="#a5e07f" stroke-width="9"/>
+</svg>

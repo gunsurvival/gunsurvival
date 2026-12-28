@@ -143,6 +143,10 @@ knows both from the next start on. Add them to `trial/testdata/everything.star`.
 4. `client/src/game/entities.ts`: its type, with the same names. `Match.frame` returns it.
 5. `client/src/render/<name>-view.ts`: an `EntityView`, and an `EntityLayer` for it in `Scene`.
 
+**An emoji in the style of the game**: an SVG in `client/src/assets/icons/`, its line in `assets/emoji.ts`, and
+`Drawn` in `law/book.go`, which the agent reads. Then `make fixtures`. Any other emoji still works: the client
+takes the one of the system and gives it an outline.
+
 **A creature**: a row in `statsOf` with its mind and its death, its picture in `assets/pictures.ts`, its size in
 `beast-view.ts`. Steps 2 and 3 are done already.
 

@@ -149,8 +149,10 @@ export class Ui {
       (gun) => gunName(gun, this.laws),
     );
     const { victim, killer } = obituary;
-    this.feed.add(phrase, victim === this.selfId || killer === this.selfId);
-    if (victim !== this.selfId) return;
+    if (victim !== this.selfId) {
+      this.feed.add(phrase, killer === this.selfId);
+      return;
+    }
     this.death.explain(phrase);
     if (killer !== victim) this.desk.blame(killer);
   }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Banana</title>
+<path d="M150 14l22 8c0 14-4 22-2 34 14 74-60 140-146 118-14-6-14-22 0-26 66-2 112-44 122-104 2-12 4-20 4-30z" fill="#ffd23f"/>
+<path d="M150 14l22 8-3 20-19-6z" fill="#b5651d"/>
+<path d="M44 160c60 0 104-38 112-88" fill="none" stroke-width="6" stroke="#d99a14"/>
+</svg>

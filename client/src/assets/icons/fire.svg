@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Fire</title>
+<path d="M100 10c10 40 62 60 62 112 0 40-28 66-62 66s-62-26-62-66c0-26 14-40 24-56 4 14 10 20 18 22 6-26 2-52 20-78z" fill="#dd3b2a"/>
+<path d="M102 96c4 22 28 28 28 54 0 18-12 28-30 28s-30-10-30-28c0-14 8-20 14-28 4 6 6 8 10 8 4-12 2-22 8-34z" fill="#ffd23f" stroke-width="7"/>
+</svg>

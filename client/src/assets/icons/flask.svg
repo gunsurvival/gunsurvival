@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<title>Flask</title>
+<path d="M76 14h48v50l50 96c6 16-2 26-16 26H42c-14 0-22-10-16-26l50-96z" fill="#e6f6fa"/>
+<path d="M52 114h96l26 46c6 16-2 26-16 26H42c-14 0-22-10-16-26z" fill="#a77bdc"/>
+<path d="M66 14h68" fill="none" stroke-width="14"/>
+<circle cx="80" cy="150" r="9" fill="#d8c1f3" stroke="none"/>
+<circle cx="118" cy="136" r="7" fill="#d8c1f3" stroke="none"/>
+</svg>

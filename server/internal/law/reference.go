@@ -73,7 +73,8 @@ func Reference(b *Book) string {
 	describe(&to, screenKnobs, &b.Screen)
 	fmt.Fprintf(&to, "  filter: one of %s\n  color: such as \"#ff0000\", faintly over everything\n", strings.Join(Filters, ", "))
 
-	fmt.Fprintf(&to, "\nA look is one emoji or a very short text, \"sprite:<name>\", or \"pic:<id>\" from the pictures tool.\nSprites: %s\n", strings.Join(Sprites, ", "))
+	fmt.Fprintf(&to, "\nA look is one emoji or a very short text, \"sprite:<name>\", or \"pic:<id>\" from the pictures tool.\nSprites: %s\nEmoji that are drawn in the style of the game, so take one of them if it fits: %s\n",
+		strings.Join(Sprites, ", "), strings.Join(Drawn, " "))
 	fmt.Fprintf(&to, "Things that can lie on the ground: the guns, %s\n", strings.Join(OtherThings, ", "))
 	return to.String()
 }
