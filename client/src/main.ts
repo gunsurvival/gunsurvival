@@ -1,8 +1,8 @@
 import { Application } from "pixi.js";
-import { Prediction } from "./game/prediction";
-import { Timeline } from "./game/timeline";
+import { Match } from "./game/match";
 import { trackControls } from "./input/controls";
 import { connect } from "./net/connection";
+import { networkProfiles } from "./net/simulated-link";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
 
@@ -18,35 +18,33 @@ document.body.prepend(app.canvas);
 
 const readInput = trackControls();
 
-const connection = connect({
-  onWelcome(welcome) {
-    status.textContent = "WASD to move, mouse to aim";
-    const { playerId, tickRate } = welcome;
-    const scene = new Scene(app, textures, playerId, welcome);
-    // Other players are drawn slightly in the past, your own right now.
-    const others = new Timeline(tickRate);
-    let self: Prediction | undefined;
+const url = new URL("/ws", location.href);
+url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
-    app.ticker.add(() => {
-      const now = performance.now();
-      const poses = others.sample(now).filter((p) => p.id !== playerId);
-      if (self) {
-        for (const input of self.advance(now, readInput)) connection.sendInput(input);
-        poses.push({ id: playerId, ...self.position(now), aim: readInput().aim });
-      }
-      scene.draw(poses);
-    });
+const connection = connect(
+  { url, simulate: simulatedNetwork() },
+  {
+    onWelcome(welcome) {
+      status.textContent = "WASD to move, mouse to aim";
+      const match = new Match(welcome.playerId, welcome);
+      const scene = new Scene(app, textures, welcome.playerId, welcome);
+      app.ticker.add(() => {
+        const { inputs, players } = match.frame(performance.now(), readInput);
+        for (const input of inputs) connection.sendInput(input);
+        scene.draw(players);
+      });
+      return (snapshot) => match.receive(snapshot, performance.now());
+    },
+    onClose() {
+      status.textContent = "Disconnected. Reload the page to rejoin.";
+    },
+  },
+);
 
-    return (snapshot) => {
-      const now = performance.now();
-      others.push(snapshot, now);
-      const own = snapshot.players.find((p) => p.id === playerId);
-      if (!own) return;
-      self ??= new Prediction(welcome, own, now);
-      self.reconcile(own);
-    };
-  },
-  onClose() {
-    status.textContent = "Disconnected. Reload the page to rejoin.";
-  },
-});
+/** In development, ?net=bad plays on a simulated bad network; &link=datagram picks QUIC over TCP. */
+function simulatedNetwork() {
+  if (!import.meta.env.DEV) return undefined;
+  const query = new URLSearchParams(location.search);
+  const profile = Object.entries(networkProfiles).find(([name]) => name === query.get("net"))?.[1];
+  return profile && { profile, kind: query.get("link") === "datagram" ? ("datagram" as const) : ("stream" as const) };
+}

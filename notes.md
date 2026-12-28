@@ -9,11 +9,24 @@
 - Đứng yên trong bụi thì tàng hình hoàn toàn. Lộ khi bắn, khi chạy, hoặc khi địch đến sát.
 - Đạn bay thật, không trúng tức thì. Server quyết định trúng hay không.
 
+- Netcode làm trước gameplay. Mục tiêu: chơi vẫn ổn khi ping cao và rớt gói.
+  - Transport: WebTransport (QUIC datagram), WebSocket dự phòng. Không dùng Cap'n Proto: đo thử thì to hơn protobuf, mà CPU không phải chỗ nghẽn.
+  - Snapshot đóng gói theo bit, chỉ gửi phần khác với bản client đã xác nhận. Protobuf giữ cho tin ít gửi.
+  - Bù trễ khi bắn tối đa 150 ms. Ping cao hơn thì phải bắn đón phần còn lại, để người đang nấp không bị thiệt.
+
 ## Vòng chơi
 
 Vào ngay → súng lục yếu → phá thùng, săn quái lấy súng xịn → đụng người → chết rơi đồ → hồi sinh sau 3 giây.
 
 Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên POC phải có sói: một người vẫn có gì để bắn.
+
+## Netcode
+
+- [x] 1. Bộ giả lập mạng và phép đo (`make bench-net`, `?net=bad`)
+- [ ] 2. Tách lớp transport, thêm WebTransport
+- [ ] 3. Gửi lặp input, bộ đệm tự co giãn, sửa sai mượt
+- [ ] 4. Snapshot theo bit + delta, riêng cho từng người
+- [ ] 5. Dự đoán bắn và bù trễ (làm cùng gameplay bắn)
 
 ## POC
 

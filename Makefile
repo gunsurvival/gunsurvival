@@ -1,5 +1,5 @@
 .PHONY: setup gen dev dev-server dev-client check lint lint-proto lint-server lint-client \
-	test test-server test-client fixtures fmt build run
+	test test-server test-client fixtures bench-net fmt build run
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
@@ -41,6 +41,12 @@ test-server:
 
 test-client:
 	cd client && bun test
+
+# Measures how the game feels on good and bad networks: the real client code
+# against the real server, through a simulated link. Takes about 25 seconds.
+bench-net:
+	cd server && go build -o bin/gunsurvival ./cmd/gunsurvival
+	cd client && bun bench/netcode.ts
 
 # Rewrites the movement results that both the server and client tests check.
 fixtures:

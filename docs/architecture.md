@@ -59,6 +59,16 @@ movement does. Do not add a separate message for it.
 
 **Randomness**: a `*rand.Rand` with a chosen seed, held by the world.
 
+## Measuring the network
+
+Changes to netcode are judged by numbers, not by feel on localhost.
+
+- `make bench-net` runs the real client code against the real server on four simulated networks, over TCP
+  and over QUIC datagrams. "Frozen" and "jumps" are the share of frames in which a walking player moved much
+  too little or too much on screen; "late" is how old the other player's position is.
+- `?net=wifi`, `?net=mobile` or `?net=bad` on the development page lets you feel the same networks. Add
+  `&link=datagram` for QUIC.
+
 ## When to change what
 
 These are left out on purpose. Each has a sign that its time has come.

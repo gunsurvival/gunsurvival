@@ -16,6 +16,7 @@
 !/server/
 
 /client/*
+!/client/bench/
 !/client/biome.json
 !/client/bun.lock
 !/client/index.html
