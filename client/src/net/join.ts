@@ -1,6 +1,11 @@
 import { create, fromBinary, type MessageInitShape, toBinary } from "@bufbuild/protobuf";
 import type { Snapshot } from "@gunsurvival/netcode";
-import { type Connection, connect, type OpenTransport } from "@gunsurvival/netcode/net";
+import {
+  type Connection,
+  type Handlers as ConnectionHandlers,
+  connect,
+  type OpenTransport,
+} from "@gunsurvival/netcode/net";
 import type { Entities } from "../game/entities";
 import type { PullRequest, Rulebook } from "../game/laws";
 import {
@@ -24,13 +29,19 @@ export type Handlers = {
   onPullRequest(request: PullRequest): void;
 };
 
-/** Takes a seat to watch from. Rejects if there is no connection. */
+const TICKET_KEY = "ticket";
+
+/**
+ * Takes a seat to watch from, or the one that this tab had until a moment ago. Rejects if
+ * there is no connection.
+ */
 export function join(
   open: OpenTransport,
   onWelcome: (connection: Connection, welcome: Welcome) => Handlers,
   onClose: () => void,
 ): Promise<Connection> {
-  return connect<Entities>(open, (connection) => {
+  const start = (connection: Connection): ConnectionHandlers<Entities> => {
+    storage()?.setItem(TICKET_KEY, connection.ticket);
     let handlers: Handlers | undefined;
     return {
       onMessage(data) {
@@ -48,7 +59,17 @@ export function join(
       onSnapshot: (snapshot) => handlers?.onSnapshot(snapshot),
       onClose,
     };
-  });
+  };
+  return connect<Entities>(open, start, storage()?.getItem(TICKET_KEY) ?? undefined);
+}
+
+/** For this tab only, so that a second one is a second player. undefined without a browser. */
+function storage(): Storage | undefined {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined; // the browser forbids it
+  }
 }
 
 /** Enters the world. */

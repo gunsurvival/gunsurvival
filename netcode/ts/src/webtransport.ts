@@ -1,4 +1,4 @@
-import type { OpenTransport, TransportHandlers } from "./transport";
+import { type OpenTransport, type TransportHandlers, withTicket } from "./transport";
 
 // A network that blocks UDP answers nothing at all, so do not wait long before falling back.
 const TIMEOUT_MS = 2500;
@@ -8,13 +8,13 @@ type Info = { port: number; path: string; certificate_hash?: string };
 
 /** @param info where the server serves Server.Info of netcode/wt */
 export function webTransport(info: URL): OpenTransport {
-  return async () => {
+  return async (ticket) => {
     if (!("WebTransport" in globalThis)) throw new Error("WebTransport: not in this browser");
     const response = await fetch(info, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) throw new Error(`WebTransport: ${info} answered ${response.status}`);
     const { port, path, certificate_hash: hash }: Info = await response.json();
 
-    const session = new WebTransport(`https://${info.hostname}:${port}${path}`, {
+    const session = new WebTransport(withTicket(new URL(`https://${info.hostname}:${port}${path}`), ticket), {
       congestionControl: "low-latency",
       ...(hash && { serverCertificateHashes: [{ algorithm: "sha-256", value: fromBase64(hash) }] }),
     });

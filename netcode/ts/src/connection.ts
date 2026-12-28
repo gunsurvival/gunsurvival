@@ -3,7 +3,7 @@ import { encodeInputs, MAX_INPUTS, type Numbered } from "./input";
 import { type Snapshot, SnapshotDecoder } from "./snapshot";
 import type { OpenTransport, Transport } from "./transport";
 
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 2;
 
 // How often a packet repeats an input that the server may have missed: enough for a
 // burst of losses. A quarter of a second later the server would drop it anyway.
@@ -13,6 +13,7 @@ const REPEATS = 8;
 type Hello = {
   version: number;
   player: number;
+  ticket?: string;
   tick_rate?: number;
   snapshot_every?: number;
   input?: Field[];
@@ -29,6 +30,8 @@ export type Handlers<Entities extends Record<string, Entity>> = {
 
 export class Connection {
   readonly player: number;
+  /** Gives the seat back to who connects with it, once, for as long as the game waits. "" if it does not. */
+  readonly ticket: string;
   /** 0 in a turn-based game. */
   readonly tickRate: number;
   readonly inputFields: Field[];
@@ -41,6 +44,7 @@ export class Connection {
     private readonly ack: () => number,
   ) {
     this.player = hello.player;
+    this.ticket = hello.ticket ?? "";
     this.tickRate = hello.tick_rate ?? 0;
     this.inputFields = hello.input ?? [];
     this.kinds = hello.entities ?? [];
@@ -82,12 +86,15 @@ export class Connection {
  * to do with everything that follows. Rejects if there is no connection.
  *
  * Entities names the kinds the server sends and their fields.
+ *
+ * @param ticket of the connection that was lost
  */
 export async function connect<Entities extends Record<string, Entity> = Record<string, never>>(
   open: OpenTransport,
   start: (connection: Connection) => Handlers<Entities>,
+  ticket?: string,
 ): Promise<Connection> {
-  const transport = await open();
+  const transport = await open(ticket);
   return new Promise((resolve, reject) => {
     let decoder: SnapshotDecoder<Entities> | undefined;
     let handlers: Handlers<Entities> | undefined;

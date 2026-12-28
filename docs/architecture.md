@@ -62,6 +62,9 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 Bullets and happenings never travel as positions. A bullet is one record of its birth, from which both sides
 compute the same flight. Both stay listed for 12 ticks after their end, so that a lost packet hides nothing.
 
+A lost connection does not cost a seat: `match` is a `netcode.Returner`, so the player stays in the world for half a
+minute, and the tab comes back to them with the ticket it keeps in `sessionStorage`.
+
 ## The rules exist once
 
 `internal/rules` is Go. The server calls it, and `make rules` compiles it with [TinyGo](https://tinygo.org) to
@@ -177,7 +180,6 @@ These are left out on purpose. Each has a sign that its time has come.
 | Not here yet | Add it when | Where it goes |
 | --- | --- | --- |
 | A grid for what is near | `World.See` shows up in a profile. It looks at everything for everybody: 60 shooting players take about 0.4 ms per tick | `game` |
-| Returning to one's seat after a lost connection | The POC is done; a turn-based game needs it from the start | `netcode`: a secret in hello, and a seat that outlives its connection |
 | A grid for collisions | Profiling shows collision checks dominate a tick | `game` |
 | Several rooms | The game has matches, or one room is full | `netcode`: pick the room before `Serve` |
 | Several server processes | One machine is full. Rooms share nothing, so each process runs its own | In front of the server |

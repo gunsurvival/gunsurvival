@@ -586,8 +586,10 @@ type Welcome struct {
 	Rulebook *Rulebook `protobuf:"bytes,3,opt,name=rulebook,proto3" json:"rulebook,omitempty"`
 	Words    *Words    `protobuf:"bytes,4,opt,name=words,proto3" json:"words,omitempty"`
 	// What a new law and taking one back cost, 0 if nobody is there to write laws.
-	LawCost       uint32 `protobuf:"varint,5,opt,name=law_cost,json=lawCost,proto3" json:"law_cost,omitempty"`
-	RevertCost    uint32 `protobuf:"varint,6,opt,name=revert_cost,json=revertCost,proto3" json:"revert_cost,omitempty"`
+	LawCost    uint32 `protobuf:"varint,5,opt,name=law_cost,json=lawCost,proto3" json:"law_cost,omitempty"`
+	RevertCost uint32 `protobuf:"varint,6,opt,name=revert_cost,json=revertCost,proto3" json:"revert_cost,omitempty"`
+	// They came back to a player who is in the world: no menu, just go on.
+	Plays         bool `protobuf:"varint,7,opt,name=plays,proto3" json:"plays,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -662,6 +664,13 @@ func (x *Welcome) GetRevertCost() uint32 {
 		return x.RevertCost
 	}
 	return 0
+}
+
+func (x *Welcome) GetPlays() bool {
+	if x != nil {
+		return x.Plays
+	}
+	return false
 }
 
 // Everyone who plays, after every change.
@@ -1591,7 +1600,7 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\aPropose\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\"\x1a\n" +
 	"\x06Revert\x12\x10\n" +
-	"\x03law\x18\x01 \x01(\rR\x03law\"\xdb\x01\n" +
+	"\x03law\x18\x01 \x01(\rR\x03law\"\xf1\x01\n" +
 	"\aWelcome\x12\x19\n" +
 	"\bmap_seed\x18\x01 \x01(\rR\amapSeed\x12\x16\n" +
 	"\x06tuning\x18\x02 \x03(\x01R\x06tuning\x124\n" +
@@ -1599,7 +1608,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x05words\x18\x04 \x01(\v2\x15.gunsurvival.v1.WordsR\x05words\x12\x19\n" +
 	"\blaw_cost\x18\x05 \x01(\rR\alawCost\x12\x1f\n" +
 	"\vrevert_cost\x18\x06 \x01(\rR\n" +
-	"revertCost\"W\n" +
+	"revertCost\x12\x14\n" +
+	"\x05plays\x18\a \x01(\bR\x05plays\"W\n" +
 	"\x06Roster\x125\n" +
 	"\aentries\x18\x01 \x03(\v2\x1b.gunsurvival.v1.RosterEntryR\aentries\x12\x16\n" +
 	"\x06leader\x18\x02 \x01(\rR\x06leader\"_\n" +

@@ -37,7 +37,12 @@ type kept struct {
 }
 
 const (
-	pointsAtFirst     = 10
+	pointsAtFirst = 10
+	// Whoever leaves and comes back as somebody new gets those again, and each law costs
+	// real money. So only so many can get them at once, and one more each minute.
+	mostGifts = 16
+	giftEvery = 60 * rules.TickRate
+
 	pointsForPlayer   = 5
 	pointsForCreature = 1
 	mostPoints        = 999
@@ -66,8 +71,28 @@ func (w *World) TakeNews() (news []News, rosterChanged bool) {
 // Join gives somebody a seat to watch from.
 func (w *World) Join(id PlayerID) {
 	if i, taken := w.find(id); !taken {
-		w.seats = slices.Insert(w.seats, i, &Seat{ID: id, Points: pointsAtFirst})
+		s := &Seat{ID: id}
+		if w.nextGift = max(w.nextGift, int(w.tick)-mostGifts*giftEvery); w.nextGift < int(w.tick) {
+			w.nextGift += giftEvery
+			s.Points = pointsAtFirst
+		}
+		w.seats = slices.Insert(w.seats, i, s)
 		w.rosterChanged = true
+	}
+}
+
+// Away is for a player who lost their connection. They stand there, for everybody to see.
+func (w *World) Away(id PlayerID) { w.status(id, "504 Gateway Timeout", 30) }
+
+// Return is for a player who has a connection again.
+func (w *World) Return(id PlayerID) {
+	w.status(id, "200 OK", 2)
+	w.rosterChanged = true // they may have forgotten who is here
+}
+
+func (w *World) status(id PlayerID, text string, seconds int) {
+	if s := w.seat(id); s != nil && w.alive(s) {
+		w.shouts = append(w.shouts, Shout{Player: id, Text: text, Ticks: seconds * rules.TickRate})
 	}
 }
 

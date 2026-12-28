@@ -4,6 +4,7 @@ package match
 
 import (
 	"fmt"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -12,6 +13,9 @@ import (
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/pull"
 )
+
+// patience is how long a player may be without a connection.
+const patience = 30 * time.Second
 
 type match struct {
 	host  netcode.Host
@@ -39,7 +43,25 @@ func newMatch(host netcode.Host, world *game.World, maintainer pull.Maintainer) 
 }
 
 func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
-	welcome := &pb.Welcome{MapSeed: m.world.Seed, Tuning: m.numbers, Rulebook: m.rulebook(), Words: wordsOf(m.world.Words())}
+	m.world.Join(game.PlayerID(p))
+	return m.welcome(p)
+}
+
+func (m *match) Leave(p netcode.PlayerID) { m.world.Leave(game.PlayerID(p)) }
+
+// match is a [netcode.Returner]: a reload or a tunnel does not cost anybody their guns.
+
+func (*match) Patience() time.Duration { return patience }
+
+func (m *match) Away(p netcode.PlayerID) { m.world.Away(game.PlayerID(p)) }
+
+func (m *match) Return(p netcode.PlayerID) ([]byte, error) {
+	m.world.Return(game.PlayerID(p))
+	return m.welcome(p)
+}
+
+func (m *match) welcome(p netcode.PlayerID) ([]byte, error) {
+	welcome := &pb.Welcome{MapSeed: m.world.Seed, Tuning: m.numbers, Rulebook: m.rulebook(), Words: wordsOf(m.world.Words()), Plays: m.world.NameOf(game.PlayerID(p)) != ""}
 	if m.desk.Staffed() {
 		welcome.LawCost, welcome.RevertCost = lawCost, revertCost
 	}
@@ -47,11 +69,8 @@ func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("encode welcome: %w", err)
 	}
-	m.world.Join(game.PlayerID(p))
 	return data, nil
 }
-
-func (m *match) Leave(p netcode.PlayerID) { m.world.Leave(game.PlayerID(p)) }
 
 // Receive ignores what it does not understand.
 func (m *match) Receive(p netcode.PlayerID, data []byte) {

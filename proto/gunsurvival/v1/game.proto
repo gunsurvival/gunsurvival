@@ -53,6 +53,8 @@ message Welcome {
   // What a new law and taking one back cost, 0 if nobody is there to write laws.
   uint32 law_cost = 5;
   uint32 revert_cost = 6;
+  // They came back to a player who is in the world: no menu, just go on.
+  bool plays = 7;
 }
 
 // Everyone who plays, after every change.

@@ -7,7 +7,7 @@ import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
 import { trackControls, turned } from "./input/controls";
 import { join, play, propose, revert } from "./net/join";
-import { openTransport } from "./net/open-transport";
+import { isServerUp, openTransport } from "./net/open-transport";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
 import { noServer } from "./ui/no-server";
@@ -39,7 +39,7 @@ let ui: Ui | undefined;
 try {
   await join(
     openTransport(new URL(location.href), import.meta.env.DEV),
-    (connection, { mapSeed, tuning, rulebook, words, lawCost, revertCost }) => {
+    (connection, { mapSeed, tuning, rulebook, words, lawCost, revertCost, plays }) => {
       const rules = new Rules(rulesModule, mapSeed);
       const laws = new Laws(rules, tuning);
       if (rulebook) laws.update(rulebook);
@@ -58,7 +58,7 @@ try {
       });
       ui = screen;
       document.body.append(screen.root);
-      screen.start();
+      screen.start(plays);
 
       app.ticker.add(({ deltaMS }) => {
         const frame = match.frame(performance.now(), isTurned(laws.screen) ? onTurnedScreen : controls);
@@ -107,7 +107,7 @@ function giveUp(joined: boolean) {
   app.ticker.stop();
   ui?.root.remove();
   document.body.classList.remove("crosshair");
-  document.body.append(noServer(joined));
+  document.body.append(noServer(joined, isServerUp));
 }
 
 function isTurned({ turn, flip }: Laws["screen"]) {

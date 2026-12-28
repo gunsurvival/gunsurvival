@@ -73,7 +73,7 @@ func Listen(ctx context.Context, addr string, certificate *tls.Certificate, r *n
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		serve(session, r, log.With("transport", "webtransport"))
+		serve(session, r, req.URL.Query().Get(netcode.TicketParameter), log.With("transport", "webtransport"))
 	})
 	return s, nil
 }
@@ -124,7 +124,7 @@ func sameHost(req *http.Request) bool {
 	return origin.Hostname() == host
 }
 
-func serve(session *webtransport.Session, r *netcode.Room, log *slog.Logger) {
+func serve(session *webtransport.Session, r *netcode.Room, ticket string, log *slog.Logger) {
 	ctx := session.Context()
 	defer func() { _ = session.CloseWithError(0, "") }()
 	stream, err := session.OpenStreamSync(ctx)
@@ -135,7 +135,7 @@ func serve(session *webtransport.Session, r *netcode.Room, log *slog.Logger) {
 	c := &conn{session: session, stream: stream, frames: make(chan netcode.Frame), failed: make(chan error, 2)}
 	go c.readMessages(ctx)
 	go c.readPackets(ctx)
-	netcode.Serve(ctx, c, r, log)
+	netcode.Serve(ctx, c, r, ticket, log)
 }
 
 // conn sends messages on one stream, each after its length, and packets as datagrams.

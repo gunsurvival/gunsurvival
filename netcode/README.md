@@ -32,6 +32,10 @@ netcode.Realtime{
 Start `room.Run(ctx)`, and add package `wt` for WebTransport. `wt.Listen` makes its own certificate when it is
 given none; serve its `Info` where the page can fetch it.
 
+A game that also is a `Returner` keeps the seats of players who lost their connection, for as long as it wants.
+Give `connect` the `ticket` of the connection before, and the player is who they were: after a reload too, if the
+page keeps it in `sessionStorage`. Each ticket works once.
+
 ## Browser
 
 `@gunsurvival/netcode/net` connects; `@gunsurvival/netcode` has `Prediction` and `Timeline`.
@@ -61,8 +65,7 @@ const connection = await connect(firstThatWorks(webTransport(infoUrl), webSocket
 
 ## Not there yet
 
-- Returning to a seat after a lost connection. A player who reconnects is a new one, which hurts turn-based
-  games on phones the most.
+- Several rooms behind one address: every server process has as many rooms as you give handlers to.
 
 ## License
 

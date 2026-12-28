@@ -92,7 +92,8 @@ export class Menu {
     );
   }
 
-  private leave() {
+  /** Lets the player into the match. */
+  leave() {
     window.removeEventListener("pointermove", this.look);
     this.name.blur();
     this.root.classList.add("leaving");

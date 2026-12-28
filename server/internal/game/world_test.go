@@ -409,3 +409,27 @@ func BenchmarkTick(b *testing.B) {
 		}
 	}
 }
+
+func TestPointsForNewPlayersRunOut(t *testing.T) {
+	t.Parallel()
+	w := NewWorld(0)
+	rich := func(from, to PlayerID) (n int) {
+		for id := from; id < to; id++ {
+			w.Join(id)
+			if w.seat(id).Points > 0 {
+				n++
+			}
+			w.Leave(id)
+		}
+		return n
+	}
+	if n := rich(1, 100); n != mostGifts {
+		t.Fatalf("%d of them got points, want %d", n, mostGifts)
+	}
+	for range giftEvery {
+		w.Step()
+	}
+	if n := rich(100, 200); n != 1 {
+		t.Fatalf("%d got points a minute later", n)
+	}
+}

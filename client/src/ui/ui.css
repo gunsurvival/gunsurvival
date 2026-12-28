@@ -701,6 +701,11 @@ canvas {
   }
 }
 
+/* What happens to everybody matters to the dead too, but not on top of their verdict. */
+.death:not([hidden]) + div > .banner {
+  top: 58%;
+}
+
 /* ---- Laws ---- */
 
 .laws {

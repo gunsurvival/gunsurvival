@@ -13,7 +13,7 @@ import (
 const MaxMessageBytes = 16 << 10
 
 // protocolVersion changes with the format of anything the library itself sends.
-const protocolVersion = 1
+const protocolVersion = 2
 
 // Conn is a connection to a client. The packages ws and wt make them. Read is called from
 // one goroutine and the Send methods from another.
@@ -37,14 +37,15 @@ type Frame struct {
 type hello struct {
 	Version       int      `json:"version"`
 	Player        PlayerID `json:"player"`
+	Ticket        string   `json:"ticket,omitempty"`
 	TickRate      int      `json:"tick_rate,omitempty"`
 	SnapshotEvery int      `json:"snapshot_every,omitempty"`
 	Input         []Field  `json:"input,omitempty"`
 	Entities      []Kind   `json:"entities,omitempty"`
 }
 
-func (r *Room) hello(p PlayerID) ([]byte, error) {
-	h := hello{Version: protocolVersion, Player: p}
+func (r *Room) hello(s *seat) ([]byte, error) {
+	h := hello{Version: protocolVersion, Player: s.player, Ticket: s.ticket}
 	if rt := r.realtime; rt != nil {
 		h.TickRate, h.SnapshotEvery, h.Input, h.Entities = rt.TickRate, rt.SnapshotEvery, rt.Input, rt.Entities
 	}
@@ -55,14 +56,20 @@ func (r *Room) hello(p PlayerID) ([]byte, error) {
 	return data, nil
 }
 
+// TicketParameter is where in the address of a connection the client puts its ticket.
+const TicketParameter = "ticket"
+
 // Serve seats the client in r until the connection ends or the client breaks the protocol.
-func Serve(ctx context.Context, conn Conn, r *Room, log *slog.Logger) {
-	s, err := r.join()
+//
+// @param ticket brings the client back to the seat it had, if the game is a [Returner] and
+// still waits. Otherwise it gets a new one.
+func Serve(ctx context.Context, conn Conn, r *Room, ticket string, log *slog.Logger) {
+	s, err := r.join(ticket)
 	if err != nil {
 		log.WarnContext(ctx, "player refused", "err", err)
 		return
 	}
-	defer r.leave(s)
+	defer r.disconnect(s)
 	log = log.With("player", s.player)
 	log.InfoContext(ctx, "player joined")
 
@@ -107,6 +114,8 @@ func write(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32) error {
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-s.taken:
+			return errors.New("they came back on another connection")
 		case message, ok := <-s.messages:
 			if !ok {
 				return errors.New("client is too slow")

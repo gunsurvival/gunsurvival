@@ -3,6 +3,7 @@ package netcode
 import (
 	"cmp"
 	"context"
+	"crypto/rand"
 	"fmt"
 	"slices"
 	"sync"
@@ -22,6 +23,20 @@ type Game interface {
 	// Receive handles a message from a player: a move in a turn-based game. Messages arrive
 	// for certain and in order. They come from an untrusted client.
 	Receive(p PlayerID, message []byte)
+}
+
+// Returner is a game that keeps the seats of players who lost their connection. Who comes
+// back in time is the same player as before.
+type Returner interface {
+	Game
+	// Patience is how long a seat waits. After that, Leave is called.
+	Patience() time.Duration
+	// Away tells that a player has no connection now.
+	Away(p PlayerID)
+	// Return is called instead of Join. The client may have forgotten everything, so it gets
+	// the same welcome. Away may not have been called: a reloaded page can be faster than
+	// the end of its old connection.
+	Return(p PlayerID) (welcome []byte, err error)
 }
 
 // Host is what a game can do to its room. Send and Broadcast may only be called while
@@ -78,6 +93,12 @@ type Room struct {
 
 type seat struct {
 	player PlayerID
+	// ticket brings the player back to this seat, once. "" if the game waits for nobody.
+	ticket string
+	// away seats have no connection.
+	away bool
+	// taken is closed when the player came back on another connection.
+	taken  chan struct{}
 	inputs inputBuffer
 	// messages is closed when the client is too slow to take them.
 	messages chan []byte
@@ -133,6 +154,9 @@ func (r *Room) step() {
 	}
 
 	for _, s := range r.seats {
+		if s.away {
+			continue
+		}
 		snapshot := newSnapshot(r.realtime.Entities, r.tick)
 		r.sim.Capture(s.player, snapshot)
 		snapshot.sort()
@@ -153,36 +177,75 @@ func (r *Room) behind(in input) int {
 	return int(r.tick - in.saw)
 }
 
-func (r *Room) join() (*seat, error) {
+// join seats a new player, or one who comes back with a ticket.
+func (r *Room) join(ticket string) (*seat, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.nextID++
+	returner, returns := r.game.(Returner)
+	place := -1
+	if returns && ticket != "" {
+		place = slices.IndexFunc(r.seats, func(s *seat) bool { return s.ticket == ticket })
+	}
 	s := &seat{
-		player:    r.nextID,
+		taken:     make(chan struct{}),
 		messages:  make(chan []byte, maxWaitingMessages),
 		snapshots: make(chan *Snapshot, 1),
 	}
 	if r.realtime != nil {
 		s.inputs.second = r.realtime.TickRate
 	}
-	hello, err := r.hello(s.player)
+	if returns {
+		s.ticket = rand.Text()
+	}
+	enter := r.game.Join
+	if place >= 0 {
+		s.player, enter = r.seats[place].player, returner.Return
+	} else {
+		r.nextID++
+		s.player = r.nextID
+	}
+	hello, err := r.hello(s)
 	if err != nil {
 		return nil, err
 	}
 	s.messages <- hello
-	welcome, err := r.game.Join(s.player)
+	welcome, err := enter(s.player)
 	if err != nil {
 		return nil, fmt.Errorf("join: %w", err)
 	}
 	s.messages <- welcome
-	r.seats = append(r.seats, s)
+	if place >= 0 {
+		close(r.seats[place].taken)
+		r.seats[place] = s
+	} else {
+		r.seats = append(r.seats, s)
+	}
 	return s, nil
 }
 
-func (r *Room) leave(s *seat) {
+// disconnect is the end of a connection: of the seat too, unless the game waits.
+func (r *Room) disconnect(s *seat) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if i, ok := r.find(s.player); ok {
+	if i, ok := r.find(s.player); !ok || r.seats[i] != s {
+		return // they are back already
+	}
+	returner, ok := r.game.(Returner)
+	if !ok {
+		r.leave(s)
+		return
+	}
+	s.away = true
+	returner.Away(s.player)
+	time.AfterFunc(returner.Patience(), func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		r.leave(s)
+	})
+}
+
+func (r *Room) leave(s *seat) {
+	if i, ok := r.find(s.player); ok && r.seats[i] == s {
 		r.seats = slices.Delete(r.seats, i, i+1)
 		r.game.Leave(s.player)
 	}
@@ -224,7 +287,7 @@ func (r *Room) Do(f func()) {
 }
 
 func (s *seat) send(message []byte) {
-	if s.overflow {
+	if s.overflow || s.away {
 		return
 	}
 	select {

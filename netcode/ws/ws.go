@@ -33,7 +33,7 @@ func Handler(r *netcode.Room, log *slog.Logger) http.Handler {
 			return
 		}
 		c.SetReadLimit(netcode.MaxMessageBytes + 1)
-		netcode.Serve(req.Context(), conn{c}, r, log.With("transport", "websocket"))
+		netcode.Serve(req.Context(), conn{c}, r, req.URL.Query().Get(netcode.TicketParameter), log.With("transport", "websocket"))
 		_ = c.Close(websocket.StatusNormalClosure, "")
 	})
 }

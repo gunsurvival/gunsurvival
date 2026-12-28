@@ -81,8 +81,8 @@ export class Ui {
       el("div.left-column", {}, this.board.root, this.desk.summary, this.desk.progress),
       this.feed.root,
       this.hud,
-      this.banner.root,
       this.death.root,
+      this.banner.root,
       this.desk.dialog,
       this.menu.root,
     );
@@ -90,9 +90,16 @@ export class Ui {
     this.desk.showLaws();
   }
 
-  /** Once it is on the page. */
-  start() {
-    this.menu.focus();
+  /**
+   * Once it is on the page.
+   *
+   * @param plays whether the player is in the match already, after a lost connection
+   */
+  start(plays: boolean) {
+    if (plays) {
+      document.body.classList.add("crosshair");
+      this.menu.leave();
+    } else this.menu.focus();
   }
 
   draw(frame: Frame) {

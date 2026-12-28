@@ -1,8 +1,20 @@
 import { el } from "./dom";
 import "./ui.css";
 
-/** Instead of everything else. */
-export function noServer(joined: boolean): HTMLElement {
+const RETRY_MS = 1500;
+
+/**
+ * Instead of everything else.
+ *
+ * @param isUp whether the server answers again
+ */
+export function noServer(joined: boolean, isUp: () => Promise<boolean>): HTMLElement {
+  // The seat waits for a while, so most players are back before they have read this.
+  const retrying = setInterval(async () => {
+    if (!(await isUp())) return;
+    clearInterval(retrying);
+    location.reload();
+  }, RETRY_MS);
   const retry = el("button.button", { type: "button" }, el("span", {}, "Try again"));
   retry.addEventListener("click", () => location.reload());
   return el(

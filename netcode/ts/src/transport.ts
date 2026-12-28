@@ -19,16 +19,27 @@ export interface Transport {
   close(): void;
 }
 
-/** Resolves once connected. */
-export type OpenTransport = () => Promise<Transport>;
+/**
+ * Resolves once connected.
+ *
+ * @param ticket from {@link Connection.ticket} of the connection before
+ */
+export type OpenTransport = (ticket?: string) => Promise<Transport>;
+
+/** The address with the ticket in it: TicketParameter in netcode/session.go. */
+export function withTicket(address: URL, ticket: string | undefined): URL {
+  const url = new URL(address);
+  if (ticket) url.searchParams.set("ticket", ticket);
+  return url;
+}
 
 /** Tries each in turn: the best one first. */
 export function firstThatWorks(...options: OpenTransport[]): OpenTransport {
-  return async () => {
+  return async (ticket) => {
     const errors: unknown[] = [];
     for (const open of options) {
       try {
-        return await open();
+        return await open(ticket);
       } catch (error) {
         errors.push(error);
       }

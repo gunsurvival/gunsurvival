@@ -1,13 +1,13 @@
-import type { OpenTransport } from "./transport";
+import { type OpenTransport, withTicket } from "./transport";
 
 // The first byte of every frame: netcode/ws.
 const MESSAGE_FRAME = 0;
 const PACKET_FRAME = 1;
 
 export function webSocket(url: URL): OpenTransport {
-  return () =>
+  return (ticket) =>
     new Promise((resolve, reject) => {
-      const socket = new WebSocket(url);
+      const socket = new WebSocket(withTicket(url, ticket));
       socket.binaryType = "arraybuffer";
       const traffic = { sent: 0, received: 0 };
       const send = (kind: number, data: Uint8Array) => {

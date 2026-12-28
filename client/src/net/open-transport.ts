@@ -25,3 +25,8 @@ export function openTransport(page: URL, development: boolean): OpenTransport {
   const profile = Object.entries(networkProfiles).find(([name]) => name === query.get("net"))?.[1];
   return profile ? simulateNetwork(open, profile, query.get("link") === "stream" ? "stream" : "datagram") : open;
 }
+
+export async function isServerUp(): Promise<boolean> {
+  const answer = await fetch("/transport", { cache: "no-store" }).catch(() => undefined);
+  return answer?.ok ?? false;
+}
