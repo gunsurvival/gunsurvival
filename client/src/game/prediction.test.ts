@@ -16,17 +16,26 @@ test("a correct prediction does not move when the server confirms it", () => {
   prediction.advance(100, right);
   prediction.advance(200, right);
   const before = prediction.position(250);
-  prediction.reconcile({ x: 110, y: 100, inputSeq: 1 });
+  prediction.reconcile({ x: 110, y: 100 }, 1, 250);
   expect(prediction.position(250)).toEqual(before);
-  prediction.reconcile({ x: 130, y: 100, inputSeq: 3 });
+  prediction.reconcile({ x: 130, y: 100 }, 3, 250);
   expect(prediction.position(250)).toEqual(before);
 });
 
-test("replays unconfirmed inputs from where the server put the player", () => {
+test("slides to where the server put the player, with unconfirmed inputs replayed", () => {
   const prediction = new Prediction(rules, { x: 100, y: 100 }, 0);
   prediction.advance(100, right);
-  prediction.reconcile({ x: 500, y: 100, inputSeq: 1 });
-  expect(prediction.position(200).x).toBeCloseTo(510);
+  prediction.reconcile({ x: 90, y: 100 }, 1, 200);
+  expect(prediction.position(200).x).toBeCloseTo(120);
+  expect(prediction.position(220).x).toBeLessThan(115);
+  expect(prediction.position(500).x).toBeCloseTo(100, 1);
+});
+
+test("jumps when the server moved the player far away", () => {
+  const prediction = new Prediction(rules, { x: 100, y: 100 }, 0);
+  prediction.advance(100, right);
+  prediction.reconcile({ x: 700, y: 100 }, 2, 200);
+  expect(prediction.position(200).x).toBeCloseTo(700, -1);
 });
 
 test("drops the ticks missed while the tab was hidden", () => {

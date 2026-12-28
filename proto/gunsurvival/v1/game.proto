@@ -4,30 +4,11 @@ package gunsurvival.v1;
 
 option go_package = "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1";
 
-// Every WebSocket binary frame from the client is one ClientMessage.
-message ClientMessage {
-  oneof payload {
-    Input input = 1;
-  }
-}
-
-// What the player did during one tick. The client sends one per tick and moves
-// its own player at once, without waiting for the server.
-message Input {
-  // Movement direction. Longer than 1 is shortened to 1.
-  float move_x = 1;
-  float move_y = 2;
-  // Radians, 0 points along +x, y grows downwards.
-  float aim = 3;
-  // Counts up by one per input.
-  uint32 seq = 4;
-}
-
-// Every WebSocket binary frame from the server is one ServerMessage.
+// Messages that are rare and must arrive. Snapshots and inputs are not here: they
+// have their own format in server/internal/protocol.
 message ServerMessage {
   oneof payload {
     Welcome welcome = 1;
-    Snapshot snapshot = 2;
   }
 }
 
@@ -40,19 +21,4 @@ message Welcome {
   // The client moves its own player by the same rules as the server.
   float player_speed = 5;
   float player_radius = 6;
-}
-
-// The full state of the world, sent every few ticks.
-message Snapshot {
-  uint32 tick = 1;
-  repeated Player players = 2;
-}
-
-message Player {
-  uint32 id = 1;
-  float x = 2;
-  float y = 3;
-  float aim = 4;
-  // The last input of this player that x and y include.
-  uint32 input_seq = 5;
 }

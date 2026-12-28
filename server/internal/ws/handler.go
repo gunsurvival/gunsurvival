@@ -1,4 +1,6 @@
-// Package ws connects WebSocket clients to a room.
+// Package ws carries sessions over WebSocket, for clients that cannot use
+// WebTransport. Everything arrives in order, so one lost packet delays all that
+// follow.
 package ws
 
 import (
@@ -12,80 +14,53 @@ import (
 
 	"github.com/gunsurvival/gunsurvival/server/internal/protocol"
 	"github.com/gunsurvival/gunsurvival/server/internal/room"
+	"github.com/gunsurvival/gunsurvival/server/internal/session"
 )
 
 const writeTimeout = 5 * time.Second
 
+// The first byte of a frame to the client tells what follows.
+const (
+	messageFrame = 0
+	packetFrame  = 1
+)
+
 // Handler seats each connection in r. Cross-origin pages are refused.
 func Handler(r *room.Room, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		conn, err := websocket.Accept(w, req, nil)
+		c, err := websocket.Accept(w, req, nil)
 		if err != nil {
 			log.WarnContext(req.Context(), "websocket refused", "err", err) // Accept already replied
 			return
 		}
-		defer func() { _ = conn.CloseNow() }()
-		conn.SetReadLimit(protocol.MaxClientMessageBytes)
-
-		client := r.Join()
-		defer client.Leave()
-		log.InfoContext(req.Context(), "player joined", "id", client.ID)
-
-		ctx, cancel := context.WithCancel(req.Context())
-		defer cancel()
-		go func() {
-			defer cancel()
-			if werr := write(ctx, conn, client); werr != nil && ctx.Err() == nil {
-				log.WarnContext(ctx, "write failed", "id", client.ID, "err", werr)
-			}
-		}()
-		err = read(ctx, conn, client)
-		log.InfoContext(req.Context(), "player left", "id", client.ID, "reason", err)
+		c.SetReadLimit(protocol.MaxClientPacketBytes)
+		session.Serve(req.Context(), conn{c}, r, log.With("transport", "websocket"))
+		_ = c.Close(websocket.StatusNormalClosure, "")
 	})
 }
 
-// read returns when the connection ends or the client breaks the protocol.
-func read(ctx context.Context, conn *websocket.Conn, client *room.Client) error {
-	for {
-		_, data, err := conn.Read(ctx)
-		if err != nil {
-			return fmt.Errorf("read: %w", err)
-		}
-		in, ok, err := protocol.DecodeInput(data)
-		if err != nil {
-			_ = conn.Close(websocket.StatusInvalidFramePayloadData, "malformed message")
-			return err
-		}
-		if ok {
-			client.ApplyInput(in)
-		}
-	}
-}
+type conn struct{ ws *websocket.Conn }
 
-func write(ctx context.Context, conn *websocket.Conn, client *room.Client) error {
-	welcome, err := protocol.EncodeWelcome(client.ID)
+func (c conn) ReadPacket(ctx context.Context) ([]byte, error) {
+	_, data, err := c.ws.Read(ctx)
 	if err != nil {
-		return err
+		return nil, fmt.Errorf("read: %w", err)
 	}
-	if err := send(ctx, conn, welcome); err != nil {
-		return err
-	}
-	for {
-		select {
-		case <-ctx.Done():
-			return nil
-		case data := <-client.Snapshots():
-			if err := send(ctx, conn, data); err != nil {
-				return err
-			}
-		}
-	}
+	return data, nil
 }
 
-func send(ctx context.Context, conn *websocket.Conn, data []byte) error {
+func (c conn) SendMessage(ctx context.Context, data []byte) error {
+	return c.send(ctx, messageFrame, data)
+}
+
+func (c conn) SendPacket(ctx context.Context, data []byte) error {
+	return c.send(ctx, packetFrame, data)
+}
+
+func (c conn) send(ctx context.Context, kind byte, data []byte) error {
 	ctx, cancel := context.WithTimeout(ctx, writeTimeout)
 	defer cancel()
-	if err := conn.Write(ctx, websocket.MessageBinary, data); err != nil {
+	if err := c.ws.Write(ctx, websocket.MessageBinary, append([]byte{kind}, data...)); err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
 	return nil

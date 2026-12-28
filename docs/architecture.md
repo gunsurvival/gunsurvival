@@ -67,7 +67,7 @@ Changes to netcode are judged by numbers, not by feel on localhost.
   and over QUIC datagrams. "Frozen" and "jumps" are the share of frames in which a walking player moved much
   too little or too much on screen; "late" is how old the other player's position is.
 - `?net=wifi`, `?net=mobile` or `?net=bad` on the development page lets you feel the same networks. Add
-  `&link=datagram` for QUIC.
+  `&link=stream` for TCP instead of QUIC.
 
 ## When to change what
 

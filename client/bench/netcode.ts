@@ -5,6 +5,8 @@ import { Match } from "../src/game/match";
 import type { Input } from "../src/game/move";
 import { connect } from "../src/net/connection";
 import { type LinkKind, type NetworkProfile, networkProfiles } from "../src/net/simulated-link";
+import { simulateNetwork } from "../src/net/simulated-transport";
+import { webSocket } from "../src/net/websocket";
 
 const PORT = 8790;
 const WARM_UP_MS = 3000;
@@ -13,41 +15,35 @@ const FRAME_MS = 1000 / 60;
 const LAP_MS = 8000;
 
 type Position = { x: number; y: number };
-type Player = Awaited<ReturnType<typeof join>>;
 
 const url = new URL(`ws://localhost:${PORT}/ws`);
 const angle = () => (performance.now() / LAP_MS) * 2 * Math.PI;
 const circling = (): Input => ({ moveX: Math.cos(angle()), moveY: Math.sin(angle()), aim: 0 });
 const standing = (): Input => ({ moveX: 0, moveY: 0, aim: 0 });
 
-function join(profile: NetworkProfile, kind: LinkKind, read: () => Input) {
-  return new Promise<{ id: number; speed: number; frame(): Map<number, Position>; close(): void; traffic: Traffic }>(
-    (resolve, reject) => {
-      const connection = connect(
-        { url, simulate: { profile, kind } },
-        {
-          onWelcome(welcome) {
-            const match = new Match(welcome.playerId, welcome);
-            resolve({
-              id: welcome.playerId,
-              speed: welcome.playerSpeed,
-              traffic: connection.traffic,
-              close: connection.close,
-              frame() {
-                const { inputs, players } = match.frame(performance.now(), read);
-                for (const input of inputs) connection.sendInput(input);
-                return new Map(players.map((p) => [p.id, p]));
-              },
-            });
-            return (snapshot) => match.receive(snapshot, performance.now());
-          },
-          onClose: () => reject(new Error("connection closed")),
-        },
-      );
+async function join(profile: NetworkProfile, kind: LinkKind, read: () => Input) {
+  const ready = Promise.withResolvers<{ match: Match; speed: number }>();
+  const connection = await connect(simulateNetwork(webSocket(url), profile, kind), {
+    onWelcome(welcome) {
+      const match = new Match(welcome.playerId, welcome);
+      ready.resolve({ match, speed: welcome.playerSpeed });
+      return (snapshot) => match.receive(snapshot, performance.now());
     },
-  );
+    onClose() {},
+  });
+  const { match, speed } = await ready.promise;
+  return {
+    id: match.selfId,
+    speed,
+    traffic: connection.traffic,
+    close: connection.close,
+    frame() {
+      const { inputs, players } = match.frame(performance.now(), read);
+      connection.sendInputs(inputs);
+      return new Map<number, Position>(players.map((p) => [p.id, p]));
+    },
+  };
 }
-type Traffic = { sentBytes: number; receivedBytes: number };
 
 /** Speed on screen, frame by frame, compared with the speed the walker really has. */
 class Smoothness {
@@ -76,15 +72,12 @@ class Smoothness {
 }
 
 async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
-  const [walker, watcher]: [Player, Player] = await Promise.all([
-    join(profile, kind, circling),
-    join(profile, kind, standing),
-  ]);
+  const [walker, watcher] = await Promise.all([join(profile, kind, circling), join(profile, kind, standing)]);
   const own = new Smoothness(walker.speed);
   const other = new Smoothness(walker.speed);
   const trail: (Position & { at: number })[] = [];
   const delays: number[] = [];
-  let before: Traffic | undefined;
+  let before: { sent: number; received: number } | undefined;
 
   const start = performance.now();
   await new Promise<void>((resolve) => {
@@ -94,7 +87,7 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
       const seen = watcher.frame().get(walker.id);
       if (real) trail.push({ ...real, at: now });
       if (now - start < WARM_UP_MS) return;
-      before ??= { sentBytes: walker.traffic.sentBytes, receivedBytes: watcher.traffic.receivedBytes };
+      before ??= { sent: walker.traffic.sent, received: watcher.traffic.received };
       own.add(real, now);
       other.add(seen, now);
       if (seen) delays.push(now - nearest(trail.slice(-120), seen).at);
@@ -114,8 +107,8 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind) {
     ...own.row("own"),
     ...other.row("other"),
     "other is late": `${Math.round(delays[Math.floor(delays.length / 2)] ?? Number.NaN)} ms`,
-    down: perSecond(watcher.traffic.receivedBytes - (before?.receivedBytes ?? 0)),
-    up: perSecond(walker.traffic.sentBytes - (before?.sentBytes ?? 0)),
+    down: perSecond(watcher.traffic.received - (before?.received ?? 0)),
+    up: perSecond(walker.traffic.sent - (before?.sent ?? 0)),
   };
 }
 

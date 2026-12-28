@@ -28,9 +28,7 @@ func (w *World) Players() []*Player { return w.players }
 
 func (w *World) AddPlayer() PlayerID {
 	w.nextID++
-	w.players = append(w.players, &Player{
-		ID: w.nextID, X: Width / 2, Y: Height / 2, savedMoves: maxSavedMoves,
-	})
+	w.players = append(w.players, &Player{ID: w.nextID, X: Width / 2, Y: Height / 2})
 	return w.nextID
 }
 
@@ -40,14 +38,13 @@ func (w *World) RemovePlayer(id PlayerID) {
 	}
 }
 
-// ApplyInput moves the player by one tick. A player moves only through inputs,
-// never between them, so a client that replays its inputs gets the same result.
-//
-// Inputs come from untrusted clients: non-finite numbers are ignored and the
-// movement vector is capped at length 1.
-func (w *World) ApplyInput(id PlayerID, in Input) {
-	if i, ok := w.find(id); ok && in.valid() {
-		w.players[i].apply(in)
+// QueueInput adds what the player did in one tick. A player moves only through
+// inputs, never between them, so a client that replays its inputs gets the same
+// result. Inputs come from untrusted clients: non-finite numbers are ignored and
+// the movement vector is capped at length 1.
+func (w *World) QueueInput(id PlayerID, in Input) {
+	if i, ok := w.find(id); ok {
+		w.players[i].inputs.add(in)
 	}
 }
 
@@ -55,7 +52,7 @@ func (w *World) ApplyInput(id PlayerID, in Input) {
 func (w *World) Step() {
 	w.tick++
 	for _, p := range w.players {
-		p.savedMoves = min(p.savedMoves+1, maxSavedMoves)
+		p.step()
 	}
 }
 

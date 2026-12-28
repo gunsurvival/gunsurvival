@@ -48,9 +48,10 @@ bench-net:
 	cd server && go build -o bin/gunsurvival ./cmd/gunsurvival
 	cd client && bun bench/netcode.ts
 
-# Rewrites the movement results that both the server and client tests check.
+# Rewrites the test data that both the server and client tests check.
 fixtures:
-	cd server && go test ./internal/game -run Fixture -update
+	cd server && go test ./internal/game ./internal/protocol -run Fixture -update
+	cd client && UPDATE_FIXTURES=1 bun test wire
 
 fmt:
 	cd proto && ../client/node_modules/.bin/buf format -w

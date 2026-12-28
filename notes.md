@@ -24,8 +24,8 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 
 - [x] 1. Bộ giả lập mạng và phép đo (`make bench-net`, `?net=bad`)
 - [ ] 2. Tách lớp transport, thêm WebTransport
-- [ ] 3. Gửi lặp input, bộ đệm tự co giãn, sửa sai mượt
-- [ ] 4. Snapshot theo bit + delta, riêng cho từng người
+- [x] 3. Gửi lặp input, bộ đệm tự co giãn, sửa sai mượt
+- [x] 4. Snapshot theo bit + delta
 - [ ] 5. Dự đoán bắn và bù trễ (làm cùng gameplay bắn)
 
 ## POC

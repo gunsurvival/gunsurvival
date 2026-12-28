@@ -2,7 +2,7 @@ import type { Input, Rules } from "./move";
 import { type NumberedInput, Prediction } from "./prediction";
 import { type Pose, Timeline } from "./timeline";
 
-type Snapshot = { tick: number; players: (Pose & { inputSeq: number })[] };
+type Snapshot = { tick: number; inputSeq: number; players: Pose[] };
 
 /** The world as this player sees it: their own character right now, everyone else slightly in the past. */
 export class Match {
@@ -21,7 +21,7 @@ export class Match {
     const own = snapshot.players.find((p) => p.id === this.selfId);
     if (!own) return;
     this.self ??= new Prediction(this.rules, own, now);
-    this.self.reconcile(own);
+    this.self.reconcile(own, snapshot.inputSeq, now);
   }
 
   /** Call once per drawn frame. Returns what to send and what to draw. */

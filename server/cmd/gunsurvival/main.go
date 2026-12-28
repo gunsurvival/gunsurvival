@@ -40,17 +40,13 @@ func run(log *slog.Logger, addr, static string) error {
 	}
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
-	failed := make(chan error, 2)
+	failed := make(chan error, 1)
 	go func() {
 		if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 			failed <- err
 		}
 	}()
-	go func() {
-		if err := r.Run(ctx); err != nil {
-			failed <- err
-		}
-	}()
+	go r.Run(ctx)
 	log.Info("listening", "addr", addr)
 
 	select {

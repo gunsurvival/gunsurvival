@@ -148,6 +148,29 @@ linters:
             - github.com/coder/websocket
             - github.com/gunsurvival/gunsurvival/server/internal/protocol
             - github.com/gunsurvival/gunsurvival/server/internal/room
+            - github.com/gunsurvival/gunsurvival/server/internal/session
+        session-knows-no-transport:
+          list-mode: strict
+          files:
+            - "**/internal/session/**/*.go"
+            - "**/internal/session/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/protocol
+            - github.com/gunsurvival/gunsurvival/server/internal/room
+        wt-does-not-touch-the-game:
+          list-mode: strict
+          files:
+            - "**/internal/wt/**/*.go"
+            - "**/internal/wt/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/quic-go
+            - github.com/gunsurvival/gunsurvival/server/internal/protocol
+            - github.com/gunsurvival/gunsurvival/server/internal/room
+            - github.com/gunsurvival/gunsurvival/server/internal/session
         cmd-only-wires-packages:
           list-mode: strict
           files:
@@ -157,6 +180,7 @@ linters:
             - $gostd
             - github.com/gunsurvival/gunsurvival/server/internal/room
             - github.com/gunsurvival/gunsurvival/server/internal/ws
+            - github.com/gunsurvival/gunsurvival/server/internal/wt
         new-package-needs-its-own-rule-in-golangci-yml:
           list-mode: strict
           files:
@@ -170,6 +194,10 @@ linters:
             - "!**/internal/room/*.go"
             - "!**/internal/room/**/*.go"
             - "!**/internal/ws/*.go"
+            - "!**/internal/session/*.go"
+            - "!**/internal/session/**/*.go"
+            - "!**/internal/wt/*.go"
+            - "!**/internal/wt/**/*.go"
             - "!**/internal/ws/**/*.go"
           allow:
             - errors$
@@ -177,6 +205,7 @@ linters:
           files:
             - "**/internal/protocol/*.go"
             - "**/internal/room/*.go"
+            - "**/internal/session/*.go"
             - "!$test"
           deny:
             - pkg: net
@@ -261,6 +290,9 @@ linters:
         - -ST1016
         - -QF1008
     wrapcheck:
+      # A transport's errors already say what failed.
+      ignore-interface-regexps:
+        - session\.Conn
       # Its errors already say what failed.
       ignore-package-globs:
         - github.com/gunsurvival/gunsurvival/server/internal/protocol
@@ -278,6 +310,7 @@ linters:
           - errcheck
           - goconst
           - gosec
+          - musttag
           - wrapcheck
 
 formatters:

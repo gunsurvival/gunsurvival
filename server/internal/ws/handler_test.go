@@ -11,24 +11,12 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
-	"github.com/gunsurvival/gunsurvival/server/internal/game"
+	"github.com/gunsurvival/gunsurvival/server/internal/protocol"
 	"github.com/gunsurvival/gunsurvival/server/internal/room"
 )
 
-func receive(ctx context.Context, t *testing.T, c *websocket.Conn) *pb.ServerMessage {
-	t.Helper()
-	_, data, err := c.Read(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var msg pb.ServerMessage
-	if err := proto.Unmarshal(data, &msg); err != nil {
-		t.Fatal(err)
-	}
-	return &msg
-}
-
-func TestTwoPlayersSeeEachOtherMoveAndLeave(t *testing.T) {
+// The client's tests and make bench-net cover what is inside the packets.
+func TestPlayerJoinsMovesAndLeaves(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
@@ -37,50 +25,46 @@ func TestTwoPlayersSeeEachOtherMoveAndLeave(t *testing.T) {
 	srv := httptest.NewServer(Handler(r, slog.New(slog.DiscardHandler)))
 	defer srv.Close()
 
-	dial := func() (*websocket.Conn, uint32) {
-		c, _, err := websocket.Dial(ctx, srv.URL, nil) //nolint:bodyclose // Dial's doc: the body never needs closing
-		if err != nil {
-			t.Fatal(err)
+	watcher := r.Join()
+	// waitFor returns once the watcher sees a state like that; the deadline fails the test.
+	waitFor := func(what string, ok func(*protocol.State) bool) {
+		t.Helper()
+		for {
+			select {
+			case s := <-watcher.States():
+				if ok(s) {
+					return
+				}
+			case <-ctx.Done():
+				t.Fatalf("never saw: %s", what)
+			}
 		}
-		w := receive(ctx, t, c).GetWelcome()
-		if w == nil {
-			t.Fatal("first message is not Welcome")
-		}
-		return c, w.PlayerId
 	}
-	a, _ := dial()
-	defer a.CloseNow()
-	b, bID := dial()
-	defer b.CloseNow()
 
-	input, err := proto.Marshal(&pb.ClientMessage{Payload: &pb.ClientMessage_Input{
-		Input: &pb.Input{MoveX: 1},
-	}})
+	c, _, err := websocket.Dial(ctx, srv.URL, nil) //nolint:bodyclose // Dial's doc: the body never needs closing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := b.Write(ctx, websocket.MessageBinary, input); err != nil {
+	defer c.CloseNow()
+	_, frame, err := c.Read(ctx)
+	if err != nil {
 		t.Fatal(err)
 	}
+	var msg pb.ServerMessage
+	if err = proto.Unmarshal(frame[1:], &msg); err != nil || frame[0] != messageFrame || msg.GetWelcome() == nil {
+		t.Fatalf("first frame is not Welcome: %v, %v", frame, err)
+	}
+	if _, frame, err = c.Read(ctx); err != nil || frame[0] != packetFrame {
+		t.Fatalf("second frame is not a snapshot: %v, %v", frame, err)
+	}
 
-	// seen reports whether a's next snapshot has b in it, and where.
-	seen := func() (x float32, ok bool) {
-		for _, p := range receive(ctx, t, a).GetSnapshot().GetPlayers() {
-			if p.Id == bID {
-				return p.X, true
-			}
-		}
-		return 0, false
+	waitFor("two players", func(s *protocol.State) bool { return len(s.Players) == 2 })
+	start := (<-watcher.States()).Players[1].X
+	// ack 0, seq 1, one input: full speed to the right.
+	if err = c.Write(ctx, websocket.MessageBinary, []byte{0x20, 0xc4, 0x1f, 0, 0, 0}); err != nil {
+		t.Fatal(err)
 	}
-	for { // the context deadline fails the test if this never happens
-		if x, ok := seen(); ok && x > game.Width/2 {
-			break
-		}
-	}
-	b.CloseNow()
-	for {
-		if _, ok := seen(); !ok {
-			break
-		}
-	}
+	waitFor("a step", func(s *protocol.State) bool { return len(s.Players) == 2 && s.Players[1].X > start })
+	c.CloseNow()
+	waitFor("one player", func(s *protocol.State) bool { return len(s.Players) == 1 })
 }

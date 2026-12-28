@@ -1,31 +1,45 @@
 export type Pose = { id: number; x: number; y: number; aim: number };
 type Frame = { tick: number; players: Pose[] };
 
-// Two snapshots: the server sends one every other tick.
-const DELAY_TICKS = 4;
+// How many recent snapshots decide the delay: three seconds.
+const WINDOW = 90;
+// Share of them that must be there in time. The rest would cost everyone more delay.
+const IN_TIME = 0.97;
+// The delay changes by playing this much faster or slower, too little to notice.
+const SPEED_CHANGE = 0.1;
+// With a larger difference (a hidden tab, a stalled network) playback jumps.
+const MAX_DRIFT_MS = 500;
 
 /**
- * Plays snapshots back a few ticks late, so there are normally two to blend
- * between even when packets arrive unevenly.
+ * Plays snapshots back slightly late, so there are two to blend between even when they
+ * arrive unevenly or not at all. It measures how late that must be: little on a
+ * good network, more on a bad one.
  */
 export class Timeline {
   private frames: Frame[] = [];
-  /** Server tick minus local time in ticks, smoothed over network jitter. */
-  private offset: number | undefined;
+  private newest: number | undefined;
+  /** For recent snapshots, how late playback had to be for them to arrive in time, in ticks. */
+  private readonly needed: number[] = [];
+  private playhead: { tick: number; at: number } | undefined;
 
   constructor(private readonly tickRate: number) {}
 
   push(frame: Frame, now: number) {
-    const sample = frame.tick - this.toTicks(now);
-    this.offset = this.offset === undefined ? sample : this.offset + (sample - this.offset) * 0.1;
+    if (this.newest !== undefined) {
+      if (frame.tick <= this.newest) return; // overtaken by a newer one
+      // Playback needs this snapshot as soon as it passes the one before.
+      this.needed.push(this.toTicks(now) - this.newest);
+      if (this.needed.length > WINDOW) this.needed.shift();
+    }
+    this.newest = frame.tick;
     this.frames.push(frame);
-    // A hidden tab receives snapshots but never samples, so keep two seconds at most.
+    // A hidden tab receives snapshots but never samples, so keep a second or two at most.
     if (this.frames.length > this.tickRate) this.frames.shift();
   }
 
   sample(now: number): Pose[] {
-    if (this.offset === undefined) return [];
-    const at = this.toTicks(now) + this.offset - DELAY_TICKS;
+    const at = this.advance(now);
+    if (at === undefined) return [];
     let [from, to] = this.frames;
     while (to && to.tick <= at) {
       this.frames.shift();
@@ -40,6 +54,27 @@ export class Timeline {
       const target = targets.get(p.id);
       return target ? blend(p, target, t) : p;
     });
+  }
+
+  /** Moves playback on to `now` and returns the tick to show. */
+  private advance(now: number): number | undefined {
+    if (this.needed.length === 0) return this.newest;
+    const sorted = this.needed.toSorted((a, b) => a - b);
+    const delay = sorted[Math.floor((sorted.length - 1) * IN_TIME)] ?? 0;
+    const target = this.toTicks(now) - delay;
+
+    let tick = target;
+    if (this.playhead) {
+      const elapsed = this.toTicks(now - this.playhead.at);
+      const steady = this.playhead.tick + elapsed;
+      const drift = target - steady;
+      if (Math.abs(drift) < this.toTicks(MAX_DRIFT_MS)) {
+        const most = elapsed * SPEED_CHANGE;
+        tick = steady + Math.max(-most, Math.min(drift, most));
+      }
+    }
+    this.playhead = { tick, at: now };
+    return tick;
   }
 
   private toTicks(ms: number) {

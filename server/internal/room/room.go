@@ -23,9 +23,9 @@ type Room struct {
 type Client struct {
 	ID   game.PlayerID
 	room *Room
-	// Holds only the newest snapshot: a slow client skips old ones instead of
+	// Holds only the newest state: a slow client skips old ones instead of
 	// falling further behind or slowing the room down.
-	snapshots chan []byte
+	states chan *protocol.State
 }
 
 func New() *Room {
@@ -33,17 +33,15 @@ func New() *Room {
 }
 
 // Run ticks the world until ctx is done.
-func (r *Room) Run(ctx context.Context) error {
+func (r *Room) Run(ctx context.Context) {
 	t := time.NewTicker(time.Second / game.TickRate)
 	defer t.Stop()
 	for {
 		select {
 		case <-ctx.Done():
-			return nil
+			return
 		case <-t.C:
-			if err := r.step(); err != nil {
-				return err
-			}
+			r.step()
 		}
 	}
 }
@@ -51,7 +49,7 @@ func (r *Room) Run(ctx context.Context) error {
 func (r *Room) Join() *Client {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	c := &Client{ID: r.world.AddPlayer(), room: r, snapshots: make(chan []byte, 1)}
+	c := &Client{ID: r.world.AddPlayer(), room: r, states: make(chan *protocol.State, 1)}
 	r.clients[c] = struct{}{}
 	return c
 }
@@ -63,33 +61,30 @@ func (c *Client) Leave() {
 	c.room.world.RemovePlayer(c.ID)
 }
 
-func (c *Client) ApplyInput(in game.Input) {
+func (c *Client) QueueInputs(inputs []game.Input) {
 	c.room.mu.Lock()
 	defer c.room.mu.Unlock()
-	c.room.world.ApplyInput(c.ID, in)
+	for _, in := range inputs {
+		c.room.world.QueueInput(c.ID, in)
+	}
 }
 
-// Snapshots delivers encoded ServerMessages.
-func (c *Client) Snapshots() <-chan []byte { return c.snapshots }
+// States delivers the world after every second tick.
+func (c *Client) States() <-chan *protocol.State { return c.states }
 
-func (r *Room) step() error {
+func (r *Room) step() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.world.Step()
 	if len(r.clients) == 0 || r.world.Tick()%snapshotEvery != 0 {
-		return nil
+		return
 	}
-	// Everyone gets the same bytes, so encode once.
-	data, err := protocol.EncodeSnapshot(r.world)
-	if err != nil {
-		return err
-	}
+	state := protocol.Capture(r.world)
 	for c := range r.clients {
 		select {
-		case <-c.snapshots:
+		case <-c.states:
 		default:
 		}
-		c.snapshots <- data // never blocks: this is the only sender
+		c.states <- state // never blocks: this is the only sender
 	}
-	return nil
 }

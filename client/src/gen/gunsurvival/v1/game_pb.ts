@@ -10,76 +10,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJCCg1DbGllbnRNZXNzYWdlEiYKBWlucHV0GAEgASgLMhUuZ3Vuc3Vydml2YWwudjEuSW5wdXRIAEIJCgdwYXlsb2FkIkEKBUlucHV0Eg4KBm1vdmVfeBgBIAEoAhIOCgZtb3ZlX3kYAiABKAISCwoDYWltGAMgASgCEgsKA3NlcRgEIAEoDSJ0Cg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSAASLAoIc25hcHNob3QYAiABKAsyGC5ndW5zdXJ2aXZhbC52MS5TbmFwc2hvdEgAQgkKB3BheWxvYWQihwEKB1dlbGNvbWUSEQoJcGxheWVyX2lkGAEgASgNEhEKCXRpY2tfcmF0ZRgCIAEoDRITCgt3b3JsZF93aWR0aBgDIAEoAhIUCgx3b3JsZF9oZWlnaHQYBCABKAISFAoMcGxheWVyX3NwZWVkGAUgASgCEhUKDXBsYXllcl9yYWRpdXMYBiABKAIiQQoIU25hcHNob3QSDAoEdGljaxgBIAEoDRInCgdwbGF5ZXJzGAIgAygLMhYuZ3Vuc3Vydml2YWwudjEuUGxheWVyIkoKBlBsYXllchIKCgJpZBgBIAEoDRIJCgF4GAIgASgCEgkKAXkYAyABKAISCwoDYWltGAQgASgCEhEKCWlucHV0X3NlcRgFIAEoDUJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJGCg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSABCCQoHcGF5bG9hZCKHAQoHV2VsY29tZRIRCglwbGF5ZXJfaWQYASABKA0SEQoJdGlja19yYXRlGAIgASgNEhMKC3dvcmxkX3dpZHRoGAMgASgCEhQKDHdvcmxkX2hlaWdodBgEIAEoAhIUCgxwbGF5ZXJfc3BlZWQYBSABKAISFQoNcGxheWVyX3JhZGl1cxgGIAEoAkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
 
 /**
- * Every WebSocket binary frame from the client is one ClientMessage.
- *
- * @generated from message gunsurvival.v1.ClientMessage
- */
-export type ClientMessage = Message<"gunsurvival.v1.ClientMessage"> & {
-  /**
-   * @generated from oneof gunsurvival.v1.ClientMessage.payload
-   */
-  payload: {
-    /**
-     * @generated from field: gunsurvival.v1.Input input = 1;
-     */
-    value: Input;
-    case: "input";
-  } | { case: undefined; value?: undefined };
-};
-
-/**
- * Describes the message gunsurvival.v1.ClientMessage.
- * Use `create(ClientMessageSchema)` to create a new message.
- */
-export const ClientMessageSchema: GenMessage<ClientMessage> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 0);
-
-/**
- * What the player did during one tick. The client sends one per tick and moves
- * its own player at once, without waiting for the server.
- *
- * @generated from message gunsurvival.v1.Input
- */
-export type Input = Message<"gunsurvival.v1.Input"> & {
-  /**
-   * Movement direction. Longer than 1 is shortened to 1.
-   *
-   * @generated from field: float move_x = 1;
-   */
-  moveX: number;
-
-  /**
-   * @generated from field: float move_y = 2;
-   */
-  moveY: number;
-
-  /**
-   * Radians, 0 points along +x, y grows downwards.
-   *
-   * @generated from field: float aim = 3;
-   */
-  aim: number;
-
-  /**
-   * Counts up by one per input.
-   *
-   * @generated from field: uint32 seq = 4;
-   */
-  seq: number;
-};
-
-/**
- * Describes the message gunsurvival.v1.Input.
- * Use `create(InputSchema)` to create a new message.
- */
-export const InputSchema: GenMessage<Input> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 1);
-
-/**
- * Every WebSocket binary frame from the server is one ServerMessage.
+ * Messages that are rare and must arrive. Snapshots and inputs are not here: they
+ * have their own format in server/internal/protocol.
  *
  * @generated from message gunsurvival.v1.ServerMessage
  */
@@ -93,12 +28,6 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
      */
     value: Welcome;
     case: "welcome";
-  } | {
-    /**
-     * @generated from field: gunsurvival.v1.Snapshot snapshot = 2;
-     */
-    value: Snapshot;
-    case: "snapshot";
   } | { case: undefined; value?: undefined };
 };
 
@@ -107,7 +36,7 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
  * Use `create(ServerMessageSchema)` to create a new message.
  */
 export const ServerMessageSchema: GenMessage<ServerMessage> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 2);
+  messageDesc(file_gunsurvival_v1_game, 0);
 
 /**
  * Always the first message on a connection.
@@ -153,68 +82,5 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
  * Use `create(WelcomeSchema)` to create a new message.
  */
 export const WelcomeSchema: GenMessage<Welcome> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 3);
-
-/**
- * The full state of the world, sent every few ticks.
- *
- * @generated from message gunsurvival.v1.Snapshot
- */
-export type Snapshot = Message<"gunsurvival.v1.Snapshot"> & {
-  /**
-   * @generated from field: uint32 tick = 1;
-   */
-  tick: number;
-
-  /**
-   * @generated from field: repeated gunsurvival.v1.Player players = 2;
-   */
-  players: Player[];
-};
-
-/**
- * Describes the message gunsurvival.v1.Snapshot.
- * Use `create(SnapshotSchema)` to create a new message.
- */
-export const SnapshotSchema: GenMessage<Snapshot> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 4);
-
-/**
- * @generated from message gunsurvival.v1.Player
- */
-export type Player = Message<"gunsurvival.v1.Player"> & {
-  /**
-   * @generated from field: uint32 id = 1;
-   */
-  id: number;
-
-  /**
-   * @generated from field: float x = 2;
-   */
-  x: number;
-
-  /**
-   * @generated from field: float y = 3;
-   */
-  y: number;
-
-  /**
-   * @generated from field: float aim = 4;
-   */
-  aim: number;
-
-  /**
-   * The last input of this player that x and y include.
-   *
-   * @generated from field: uint32 input_seq = 5;
-   */
-  inputSeq: number;
-};
-
-/**
- * Describes the message gunsurvival.v1.Player.
- * Use `create(PlayerSchema)` to create a new message.
- */
-export const PlayerSchema: GenMessage<Player> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 5);
+  messageDesc(file_gunsurvival_v1_game, 1);
 

@@ -1,8 +1,11 @@
 import { Application } from "pixi.js";
 import { Match } from "./game/match";
 import { trackControls } from "./input/controls";
-import { connect } from "./net/connection";
+import { type Connection, connect } from "./net/connection";
 import { networkProfiles } from "./net/simulated-link";
+import { simulateNetwork } from "./net/simulated-transport";
+import type { OpenTransport } from "./net/transport";
+import { webSocket } from "./net/websocket";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
 
@@ -21,16 +24,16 @@ const readInput = trackControls();
 const url = new URL("/ws", location.href);
 url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
-const connection = connect(
-  { url, simulate: simulatedNetwork() },
-  {
+let connection: Connection | undefined;
+try {
+  connection = await connect(withSimulatedNetwork(webSocket(url)), {
     onWelcome(welcome) {
       status.textContent = "WASD to move, mouse to aim";
       const match = new Match(welcome.playerId, welcome);
       const scene = new Scene(app, textures, welcome.playerId, welcome);
       app.ticker.add(() => {
         const { inputs, players } = match.frame(performance.now(), readInput);
-        for (const input of inputs) connection.sendInput(input);
+        connection?.sendInputs(inputs);
         scene.draw(players);
       });
       return (snapshot) => match.receive(snapshot, performance.now());
@@ -38,13 +41,15 @@ const connection = connect(
     onClose() {
       status.textContent = "Disconnected. Reload the page to rejoin.";
     },
-  },
-);
+  });
+} catch {
+  status.textContent = "Cannot reach the server. Reload the page to try again.";
+}
 
-/** In development, ?net=bad plays on a simulated bad network; &link=datagram picks QUIC over TCP. */
-function simulatedNetwork() {
-  if (!import.meta.env.DEV) return undefined;
+/** In development, ?net=bad plays on a simulated bad network; &link=stream makes it TCP instead of QUIC. */
+function withSimulatedNetwork(open: OpenTransport): OpenTransport {
+  if (!import.meta.env.DEV) return open;
   const query = new URLSearchParams(location.search);
   const profile = Object.entries(networkProfiles).find(([name]) => name === query.get("net"))?.[1];
-  return profile && { profile, kind: query.get("link") === "datagram" ? ("datagram" as const) : ("stream" as const) };
+  return profile ? simulateNetwork(open, profile, query.get("link") === "stream" ? "stream" : "datagram") : open;
 }

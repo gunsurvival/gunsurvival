@@ -1,0 +1,171 @@
+[
+  {
+    "name": "first, nothing to build on",
+    "ack": 0,
+    "tick": 1000,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 16000,
+        "Y": 16000,
+        "Aim": 0
+      },
+      {
+        "ID": 2,
+        "InputSeq": 9,
+        "X": 640,
+        "Y": 31360,
+        "Aim": 4095
+      }
+    ],
+    "bytes": "2A+AhQiAPoA+ACAABQD1/h8="
+  },
+  {
+    "name": "nothing changed",
+    "ack": 1000,
+    "tick": 1002,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 16000,
+        "Y": 16000,
+        "Aim": 0
+      },
+      {
+        "ID": 2,
+        "InputSeq": 9,
+        "X": 640,
+        "Y": 31360,
+        "Aim": 4095
+      }
+    ],
+    "bytes": "2g+BBQA="
+  },
+  {
+    "name": "a small step and a turn",
+    "ack": 1000,
+    "tick": 1004,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 15840,
+        "Y": 16160,
+        "Aim": 0
+      },
+      {
+        "ID": 2,
+        "InputSeq": 9,
+        "X": 640,
+        "Y": 31360,
+        "Aim": 5
+      }
+    ],
+    "bytes": "3A+CRYEFJRYAAA=="
+  },
+  {
+    "name": "several steps",
+    "ack": 1002,
+    "tick": 1006,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 13952,
+        "Y": 18047,
+        "Aim": 9
+      },
+      {
+        "ID": 2,
+        "InputSeq": 9,
+        "X": 896,
+        "Y": 31360,
+        "Aim": 5
+      }
+    ],
+    "bytes": "3g+CRQLg/02ABAgAWAAA"
+  },
+  {
+    "name": "a teleport and a new player",
+    "ack": 1006,
+    "tick": 1008,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 25000,
+        "Y": 7000,
+        "Aim": 9
+      },
+      {
+        "ID": 2,
+        "InputSeq": 9,
+        "X": 640,
+        "Y": 31360,
+        "Aim": 4095
+      },
+      {
+        "ID": 300,
+        "InputSeq": 0,
+        "X": 65535,
+        "Y": 0,
+        "Aim": 7
+      }
+    ],
+    "bytes": "8A+BRaOGYW0ogAD+f+Ay/P8DABwA"
+  },
+  {
+    "name": "a player left",
+    "ack": 1008,
+    "tick": 1010,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 16000,
+        "Y": 16000,
+        "Aim": 0
+      },
+      {
+        "ID": 300,
+        "InputSeq": 0,
+        "X": 65535,
+        "Y": 0,
+        "Aim": 7
+      }
+    ],
+    "bytes": "8g+BRQP6APoEgAE="
+  },
+  {
+    "name": "the acknowledged one is unknown",
+    "ack": 7,
+    "tick": 1012,
+    "input_seq": 40,
+    "players": [
+      {
+        "ID": 1,
+        "InputSeq": 40,
+        "X": 16000,
+        "Y": 16000,
+        "Aim": 0
+      }
+    ],
+    "bytes": "9A+ARQiAPoA+AAA="
+  },
+  {
+    "name": "nobody",
+    "ack": 1012,
+    "tick": 1014,
+    "input_seq": 0,
+    "players": [],
+    "bytes": "9g8BBg=="
+  }
+]
