@@ -18,7 +18,7 @@ const keys: [keys: string[], what: string][] = [
   [["T"], "regret"],
 ];
 
-const lawKey: (typeof keys)[number] = [["L"], "change the rules"];
+const lawKey: (typeof keys)[number] = [["L"], "make a wish"];
 
 export type Sound = { readonly on: boolean; toggle(): void };
 

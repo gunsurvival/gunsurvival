@@ -44,7 +44,7 @@ Creatures and things look to the left. A gun or a bullet lies flat with its fron
 For small things in the background, the emoji that are drawn in the style of the game (listed below) are fine. If the wish names an address, or a real thing or person that has to be recognized, get a photo with pictures fetch or find. Reject a picture that is hateful, sexual or gory, or shows a private person who is mocked.
 
 # What the players read
-Everything in the language of the wish, plain text, never an emoji.
+Everything in the language of the wish itself, also if the laws in force are in another one, plain text, never an emoji.
 name: one to three words, at most 18 characters, that sum it up like a game mode: "Chicken guns", "Zombie tag", "Ngày tận thế". Not a sentence, not a joke, not the wish repeated.
 text: the law in one sentence of at most 120 characters, written like a law of a tournament: calm, exact, final. "Every bullet returns to whoever fired it."
 clauses: a list of up to four more sentences of at most 80 characters, if players need them to play by it: what is dangerous, what is new, what a key does now, how to win. Leave out what one sees anyway. "clauses" may be missing for a simple law.

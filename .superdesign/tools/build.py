@@ -86,7 +86,7 @@ page("menu", "Menu", f"""<main class="menu">
 <h1 class="logo"><img src="{sprite('bandit')}" alt="" style="rotate:24deg"><span><span>Gun</span><span class="second">Survival</span></span></h1>
 <p class="splash outlined">Some crates have legs. Do not ask.</p>
 <form class="enter"><input aria-label="Your name" placeholder="Name, or don't" value="Bean"><button class="button" type="button"><span>Play</span></button></form>
-<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("F","use runtime"),("T","regret"),("L","change the rules"))}</ul>
+<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("F","use runtime"),("T","regret"),("L","make a wish"))}</ul>
 <div class="corner left outlined"><span>7 idiots in there right now</span></div>
 <div class="corner right outlined"><button type="button">Sound: on</button><a id="source" href="https://github.com/gunsurvival/gunsurvival">Source (AGPL-3.0)</a></div>
 </main>""")

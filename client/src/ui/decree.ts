@@ -12,6 +12,8 @@ export type Change = {
   before: Law[];
   after: Law[];
   cost: number;
+  /** Runs when the world is back. */
+  onEnd: () => void;
 };
 
 /**
@@ -25,6 +27,7 @@ export class Decree {
   private timers: number[] = [];
   /** Where somebody was typing. */
   private interrupted: Element | null = null;
+  private onEnd: (() => void) | undefined;
 
   /** The world has stopped. */
   open() {
@@ -39,9 +42,11 @@ export class Decree {
   }
 
   /** The law is in force. Without open before, it is only a repaired one. */
-  write({ law, before, after, cost }: Change) {
+  write({ law, before, after, cost, onEnd }: Change) {
+    if (!this.scene) return;
+    this.onEnd = onEnd;
     const others = before.filter(({ id }) => id !== law.id);
-    this.scene?.append(
+    this.scene.append(
       el(
         "article.rules",
         {},
@@ -78,6 +83,8 @@ export class Decree {
     if (!this.scene) return;
     this.scene.remove();
     this.scene = undefined;
+    this.onEnd?.();
+    this.onEnd = undefined;
     if (this.interrupted instanceof HTMLTextAreaElement) this.interrupted.focus();
   }
 }

@@ -1164,7 +1164,7 @@ canvas {
 
   & h2 {
     margin: 2px 0 14px;
-    padding-top: 0.12em; /* for the accents of a Vietnamese name */
+    padding-top: 0.3em; /* for the accents of a Vietnamese name */
     color: var(--gold);
     font: 400 clamp(32px, 5vw, 66px) / 1.1 var(--loud);
     text-wrap: balance;

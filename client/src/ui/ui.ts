@@ -17,6 +17,8 @@ import { RuntimeSlot } from "./runtime-slot";
 import { alarmOf, gunName, tell } from "./words";
 import "./ui.css";
 
+const REMARK_MS = 9000; // longer than a line in the feed takes to read
+
 export type UiOptions = {
   selfId: number;
   people: People;
@@ -141,7 +143,12 @@ export class Ui {
     const law = this.laws.list.find(({ name }) => name === request.law);
     if (request.state === PullRequestState.Enacting) this.decree.open();
     else if (request.state === PullRequestState.Merged && law) {
-      this.decree.write({ law, before: this.lawsBefore, after: this.laws.list, cost: this.lawCost });
+      const remark = [
+        { text: "The Maintainer", name: true },
+        { text: `: ${request.comment}`, name: false },
+      ];
+      const onEnd = () => this.feed.add(remark, false, REMARK_MS);
+      this.decree.write({ law, before: this.lawsBefore, after: this.laws.list, cost: this.lawCost, onEnd });
     } else if (request.state === PullRequestState.Closed) this.decree.end();
     this.lawsBefore = this.laws.list;
   }
