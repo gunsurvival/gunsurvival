@@ -1,23 +1,26 @@
 import type { Input } from "./net";
 
+type Direction = readonly [x: number, y: number];
+
 // Physical key positions, so WASD works on every keyboard layout.
-const directions: Record<string, [number, number]> = {
-  KeyW: [0, -1],
-  ArrowUp: [0, -1],
-  KeyS: [0, 1],
-  ArrowDown: [0, 1],
-  KeyA: [-1, 0],
-  ArrowLeft: [-1, 0],
-  KeyD: [1, 0],
-  ArrowRight: [1, 0],
-};
+const directions = new Map<string, Direction>([
+  ["KeyW", [0, -1]],
+  ["ArrowUp", [0, -1]],
+  ["KeyS", [0, 1]],
+  ["ArrowDown", [0, 1]],
+  ["KeyA", [-1, 0]],
+  ["ArrowLeft", [-1, 0]],
+  ["KeyD", [1, 0]],
+  ["ArrowRight", [1, 0]],
+]);
 
 /** Returns a function that reads the current input. The player is at the screen centre. */
 export function trackControls(): () => Input {
-  const held = new Set<string>();
+  const held = new Map<string, Direction>();
   let aim = 0;
   window.addEventListener("keydown", (e) => {
-    if (e.code in directions) held.add(e.code);
+    const direction = directions.get(e.code);
+    if (direction) held.set(e.code, direction);
   });
   window.addEventListener("keyup", (e) => held.delete(e.code));
   // The keyup is never delivered if the window loses focus first.
@@ -29,8 +32,7 @@ export function trackControls(): () => Input {
   return () => {
     let x = 0;
     let y = 0;
-    for (const code of held) {
-      const [dx, dy] = directions[code]!;
+    for (const [dx, dy] of held.values()) {
       x += dx;
       y += dy;
     }

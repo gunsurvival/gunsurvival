@@ -11,15 +11,15 @@ function play(a: { x: number; aim: number }, b: { x: number; aim: number }) {
 
 test("blends between two snapshots", () => {
   const timeline = play({ x: 0, aim: 0 }, { x: 10, aim: 0 });
-  expect(timeline.sample(350)[0]!.x).toBeCloseTo(5);
+  expect(timeline.sample(350)[0]?.x).toBeCloseTo(5);
 });
 
 test("holds the last snapshot when no newer one arrived", () => {
   const timeline = play({ x: 0, aim: 0 }, { x: 10, aim: 0 });
-  expect(timeline.sample(5000)[0]!.x).toBe(10);
+  expect(timeline.sample(5000)[0]?.x).toBe(10);
 });
 
 test("turns the short way across ±π", () => {
   const timeline = play({ x: 0, aim: 3 }, { x: 0, aim: -3 });
-  expect(Math.abs(timeline.sample(350)[0]!.aim)).toBeCloseTo(Math.PI);
+  expect(Math.abs(timeline.sample(350)[0]?.aim ?? 0)).toBeCloseTo(Math.PI);
 });

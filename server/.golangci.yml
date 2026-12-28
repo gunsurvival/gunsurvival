@@ -1,0 +1,201 @@
+# Linter choices and settings partly taken from
+# https://github.com/maratori/golangci-lint-config (MIT, Marat Reimers).
+# Same set as shopnexus/server, without its project rules.
+version: "2"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  default: standard
+  enable:
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - copyloopvar
+    - decorder
+    - depguard
+    - dupl
+    - dupword
+    - durationcheck
+    - embeddedstructfieldcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - fatcontext
+    - funcorder
+    - gocheckcompilerdirectives
+    - gochecknoinits
+    - gochecksumtype
+    - goconst
+    - gocritic
+    - godoclint
+    - godot
+    - godox
+    - gomoddirectives
+    - goprintffuncname
+    - gosec
+    - iface
+    - inamedparam
+    - interfacebloat
+    - intrange
+    - iotamixing
+    - makezero
+    - mirror
+    - misspell
+    - modernize
+    - musttag
+    - nakedret
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - noctx
+    - nolintlint
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - predeclared
+    - reassign
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+    - tagalign
+    - tagliatelle
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unqueryvet
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+    - wrapcheck
+  settings:
+    depguard:
+      rules:
+        non-test files:
+          files:
+            - "!$test"
+          deny:
+            - pkg: math/rand$
+              desc: Use math/rand/v2.
+        non-main files:
+          files:
+            - "!**/main.go"
+          deny:
+            - pkg: log$
+              desc: Use log/slog.
+        # The same inputs always produce the same world.
+        simulation:
+          files:
+            - "**/internal/game/*.go"
+            - "!$test"
+          deny:
+            - pkg: net
+              desc: networking belongs in internal/ws.
+            - pkg: sync
+              desc: locking belongs in internal/room.
+            - pkg: time
+              desc: the simulation counts ticks.
+            - pkg: github.com/gunsurvival/gunsurvival/server/gen
+              desc: internal/room translates to and from messages.
+    errcheck:
+      check-type-assertions: true
+    funcorder:
+      struct-method: false
+    gocritic:
+      enable-all: true
+      disabled-checks:
+        # Asks for err := where govet's shadow check asks for err =.
+        - sloppyReassign
+      settings:
+        captLocal:
+          paramsOnly: false
+        underef:
+          skipRecvDeref: false
+    godoclint:
+      enable:
+        - no-unused-link
+        - require-stdlib-doclink
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    nakedret:
+      max-func-lines: 0
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    reassign:
+      patterns:
+        - ".*"
+    revive:
+      enable-default-rules: true
+      rules:
+        # Exported names carry a doc comment only when the name alone does
+        # not say enough.
+        - name: exported
+          disabled: true
+        - name: bool-literal-in-expr
+        - name: confusing-naming
+        - name: enforce-switch-style
+        - name: unchecked-type-assertion
+        - name: unnecessary-format
+        - name: confusing-results
+        - name: constant-logical-expr
+        - name: datarace
+        - name: deep-exit
+        - name: defer
+        - name: early-return
+        - name: identical-branches
+        - name: modifies-value-receiver
+        - name: redundant-import-alias
+        - name: string-of-int
+        - name: unconditional-recursion
+        - name: unnecessary-stmt
+        - name: unused-receiver
+        - name: use-any
+        - name: use-errors-new
+        - name: useless-break
+        - name: waitgroup-by-value
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+    sloglint:
+      no-global: all
+      context: scope
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1016
+        - -QF1008
+    usetesting:
+      os-temp-dir: true
+  exclusions:
+    warn-unused: true
+    presets:
+      - common-false-positives
+    rules:
+      # Tests may ignore Close errors, repeat literals, and return errors unwrapped.
+      - path: _test\.go
+        linters:
+          - dupl
+          - errcheck
+          - goconst
+          - gosec
+          - wrapcheck
+
+formatters:
+  enable:
+    - gofumpt

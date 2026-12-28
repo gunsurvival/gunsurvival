@@ -1,6 +1,9 @@
-.PHONY: setup gen dev dev-server dev-client check check-server check-client build run
+.PHONY: setup gen dev dev-server dev-client check lint lint-proto lint-server lint-client \
+	test test-server test-client fmt build run
 
+# Installs dependencies and turns on the pre-push hook.
 setup:
+	git config core.hooksPath .githooks
 	cd client && bun install --frozen-lockfile
 	cd server && go mod download
 
@@ -17,13 +20,32 @@ dev-server:
 dev-client:
 	cd client && bun run dev
 
-check: check-server check-client
+check: lint test
 
-check-server:
-	cd server && test -z "$$(gofmt -l .)" && go vet ./... && go test -race ./...
+lint: lint-proto lint-server lint-client
 
-check-client:
-	cd client && bun run typecheck && bun test
+test: test-server test-client
+
+lint-proto:
+	cd proto && ../client/node_modules/.bin/buf lint && ../client/node_modules/.bin/buf format -d --exit-code
+
+# golangci-lint also runs go vet and checks gofumpt formatting.
+lint-server:
+	cd server && golangci-lint run ./...
+
+lint-client:
+	cd client && bun run lint && bun run typecheck
+
+test-server:
+	cd server && go test -race ./...
+
+test-client:
+	cd client && bun test
+
+fmt:
+	cd proto && ../client/node_modules/.bin/buf format -w
+	cd server && golangci-lint fmt
+	cd client && bun run format
 
 build:
 	cd client && bun run build

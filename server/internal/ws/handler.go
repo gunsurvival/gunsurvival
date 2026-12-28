@@ -3,6 +3,7 @@ package ws
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -21,30 +22,30 @@ const (
 )
 
 // Handler seats each connection in r. Cross-origin pages are refused.
-func Handler(r *room.Room) http.Handler {
+func Handler(r *room.Room, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		conn, err := websocket.Accept(w, req, nil)
 		if err != nil {
-			slog.Warn("websocket refused", "err", err) // Accept already replied
+			log.WarnContext(req.Context(), "websocket refused", "err", err) // Accept already replied
 			return
 		}
-		defer conn.CloseNow()
+		defer func() { _ = conn.CloseNow() }()
 		conn.SetReadLimit(maxMessageBytes)
 
 		client := r.Join()
 		defer client.Leave()
-		slog.Info("player joined", "id", client.ID)
+		log.InfoContext(req.Context(), "player joined", "id", client.ID)
 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		go func() {
 			defer cancel()
-			if err := write(ctx, conn, client); err != nil && ctx.Err() == nil {
-				slog.Warn("write failed", "id", client.ID, "err", err)
+			if werr := write(ctx, conn, client); werr != nil && ctx.Err() == nil {
+				log.WarnContext(ctx, "write failed", "id", client.ID, "err", werr)
 			}
 		}()
 		err = read(ctx, conn, client)
-		slog.Info("player left", "id", client.ID, "reason", err)
+		log.InfoContext(req.Context(), "player left", "id", client.ID, "reason", err)
 	})
 }
 
@@ -53,12 +54,12 @@ func read(ctx context.Context, conn *websocket.Conn, client *room.Client) error 
 	for {
 		_, data, err := conn.Read(ctx)
 		if err != nil {
-			return err
+			return fmt.Errorf("read: %w", err)
 		}
 		var msg pb.ClientMessage
 		if err := proto.Unmarshal(data, &msg); err != nil {
-			conn.Close(websocket.StatusInvalidFramePayloadData, "malformed message")
-			return err
+			_ = conn.Close(websocket.StatusInvalidFramePayloadData, "malformed message")
+			return fmt.Errorf("decode message: %w", err)
 		}
 		if in := msg.GetInput(); in != nil {
 			client.SetInput(game.Input{
@@ -76,7 +77,7 @@ func write(ctx context.Context, conn *websocket.Conn, client *room.Client) error
 		},
 	}})
 	if err != nil {
-		return err
+		return fmt.Errorf("encode welcome: %w", err)
 	}
 	if err := send(ctx, conn, welcome); err != nil {
 		return err
@@ -84,7 +85,7 @@ func write(ctx context.Context, conn *websocket.Conn, client *room.Client) error
 	for {
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil
 		case data := <-client.Snapshots():
 			if err := send(ctx, conn, data); err != nil {
 				return err
@@ -96,5 +97,8 @@ func write(ctx context.Context, conn *websocket.Conn, client *room.Client) error
 func send(ctx context.Context, conn *websocket.Conn, data []byte) error {
 	ctx, cancel := context.WithTimeout(ctx, writeTimeout)
 	defer cancel()
-	return conn.Write(ctx, websocket.MessageBinary, data)
+	if err := conn.Write(ctx, websocket.MessageBinary, data); err != nil {
+		return fmt.Errorf("write: %w", err)
+	}
+	return nil
 }

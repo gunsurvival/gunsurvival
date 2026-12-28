@@ -6,6 +6,7 @@ See `README.md` for the layout and commands.
 - `server/internal/game` stays free of networking, clocks, goroutines and unseeded randomness.
 - Treat every client message as hostile: check for NaN, infinity and out-of-range values.
 - Change messages in `proto/`, run `make gen`, and commit the generated code. Never edit `gen/` by hand.
-- Run `make -j2 check` before committing.
-- `tmp/` holds clones of earlier versions of the game. Use them for gameplay ideas only, not for code or
-  architecture; most of them have no license.
+- Run `make -j check` before committing. Fix what a linter reports; every `nolint` or `biome-ignore` names
+  the rule and the reason.
+- `tmp/` holds clones of earlier versions of the game. Use them for gameplay ideas only, not for
+  code or architecture.

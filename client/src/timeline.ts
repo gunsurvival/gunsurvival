@@ -25,8 +25,11 @@ export class Timeline {
   sample(now: number): Pose[] {
     if (this.offset === undefined) return [];
     const at = this.toTicks(now) + this.offset - DELAY_TICKS;
-    while (this.frames.length > 1 && this.frames[1]!.tick <= at) this.frames.shift();
-    const [from, to] = this.frames;
+    let [from, to] = this.frames;
+    while (to && to.tick <= at) {
+      this.frames.shift();
+      [from, to] = this.frames;
+    }
     if (!from) return [];
     if (!to) return from.players;
 

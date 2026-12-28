@@ -7,14 +7,14 @@ Right now you can join, walk around, aim, and see everyone else do the same. The
 
 ## Run it
 
-You need Go 1.27+, [Bun](https://bun.sh) and Node.js.
+You need Go 1.27+, [Bun](https://bun.sh), Node.js and [golangci-lint](https://golangci-lint.run) 2.16+.
 
 ```sh
 make setup
-make dev     # http://localhost:5173, server on :8080
+make dev     # http://localhost:5173, server on :8787
 ```
 
-`make run` builds everything and serves the game from http://localhost:8080.
+`make run` builds everything and serves the game from http://localhost:8787.
 
 ## Layout
 
@@ -26,7 +26,8 @@ make dev     # http://localhost:5173, server on :8080
 | `server/internal/ws` | Connects WebSockets to a room |
 | `client/src` | Rendering, input and snapshot playback |
 
-`make check` runs every test and static check.
+`make check` runs every linter and test (`make -j check` is faster), and `make fmt` formats everything.
+`make setup` also turns on a pre-push hook that scans for secrets and lints what you push.
 
 ## License
 

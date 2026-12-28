@@ -8,7 +8,8 @@ const app = new Application();
 await app.init({ resizeTo: window, background: "#10231c", antialias: true });
 document.body.prepend(app.canvas);
 
-const status = document.querySelector<HTMLElement>("#status")!;
+const status = document.querySelector<HTMLElement>("#status");
+if (!status) throw new Error("index.html has no #status");
 const readInput = trackControls();
 let timeline: Timeline | undefined;
 let sent: Input | undefined;

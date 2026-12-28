@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -17,22 +18,23 @@ import (
 )
 
 func main() {
-	addr := flag.String("addr", ":8080", "listen address")
+	addr := flag.String("addr", ":8787", "listen address")
 	static := flag.String("static", "", "directory with the built client (empty: do not serve it)")
 	flag.Parse()
-	if err := run(*addr, *static); err != nil {
-		slog.Error("server stopped", "err", err)
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	if err := run(log, *addr, *static); err != nil {
+		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(addr, static string) error {
+func run(log *slog.Logger, addr, static string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	r := room.New()
 	mux := http.NewServeMux()
-	mux.Handle("GET /ws", ws.Handler(r))
+	mux.Handle("GET /ws", ws.Handler(r, log))
 	if static != "" {
 		mux.Handle("GET /", http.FileServer(http.Dir(static)))
 	}
@@ -49,13 +51,16 @@ func run(addr, static string) error {
 			failed <- err
 		}
 	}()
-	slog.Info("listening", "addr", addr)
+	log.Info("listening", "addr", addr)
 
 	select {
 	case err := <-failed:
 		return err
 	case <-ctx.Done():
 		// Close, not Shutdown: open game sockets never become idle.
-		return srv.Close()
+		if err := srv.Close(); err != nil {
+			return fmt.Errorf("close server: %w", err)
+		}
+		return nil
 	}
 }

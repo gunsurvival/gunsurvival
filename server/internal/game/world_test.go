@@ -6,6 +6,7 @@ import (
 )
 
 func TestDiagonalIsNotFaster(t *testing.T) {
+	t.Parallel()
 	w := NewWorld()
 	id := w.AddPlayer()
 	w.SetInput(id, Input{MoveX: 50, MoveY: 50})
@@ -19,6 +20,7 @@ func TestDiagonalIsNotFaster(t *testing.T) {
 }
 
 func TestPlayerStaysInsideWorld(t *testing.T) {
+	t.Parallel()
 	w := NewWorld()
 	id := w.AddPlayer()
 	w.SetInput(id, Input{MoveX: -1})
@@ -31,6 +33,7 @@ func TestPlayerStaysInsideWorld(t *testing.T) {
 }
 
 func TestNonFiniteInputIsIgnored(t *testing.T) {
+	t.Parallel()
 	w := NewWorld()
 	id := w.AddPlayer()
 	w.SetInput(id, Input{MoveX: math.NaN()})

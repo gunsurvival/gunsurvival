@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write ."
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",
     "pixi.js": "^8.24.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@bufbuild/buf": "^1.76.0",
     "@bufbuild/protoc-gen-es": "^2.17.0",
     "@types/bun": "^1.5.0",

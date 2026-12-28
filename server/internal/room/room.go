@@ -3,6 +3,7 @@ package room
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"time"
 
@@ -81,7 +82,7 @@ func (r *Room) step() error {
 	// Everyone gets the same bytes, so encode once.
 	data, err := proto.Marshal(snapshot(r.world))
 	if err != nil {
-		return err
+		return fmt.Errorf("encode snapshot: %w", err)
 	}
 	for c := range r.clients {
 		select {
