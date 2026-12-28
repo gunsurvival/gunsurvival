@@ -13,3 +13,6 @@ player action: it says where each goes.
   the rule and the reason.
 - `tmp/` holds clones of earlier versions of the game. Use them for gameplay ideas and art only, not for
   code or architecture.
+- `.gitignore` is an allow list: a new top-level file, or one directly in `client/` or `server/`, stays out of
+  git until you add it there. Check `git status` after creating one.
+- `notes.md` holds gameplay ideas and decisions, in Vietnamese. Tick off what is done and add new ideas there.

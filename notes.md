@@ -1,0 +1,46 @@
+# Ghi chú ý tưởng
+
+Ý tưởng và quyết định về gameplay. Kiến trúc code nằm ở `docs/architecture.md`.
+
+## Đã chốt
+
+- Thế giới mở, vào ra tự do. Battle royale để sau, làm chế độ thứ hai.
+- Chết rơi hết súng và đạn nhặt được, hồi sinh với revolver.
+- Đứng yên trong bụi thì tàng hình hoàn toàn. Lộ khi bắn, khi chạy, hoặc khi địch đến sát.
+- Đạn bay thật, không trúng tức thì. Server quyết định trúng hay không.
+
+## Vòng chơi
+
+Vào ngay → súng lục yếu → phá thùng, săn quái lấy súng xịn → đụng người → chết rơi đồ → hồi sinh sau 3 giây.
+
+Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên POC phải có sói: một người vẫn có gì để bắn.
+
+## POC
+
+- [ ] 1. Bản đồ, đá, va chạm
+- [ ] 2. Bắn, máu, chết, hồi sinh (bất tử 2 giây)
+- [ ] 3. Design system, menu, HUD, màn hình chết
+- [ ] 4. Revolver, AK47, shotgun, AWP; vật phẩm (súng, đạn, máu); thùng; bia mộ. Tối đa 2 súng
+- [ ] 5. Trốn bụi và tiếng động
+- [ ] 6. Sói
+
+## Ý tưởng
+
+### Trong POC
+
+- **Tiếng động là vũ khí.** Chạy qua bụi thì bụi rung, bắn thì lộ. Server không gửi vị trí người đang trốn, nên hack cũng không nhìn thấy.
+- **Bia mộ giữ đồ.** Chết để lại bia mộ. Ai phá thì lấy đồ, kể cả chính chủ quay lại. Mỗi cái chết tạo ra một điểm tranh chấp.
+- **Đạn nảy khỏi đá** (nếu kịp). Bắn dội góc, đá thành công cụ chứ không chỉ là vật cản.
+
+### Sau POC
+
+- **Sói săn kẻ đầu bảng.** Càng nhiều kill, sói càng tìm bạn và đầu bạn càng có giá. Tự cân bằng kẻ mạnh với người mới.
+- **Súng sơn của clown.** Sát thương thấp, nhưng người dính sơn không trốn bụi được và để lại vệt chân. Khắc chế trò trốn bụi.
+- Nhện, súng khác (Uzi, P90, RPK, RPG, Gatling), nhà có mái.
+- Hiệu ứng cháy, độc, làm chậm.
+- Tài khoản, chat, chế tạo, đói khát, cảm ứng mobile, âm thanh, battle royale.
+
+## Giao diện
+
+- Phong cách lấy từ sprite: viền đen dày, màu phẳng, đỏ caro làm màu nhấn trên nền xanh rừng.
+- Menu một màn hình, chỉ có tên và nút Chơi, phía sau là trận đang diễn ra thật.

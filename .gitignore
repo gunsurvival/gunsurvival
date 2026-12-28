@@ -1,7 +1,38 @@
-/tmp/
-/.worktrees/
-node_modules/
-/client/dist/
-/server/bin/
-.env
+# Everything is ignored unless a line below lets it in. A new top-level file, or
+# a new one directly in client/ or server/, needs its own line here.
+/*
+!/.gitattributes
+!/.githooks/
+!/.github/
+!/.gitignore
+!/AGENTS.md
+!/LICENSE
+!/Makefile
+!/README.md
+!/client/
+!/docs/
+!/notes.md
+!/proto/
+!/server/
+
+/client/*
+!/client/biome.json
+!/client/bun.lock
+!/client/index.html
+!/client/package.json
+!/client/src/
+!/client/tsconfig.json
+!/client/vite.config.ts
+
+/server/*
+!/server/.golangci.yml
+!/server/cmd/
+!/server/gen/
+!/server/go.mod
+!/server/go.sum
+!/server/internal/
+
+# Never, wherever it is.
+.env*
 .DS_Store
+*.log
