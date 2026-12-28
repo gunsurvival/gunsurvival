@@ -1,12 +1,16 @@
 // How the game feels on each network, measured with the real client code against
 // the real server. One player walks in a circle and another watches. See
 // docs/architecture.md, "Measuring the network".
+import {
+  type LinkKind,
+  type NetworkProfile,
+  networkProfiles,
+  simulateNetwork,
+  webSocket,
+} from "@gunsurvival/netcode/net";
 import { Match } from "../src/game/match";
 import type { Input } from "../src/game/move";
-import { connect } from "../src/net/connection";
-import { type LinkKind, type NetworkProfile, networkProfiles } from "../src/net/simulated-link";
-import { simulateNetwork } from "../src/net/simulated-transport";
-import { webSocket } from "../src/net/websocket";
+import { join as joinRoom } from "../src/net/join";
 
 const PORT = 8790;
 const WARM_UP_MS = 3000;
@@ -23,10 +27,10 @@ const standing = (): Input => ({ moveX: 0, moveY: 0, aim: 0 });
 
 async function join(profile: NetworkProfile, kind: LinkKind, read: () => Input) {
   const ready = Promise.withResolvers<{ match: Match; speed: number }>();
-  const connection = await connect(simulateNetwork(webSocket(url), profile, kind), {
-    onWelcome(welcome) {
-      const match = new Match(welcome.playerId, welcome);
-      ready.resolve({ match, speed: welcome.playerSpeed });
+  const connection = await joinRoom(simulateNetwork(webSocket(url), profile, kind), {
+    onJoin(room, rules) {
+      const match = new Match(room, rules);
+      ready.resolve({ match, speed: rules.playerSpeed });
       return (snapshot) => match.receive(snapshot, performance.now());
     },
     onClose() {},
@@ -36,7 +40,7 @@ async function join(profile: NetworkProfile, kind: LinkKind, read: () => Input) 
     id: match.selfId,
     speed,
     traffic: connection.traffic,
-    close: connection.close,
+    close: () => connection.close(),
     frame() {
       const { inputs, players } = match.frame(performance.now(), read);
       connection.sendInputs(inputs);

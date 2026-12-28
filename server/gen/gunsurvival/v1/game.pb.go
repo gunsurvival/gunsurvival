@@ -22,7 +22,7 @@ const (
 )
 
 // Messages that are rare and must arrive. Snapshots and inputs are not here: they
-// have their own format in server/internal/protocol.
+// belong to netcode/.
 type ServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Payload:
@@ -92,13 +92,11 @@ func (*ServerMessage_Welcome) isServerMessage_Payload() {}
 // Always the first message on a connection.
 type Welcome struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
-	PlayerId    uint32                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	TickRate    uint32                 `protobuf:"varint,2,opt,name=tick_rate,json=tickRate,proto3" json:"tick_rate,omitempty"`
-	WorldWidth  float32                `protobuf:"fixed32,3,opt,name=world_width,json=worldWidth,proto3" json:"world_width,omitempty"`
-	WorldHeight float32                `protobuf:"fixed32,4,opt,name=world_height,json=worldHeight,proto3" json:"world_height,omitempty"`
+	WorldWidth  float32                `protobuf:"fixed32,1,opt,name=world_width,json=worldWidth,proto3" json:"world_width,omitempty"`
+	WorldHeight float32                `protobuf:"fixed32,2,opt,name=world_height,json=worldHeight,proto3" json:"world_height,omitempty"`
 	// The client moves its own player by the same rules as the server.
-	PlayerSpeed   float32 `protobuf:"fixed32,5,opt,name=player_speed,json=playerSpeed,proto3" json:"player_speed,omitempty"`
-	PlayerRadius  float32 `protobuf:"fixed32,6,opt,name=player_radius,json=playerRadius,proto3" json:"player_radius,omitempty"`
+	PlayerSpeed   float32 `protobuf:"fixed32,3,opt,name=player_speed,json=playerSpeed,proto3" json:"player_speed,omitempty"`
+	PlayerRadius  float32 `protobuf:"fixed32,4,opt,name=player_radius,json=playerRadius,proto3" json:"player_radius,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -131,20 +129,6 @@ func (x *Welcome) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Welcome.ProtoReflect.Descriptor instead.
 func (*Welcome) Descriptor() ([]byte, []int) {
 	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *Welcome) GetPlayerId() uint32 {
-	if x != nil {
-		return x.PlayerId
-	}
-	return 0
-}
-
-func (x *Welcome) GetTickRate() uint32 {
-	if x != nil {
-		return x.TickRate
-	}
-	return 0
 }
 
 func (x *Welcome) GetWorldWidth() float32 {
@@ -182,15 +166,13 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"O\n" +
 	"\rServerMessage\x123\n" +
 	"\awelcome\x18\x01 \x01(\v2\x17.gunsurvival.v1.WelcomeH\x00R\awelcomeB\t\n" +
-	"\apayload\"\xcf\x01\n" +
-	"\aWelcome\x12\x1b\n" +
-	"\tplayer_id\x18\x01 \x01(\rR\bplayerId\x12\x1b\n" +
-	"\ttick_rate\x18\x02 \x01(\rR\btickRate\x12\x1f\n" +
-	"\vworld_width\x18\x03 \x01(\x02R\n" +
+	"\apayload\"\x95\x01\n" +
+	"\aWelcome\x12\x1f\n" +
+	"\vworld_width\x18\x01 \x01(\x02R\n" +
 	"worldWidth\x12!\n" +
-	"\fworld_height\x18\x04 \x01(\x02R\vworldHeight\x12!\n" +
-	"\fplayer_speed\x18\x05 \x01(\x02R\vplayerSpeed\x12#\n" +
-	"\rplayer_radius\x18\x06 \x01(\x02R\fplayerRadiusBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
+	"\fworld_height\x18\x02 \x01(\x02R\vworldHeight\x12!\n" +
+	"\fplayer_speed\x18\x03 \x01(\x02R\vplayerSpeed\x12#\n" +
+	"\rplayer_radius\x18\x04 \x01(\x02R\fplayerRadiusBLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
 
 var (
 	file_gunsurvival_v1_game_proto_rawDescOnce sync.Once

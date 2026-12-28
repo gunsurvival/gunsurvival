@@ -8,15 +8,17 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 root=$(git rev-parse --show-toplevel)
 
 checks() {
-  if touched '^server/'; then
+  if touched '^(netcode|server)/|^\.golangci\.yml'; then
     # The version CI pins, read from the pushed workflow.
-    local v
+    local v dir
     v=$(sed -n 's/.*with: { version: \(v[0-9.]*\),.*/\1/p' .github/workflows/ci.yml | head -1)
-    (cd server && go run "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$v" run ./...)
+    for dir in netcode server; do
+      (cd "$dir" && go run "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$v" run ./...)
+    done
   fi
-  if touched '^(client|proto)/'; then
-    (cd client && bun install --frozen-lockfile --silent)
-    make lint-proto lint-client
+  if touched '^(client|netcode|proto)/|^[^/]*\.(json|lock)$'; then
+    bun install --frozen-lockfile --silent
+    make lint-proto lint-ts
   fi
   if touched '^\.github/workflows/'; then go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12; fi
 }

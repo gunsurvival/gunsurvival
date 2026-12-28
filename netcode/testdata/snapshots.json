@@ -1,0 +1,355 @@
+{
+  "kinds": [
+    {
+      "name": "player",
+      "fields": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 4000,
+          "steps": 64000
+        },
+        {
+          "name": "y",
+          "min": -100,
+          "max": 4000,
+          "steps": 65600
+        },
+        {
+          "name": "aim",
+          "min": 0,
+          "max": 6.283185307179586,
+          "steps": 4096,
+          "wraps": true
+        },
+        {
+          "name": "health",
+          "min": 0,
+          "max": 100,
+          "steps": 100,
+          "discrete": true
+        }
+      ]
+    },
+    {
+      "name": "door",
+      "fields": [
+        {
+          "name": "open",
+          "min": 0,
+          "max": 1,
+          "steps": 1,
+          "discrete": true
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "first, nothing to build on",
+      "ack": 0,
+      "tick": 1000,
+      "input_seq": 40,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            1000,
+            1000,
+            0,
+            100
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 2,
+          "values": [
+            40,
+            1960,
+            3.000466421104314,
+            1
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 1,
+          "values": [
+            0
+          ]
+        }
+      ],
+      "bytes": "2A+AhQiAPsBEAIAsAAWAAZFeIAQ="
+    },
+    {
+      "name": "nothing changed",
+      "ack": 1000,
+      "tick": 1002,
+      "input_seq": 42,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            1000,
+            1000,
+            0,
+            100
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 2,
+          "values": [
+            40,
+            1960,
+            3.000466421104314,
+            1
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 1,
+          "values": [
+            0
+          ]
+        }
+      ],
+      "bytes": "2g+hBQAA"
+    },
+    {
+      "name": "a small step, a turn, a hit, a door",
+      "ack": 1000,
+      "tick": 1004,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            990,
+            1010,
+            0,
+            75
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 2,
+          "values": [
+            40,
+            1960,
+            3.2827188860752723,
+            1
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 1,
+          "values": [
+            1
+          ]
+        }
+      ],
+      "bytes": "3A8CCuxAcRm5EGgA"
+    },
+    {
+      "name": "several steps",
+      "ack": 1002,
+      "tick": 1006,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            872,
+            1127.9375,
+            1.000155473701438,
+            75
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 2,
+          "values": [
+            56.0625,
+            1960,
+            3.000466421104314,
+            1
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 1,
+          "values": [
+            1
+          ]
+        }
+      ],
+      "bytes": "3g8CGgDe/8kolxUQQAM="
+    },
+    {
+      "name": "a teleport and newcomers on both sides",
+      "ack": 1006,
+      "tick": 1008,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            3000,
+            0,
+            1.000155473701438,
+            75
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 2,
+          "values": [
+            40,
+            1960,
+            3.000466421104314,
+            1
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 300,
+          "values": [
+            4000,
+            -100,
+            0.010737865515199488,
+            0
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 1,
+          "values": [
+            1
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 9,
+          "values": [
+            1
+          ]
+        }
+      ],
+      "bytes": "8A8BOuDugQxQ/yJwGQD0AQAcAEBIAQ=="
+    },
+    {
+      "name": "one left",
+      "ack": 1008,
+      "tick": 1010,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            3000,
+            0,
+            1.000155473701438,
+            75
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 300,
+          "values": [
+            4000,
+            -100,
+            0.010737865515199488,
+            0
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 9,
+          "values": [
+            1
+          ]
+        }
+      ],
+      "bytes": "8g8BDAwA"
+    },
+    {
+      "name": "an entity with a lower ID appears",
+      "ack": 1010,
+      "tick": 1011,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            3000,
+            0,
+            1.000155473701438,
+            75
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 7,
+          "values": [
+            5,
+            5,
+            4.9992433877193045,
+            5
+          ]
+        },
+        {
+          "kind": 0,
+          "id": 300,
+          "values": [
+            4000,
+            -100,
+            0.010737865515199488,
+            0
+          ]
+        },
+        {
+          "kind": 1,
+          "id": 9,
+          "values": [
+            1
+          ]
+        }
+      ],
+      "bytes": "848ACAcKANLALhcA"
+    },
+    {
+      "name": "the acknowledged one is unknown",
+      "ack": 7,
+      "tick": 1012,
+      "input_seq": 0,
+      "entities": [
+        {
+          "kind": 0,
+          "id": 1,
+          "values": [
+            3000,
+            0,
+            1.000155473701438,
+            75
+          ]
+        }
+      ],
+      "bytes": "9A8AQgDcBTLAKEsA"
+    },
+    {
+      "name": "nobody",
+      "ack": 1012,
+      "tick": 1014,
+      "input_seq": 0,
+      "entities": [],
+      "bytes": "9g8BBgA="
+    }
+  ]
+}

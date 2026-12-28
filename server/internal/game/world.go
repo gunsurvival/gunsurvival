@@ -15,21 +15,18 @@ const (
 
 // World is not safe for concurrent use.
 type World struct {
-	tick    uint32
-	nextID  PlayerID
 	players []*Player // ordered by ID, so iteration is deterministic
 }
 
 func NewWorld() *World { return &World{} }
 
-func (w *World) Tick() uint32 { return w.tick }
-
 func (w *World) Players() []*Player { return w.players }
 
-func (w *World) AddPlayer() PlayerID {
-	w.nextID++
-	w.players = append(w.players, &Player{ID: w.nextID, X: Width / 2, Y: Height / 2})
-	return w.nextID
+// AddPlayer puts a new player in the world. Does nothing if id is taken.
+func (w *World) AddPlayer(id PlayerID) {
+	if i, ok := w.find(id); !ok {
+		w.players = slices.Insert(w.players, i, &Player{ID: id, X: Width / 2, Y: Height / 2})
+	}
 }
 
 func (w *World) RemovePlayer(id PlayerID) {
@@ -38,23 +35,22 @@ func (w *World) RemovePlayer(id PlayerID) {
 	}
 }
 
-// QueueInput adds what the player did in one tick. A player moves only through
-// inputs, never between them, so a client that replays its inputs gets the same
-// result. Inputs come from untrusted clients: non-finite numbers are ignored and
-// the movement vector is capped at length 1.
-func (w *World) QueueInput(id PlayerID, in Input) {
-	if i, ok := w.find(id); ok {
-		w.players[i].inputs.add(in)
+// Apply plays what the player did in one tick. A player moves only through inputs,
+// never between them, so a client that replays its inputs gets the same result.
+// Inputs come from untrusted clients: non-finite numbers are ignored and the movement
+// vector is capped at length 1.
+func (w *World) Apply(id PlayerID, in Input) {
+	i, ok := w.find(id)
+	if !ok || !in.valid() {
+		return
 	}
+	p := w.players[i]
+	p.X, p.Y = move(p.X, p.Y, in)
+	p.Aim = in.Aim
 }
 
-// Step advances the world by one tick.
-func (w *World) Step() {
-	w.tick++
-	for _, p := range w.players {
-		p.step()
-	}
-}
+// Step advances everything but the players by one tick. There is nothing else yet.
+func (*World) Step() {}
 
 func (w *World) find(id PlayerID) (int, bool) {
 	return slices.BinarySearchFunc(w.players, id, func(p *Player, id PlayerID) int {

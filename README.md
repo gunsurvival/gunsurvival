@@ -1,7 +1,8 @@
 # Gun Survival
 
 A 2D top-down multiplayer shooter that runs in the browser. The client is TypeScript with
-[PixiJS](https://pixijs.com), the server is Go, and they talk Protocol Buffers over WebSocket.
+[PixiJS](https://pixijs.com), the server is Go, and they talk over WebTransport, or WebSocket where
+that does not work.
 
 Right now you can join, walk around, aim, and see everyone else do the same. There is no shooting yet.
 
@@ -21,9 +22,10 @@ make dev     # http://localhost:5173, server on :8787
 | Path | What it is |
 | --- | --- |
 | `proto/` | The messages between client and server. Run `make gen` after a change. |
+| `netcode/` | The multiplayer core, a library for any game: [netcode/README.md](netcode/README.md) |
 | `server/internal/game` | The rules of the game, without networking or clocks |
-| `server/internal/{room,protocol,ws}` | Real time, messages and connections around it |
-| `client/src/game` | Movement prediction and playback of the other players |
+| `server/internal/match` | Plays those rules in a netcode room |
+| `client/src/game` | The world as one player sees it, and the movement rule |
 | `client/src/{net,input,render}` | Connection, controls and drawing |
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together and where new code goes.

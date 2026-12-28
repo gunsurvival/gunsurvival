@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
-import type { Pose } from "../game/timeline";
+import type { Pose } from "../game/match";
 import type { EntityView } from "./entity-layer";
 
 export class PlayerView implements EntityView<Pose> {

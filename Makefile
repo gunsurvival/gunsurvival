@@ -1,10 +1,11 @@
-.PHONY: setup gen dev dev-server dev-client check lint lint-proto lint-server lint-client \
-	test test-server test-client fixtures bench-net fmt build run
+.PHONY: lint-netcode lint-server test-netcode test-server setup gen dev dev-server dev-client check lint lint-proto lint-go lint-ts \
+	test test-go test-ts fixtures bench-net fmt build run
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
 	git config core.hooksPath .githooks
-	cd client && bun install --frozen-lockfile
+	bun install --frozen-lockfile
+	cd netcode && go mod download
 	cd server && go mod download
 
 # Regenerate the Go and TypeScript message types from proto/.
@@ -22,25 +23,32 @@ dev-client:
 
 check: lint test
 
-lint: lint-proto lint-server lint-client
+lint: lint-proto lint-go lint-ts
 
-test: test-server test-client
+test: test-go test-ts
 
 lint-proto:
 	cd proto && ../client/node_modules/.bin/buf lint && ../client/node_modules/.bin/buf format -d --exit-code
 
 # golangci-lint also runs go vet and checks gofumpt formatting.
-lint-server:
-	cd server && golangci-lint run ./...
+lint-go: lint-netcode lint-server
 
-lint-client:
-	cd client && bun run lint && bun run typecheck
+# Two at once would wait for each other's lock without the flag.
+lint-netcode lint-server: lint-%:
+	cd $* && golangci-lint run --allow-parallel-runners ./...
 
-test-server:
-	cd server && go test -race ./...
+lint-ts:
+	bun run lint
+	cd netcode/ts && bun run typecheck
+	cd client && bun run typecheck
 
-test-client:
-	cd client && bun test
+test-go: test-netcode test-server
+
+test-netcode test-server: test-%:
+	cd $* && go test -race ./...
+
+test-ts:
+	bun test
 
 # Measures how the game feels on good and bad networks: the real client code
 # against the real server, through a simulated link. Takes about 25 seconds.
@@ -48,15 +56,17 @@ bench-net:
 	cd server && go build -o bin/gunsurvival ./cmd/gunsurvival
 	cd client && bun bench/netcode.ts
 
-# Rewrites the test data that both the server and client tests check.
+# Rewrites the test data that both the Go and the TypeScript tests check.
 fixtures:
-	cd server && go test ./internal/game ./internal/protocol -run Fixture -update
-	cd client && UPDATE_FIXTURES=1 bun test wire
+	cd netcode && go test . -run Fixture -update
+	cd server && go test ./internal/game -run Fixture -update
+	UPDATE_FIXTURES=1 bun test format
 
 fmt:
 	cd proto && ../client/node_modules/.bin/buf format -w
+	cd netcode && golangci-lint fmt
 	cd server && golangci-lint fmt
-	cd client && bun run format
+	bun run format
 
 build:
 	cd client && bun run build

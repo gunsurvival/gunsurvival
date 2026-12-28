@@ -1,0 +1,305 @@
+# Linter choices and settings partly taken from
+# https://github.com/maratori/golangci-lint-config (MIT, Marat Reimers).
+# Same set as shopnexus/server, without its project rules.
+version: "2"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  default: standard
+  enable:
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - copyloopvar
+    - decorder
+    - depguard
+    - dupl
+    - dupword
+    - durationcheck
+    - embeddedstructfieldcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - fatcontext
+    - forbidigo
+    - funcorder
+    - gocheckcompilerdirectives
+    - gochecknoinits
+    - gochecksumtype
+    - goconst
+    - gocritic
+    - godoclint
+    - godot
+    - godox
+    - gomoddirectives
+    - goprintffuncname
+    - gosec
+    - iface
+    - inamedparam
+    - interfacebloat
+    - intrange
+    - iotamixing
+    - makezero
+    - mirror
+    - misspell
+    - modernize
+    - musttag
+    - nakedret
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - noctx
+    - nolintlint
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - predeclared
+    - reassign
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+    - tagalign
+    - tagliatelle
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unqueryvet
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+    - wrapcheck
+  settings:
+    depguard:
+      rules:
+        non-test files:
+          files:
+            - "!$test"
+          deny:
+            - pkg: math/rand$
+              desc: Use math/rand/v2.
+        non-main files:
+          files:
+            - "!**/main.go"
+          deny:
+            - pkg: log$
+              desc: Use log/slog.
+        # Which package may import what: allow lists, so anything new needs a line
+        # here. The list name is in the lint error. docs/architecture.md has the
+        # reasons; change it together with these.
+        game-is-pure-simulation:
+          list-mode: strict
+          files:
+            - "**/internal/game/**/*.go"
+            - "**/internal/game/*.go"
+            - "!$test"
+          allow:
+            - cmp$
+            - errors$
+            - fmt$
+            - iter$
+            - maps$
+            - math$
+            - math/rand/v2$
+            - slices$
+            - strconv$
+            - strings$
+            - github.com/gunsurvival/gunsurvival/server/internal/game
+        match-only-translates-for-netcode:
+          list-mode: strict
+          files:
+            - "**/internal/match/**/*.go"
+            - "**/internal/match/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - google.golang.org/protobuf
+            - github.com/gunsurvival/gunsurvival/netcode$
+            - github.com/gunsurvival/gunsurvival/server/gen
+            - github.com/gunsurvival/gunsurvival/server/internal/game
+        cmd-only-wires-packages:
+          list-mode: strict
+          files:
+            - "**/cmd/**/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/netcode/ws
+            - github.com/gunsurvival/gunsurvival/netcode/wt
+            - github.com/gunsurvival/gunsurvival/server/internal/match
+        # The library. Its go.mod keeps the game out of it.
+        netcode-knows-no-transport:
+          list-mode: strict
+          files:
+            - "**/netcode/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+        netcode-ws-is-only-websocket:
+          list-mode: strict
+          files:
+            - "**/netcode/ws/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/coder/websocket
+            - github.com/gunsurvival/gunsurvival/netcode$
+        netcode-wt-is-only-webtransport:
+          list-mode: strict
+          files:
+            - "**/netcode/wt/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/quic-go
+            - github.com/gunsurvival/gunsurvival/netcode$
+        netcode-examples-and-tests-use-the-public-api:
+          list-mode: strict
+          files:
+            - "**/netcode/examples/*/*.go"
+            - "**/netcode/internal/nettest/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/netcode
+        new-package-needs-its-own-rule-in-golangci-yml:
+          list-mode: strict
+          files:
+            - "**/*.go"
+            - "!**/cmd/**/*.go"
+            - "!**/internal/game/*.go"
+            - "!**/internal/game/**/*.go"
+            - "!**/internal/match/*.go"
+            - "!**/internal/match/**/*.go"
+            - "!**/netcode/*.go"
+            - "!**/netcode/ws/*.go"
+            - "!**/netcode/wt/*.go"
+            - "!**/netcode/internal/nettest/*.go"
+            - "!**/netcode/examples/*/*.go"
+            - "!$test"
+          allow:
+            - errors$
+        transports-stay-in-ws-and-wt:
+          files:
+            - "**/internal/match/*.go"
+            - "**/netcode/*.go"
+            - "!$test"
+          deny:
+            - pkg: net
+              desc: networking belongs in netcode/ws and netcode/wt.
+    errcheck:
+      check-type-assertions: true
+    forbidigo:
+      analyze-types: true
+      forbid:
+        # The package-level functions are seeded at random.
+        - pattern: ^rand\.(N|Int.*|Uint.*|Float.*|Perm|Shuffle|NormFloat64|ExpFloat64)$
+          pkg: ^math/rand/v2$
+          msg: use a *rand.Rand with a seed the caller chose, so a world can be replayed.
+    funcorder:
+      struct-method: false
+    gocritic:
+      enable-all: true
+      disabled-checks:
+        # Asks for err := where govet's shadow check asks for err =.
+        - sloppyReassign
+      settings:
+        captLocal:
+          paramsOnly: false
+        underef:
+          skipRecvDeref: false
+    godoclint:
+      enable:
+        - no-unused-link
+        - require-stdlib-doclink
+    gomoddirectives:
+      replace-local: true
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    nakedret:
+      max-func-lines: 0
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    reassign:
+      patterns:
+        - ".*"
+    revive:
+      enable-default-rules: true
+      rules:
+        # Exported names carry a doc comment only when the name alone does
+        # not say enough.
+        - name: exported
+          disabled: true
+        - name: bool-literal-in-expr
+        - name: confusing-naming
+        - name: enforce-switch-style
+        - name: unchecked-type-assertion
+        - name: unnecessary-format
+        - name: confusing-results
+        - name: constant-logical-expr
+        - name: datarace
+        - name: deep-exit
+        - name: defer
+        - name: early-return
+        - name: identical-branches
+        - name: modifies-value-receiver
+        - name: redundant-import-alias
+        - name: string-of-int
+        - name: unconditional-recursion
+        - name: unnecessary-stmt
+        - name: unused-receiver
+        - name: use-any
+        - name: use-errors-new
+        - name: useless-break
+        - name: waitgroup-by-value
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+    sloglint:
+      no-global: all
+      context: scope
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1016
+        - -QF1008
+    wrapcheck:
+      # A transport's errors already say what failed.
+      ignore-interface-regexps:
+        - netcode\.Conn
+    usetesting:
+      os-temp-dir: true
+  exclusions:
+    warn-unused: true
+    presets:
+      - common-false-positives
+    rules:
+      # Tests may ignore Close errors, repeat literals, and return errors unwrapped.
+      - path: _test\.go
+        linters:
+          - dupl
+          - errcheck
+          - goconst
+          - gosec
+          - musttag
+          - wrapcheck
+
+formatters:
+  enable:
+    - gofumpt

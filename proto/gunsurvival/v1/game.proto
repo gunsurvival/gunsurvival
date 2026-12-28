@@ -5,7 +5,7 @@ package gunsurvival.v1;
 option go_package = "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1";
 
 // Messages that are rare and must arrive. Snapshots and inputs are not here: they
-// have their own format in server/internal/protocol.
+// belong to netcode/.
 message ServerMessage {
   oneof payload {
     Welcome welcome = 1;
@@ -14,11 +14,9 @@ message ServerMessage {
 
 // Always the first message on a connection.
 message Welcome {
-  uint32 player_id = 1;
-  uint32 tick_rate = 2;
-  float world_width = 3;
-  float world_height = 4;
+  float world_width = 1;
+  float world_height = 2;
   // The client moves its own player by the same rules as the server.
-  float player_speed = 5;
-  float player_radius = 6;
+  float player_speed = 3;
+  float player_radius = 4;
 }

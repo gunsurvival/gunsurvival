@@ -1,6 +1,6 @@
 import { type Application, Container } from "pixi.js";
+import type { Pose } from "../game/match";
 import type { Rules } from "../game/move";
-import type { Pose } from "../game/timeline";
 import { EntityLayer } from "./entity-layer";
 import { createGround } from "./ground";
 import { PlayerView } from "./player-view";

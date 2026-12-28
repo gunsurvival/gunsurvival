@@ -5,20 +5,24 @@
 !/.githooks/
 !/.github/
 !/.gitignore
+!/.golangci.yml
 !/AGENTS.md
 !/LICENSE
 !/Makefile
 !/README.md
+!/biome.json
+!/bun.lock
 !/client/
 !/docs/
+!/netcode/
 !/notes.md
+!/package.json
 !/proto/
 !/server/
+!/tsconfig.base.json
 
 /client/*
 !/client/bench/
-!/client/biome.json
-!/client/bun.lock
 !/client/index.html
 !/client/package.json
 !/client/src/
@@ -26,14 +30,16 @@
 !/client/vite.config.ts
 
 /server/*
-!/server/.golangci.yml
 !/server/cmd/
 !/server/gen/
 !/server/go.mod
 !/server/go.sum
 !/server/internal/
 
+/netcode/bin/
+
 # Never, wherever it is.
+node_modules/
 .env*
 .DS_Store
 *.log

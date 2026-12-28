@@ -13,12 +13,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gunsurvival/gunsurvival/server/internal/room"
-	"github.com/gunsurvival/gunsurvival/server/internal/ws"
+	"github.com/gunsurvival/gunsurvival/netcode/ws"
+	"github.com/gunsurvival/gunsurvival/netcode/wt"
+	"github.com/gunsurvival/gunsurvival/server/internal/match"
 )
 
 func main() {
-	addr := flag.String("addr", ":8787", "listen address")
+	addr := flag.String("addr", ":8787", "listen address: TCP for the page and WebSocket, UDP for WebTransport")
 	static := flag.String("static", "", "directory with the built client (empty: do not serve it)")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -32,17 +33,27 @@ func run(log *slog.Logger, addr, static string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	r := room.New()
+	r := match.NewRoom()
+	quic, err := wt.Listen(ctx, addr, nil, r, log)
+	if err != nil {
+		return fmt.Errorf("start WebTransport: %w", err)
+	}
 	mux := http.NewServeMux()
 	mux.Handle("GET /ws", ws.Handler(r, log))
+	mux.Handle("GET /transport", quic.Info())
 	if static != "" {
 		mux.Handle("GET /", http.FileServer(http.Dir(static)))
 	}
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
-	failed := make(chan error, 1)
+	failed := make(chan error, 2)
 	go func() {
 		if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			failed <- err
+		}
+	}()
+	go func() {
+		if err := quic.Serve(ctx); err != nil {
 			failed <- err
 		}
 	}()

@@ -10,11 +10,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJGCg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSABCCQoHcGF5bG9hZCKHAQoHV2VsY29tZRIRCglwbGF5ZXJfaWQYASABKA0SEQoJdGlja19yYXRlGAIgASgNEhMKC3dvcmxkX3dpZHRoGAMgASgCEhQKDHdvcmxkX2hlaWdodBgEIAEoAhIUCgxwbGF5ZXJfc3BlZWQYBSABKAISFQoNcGxheWVyX3JhZGl1cxgGIAEoAkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSJGCg1TZXJ2ZXJNZXNzYWdlEioKB3dlbGNvbWUYASABKAsyFy5ndW5zdXJ2aXZhbC52MS5XZWxjb21lSABCCQoHcGF5bG9hZCJhCgdXZWxjb21lEhMKC3dvcmxkX3dpZHRoGAEgASgCEhQKDHdvcmxkX2hlaWdodBgCIAEoAhIUCgxwbGF5ZXJfc3BlZWQYAyABKAISFQoNcGxheWVyX3JhZGl1cxgEIAEoAkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
- * have their own format in server/internal/protocol.
+ * belong to netcode/.
  *
  * @generated from message gunsurvival.v1.ServerMessage
  */
@@ -45,34 +45,24 @@ export const ServerMessageSchema: GenMessage<ServerMessage> = /*@__PURE__*/
  */
 export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
   /**
-   * @generated from field: uint32 player_id = 1;
-   */
-  playerId: number;
-
-  /**
-   * @generated from field: uint32 tick_rate = 2;
-   */
-  tickRate: number;
-
-  /**
-   * @generated from field: float world_width = 3;
+   * @generated from field: float world_width = 1;
    */
   worldWidth: number;
 
   /**
-   * @generated from field: float world_height = 4;
+   * @generated from field: float world_height = 2;
    */
   worldHeight: number;
 
   /**
    * The client moves its own player by the same rules as the server.
    *
-   * @generated from field: float player_speed = 5;
+   * @generated from field: float player_speed = 3;
    */
   playerSpeed: number;
 
   /**
-   * @generated from field: float player_radius = 6;
+   * @generated from field: float player_radius = 4;
    */
   playerRadius: number;
 };

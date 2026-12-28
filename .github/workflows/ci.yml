@@ -12,8 +12,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  server:
+  go:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [netcode, server]
     permissions:
       contents: read
     steps:
@@ -21,14 +24,14 @@ jobs:
         with: { persist-credentials: false }
       # The newest 1.27 patch, so govulncheck sees the standard library's fixes.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27", check-latest: true, cache-dependency-path: server/go.sum }
+        with: { go-version: "1.27", check-latest: true, cache-dependency-path: "*/go.sum" }
       - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
-        with: { version: v2.16.0, working-directory: server }
-      - run: make test-server
+        with: { version: v2.16.0, working-directory: "${{ matrix.module }}" }
+      - run: make test-${{ matrix.module }}
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
-        working-directory: server
+        working-directory: ${{ matrix.module }}
 
-  client:
+  typescript:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,10 +39,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27", cache-dependency-path: server/go.sum }
+        with: { go-version: "1.27", cache-dependency-path: "*/go.sum" }
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: make setup
-      - run: make lint-proto lint-client test-client build
+      - run: make lint-proto lint-ts test-ts build
       - name: Generated code is up to date
         run: make gen && test -z "$(git status --porcelain)"
 

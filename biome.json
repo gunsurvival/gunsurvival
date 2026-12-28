@@ -1,0 +1,196 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["**", "!client/src/gen", "!**/dist", "!server", "!**/testdata", "!**/*.md"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUndeclaredDependencies": "error"
+      },
+      "suspicious": {
+        "noImportCycles": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["client/src/*/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**"],
+                    "message": "This folder has no import rule yet: add one to biome.json. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/game/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!@gunsurvival/netcode"],
+                    "message": "src/game is pure logic: it may import only from src/game and @gunsurvival/netcode. See docs/architecture.md."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "src/game is pure logic: take the time, input or element as an argument.",
+                  "document": "src/game is pure logic: take the time, input or element as an argument.",
+                  "performance": "src/game is pure logic: take the time, input or element as an argument.",
+                  "Date": "src/game is pure logic: take the time, input or element as an argument.",
+                  "WebSocket": "src/game is pure logic: take the time, input or element as an argument.",
+                  "localStorage": "src/game is pure logic: take the time, input or element as an argument.",
+                  "WebTransport": "src/game is pure logic: take the time, input or element as an argument."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/net/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./*",
+                      "!@bufbuild/protobuf",
+                      "!../gen/**",
+                      "!../game/*",
+                      "!@gunsurvival/netcode",
+                      "!@gunsurvival/netcode/net"
+                    ],
+                    "message": "src/net may import only netcode, protobuf, src/gen and src/game. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/input/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!../game/*"],
+                    "message": "src/input may import only from src/game. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/render/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!./**", "!pixi.js", "!../game/*"],
+                    "message": "src/render may import only pixi.js and src/game. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["netcode/ts/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*"],
+                    "message": "The library depends on nothing, least of all on a game. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "netcode/ts/src/bits.ts",
+        "netcode/ts/src/field.ts",
+        "netcode/ts/src/index.ts",
+        "netcode/ts/src/input.ts",
+        "netcode/ts/src/prediction.ts",
+        "netcode/ts/src/snapshot.ts",
+        "netcode/ts/src/timeline.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "Date": "Prediction and playback are pure logic: take the time as an argument.",
+                  "WebSocket": "Prediction and playback are pure logic: take the time as an argument.",
+                  "WebTransport": "Prediction and playback are pure logic: take the time as an argument.",
+                  "document": "Prediction and playback are pure logic: take the time as an argument.",
+                  "localStorage": "Prediction and playback are pure logic: take the time as an argument.",
+                  "performance": "Prediction and playback are pure logic: take the time as an argument.",
+                  "window": "Prediction and playback are pure logic: take the time as an argument."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

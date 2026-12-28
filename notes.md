@@ -12,6 +12,7 @@
 - Netcode làm trước gameplay. Mục tiêu: chơi vẫn ổn khi ping cao và rớt gói.
   - Transport: WebTransport (QUIC datagram), WebSocket dự phòng. Không dùng Cap'n Proto: đo thử thì to hơn protobuf, mà CPU không phải chỗ nghẽn.
   - Snapshot đóng gói theo bit, chỉ gửi phần khác với bản client đã xác nhận. Protobuf giữ cho tin ít gửi.
+  - Lõi multiplayer là thư viện `netcode/`, không biết gì về game, để game khác dùng lại (cả theo lượt lẫn mô phỏng thế giới).
   - Bù trễ khi bắn tối đa 150 ms. Ping cao hơn thì phải bắn đón phần còn lại, để người đang nấp không bị thiệt.
 
 ## Vòng chơi
@@ -23,10 +24,12 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 ## Netcode
 
 - [x] 1. Bộ giả lập mạng và phép đo (`make bench-net`, `?net=bad`)
-- [ ] 2. Tách lớp transport, thêm WebTransport
+- [x] 2. Tách lớp transport, thêm WebTransport
 - [x] 3. Gửi lặp input, bộ đệm tự co giãn, sửa sai mượt
 - [x] 4. Snapshot theo bit + delta
 - [ ] 5. Dự đoán bắn và bù trễ (làm cùng gameplay bắn)
+- [ ] 6. Mất kết nối rồi vào lại đúng chỗ cũ (cần nhất cho game theo lượt và điện thoại)
+- [ ] 7. Snapshot riêng cho từng người (cần cho trốn bụi)
 
 ## POC
 
