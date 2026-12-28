@@ -1,0 +1,134 @@
+import { Gun, What } from "../game/entities";
+import type { Layer } from "./synth";
+
+/** The crack, the body and the boom of a shot. */
+function bang(crack: number, ms: number, gain: number, boom: number): Layer[] {
+  return [
+    { hiss: "highpass", from: crack, to: crack / 2, ms: ms * 0.35, gain: gain * 0.7 },
+    { hiss: "lowpass", from: crack * 1.4, to: 180, ms, gain },
+    { wave: "triangle", from: boom * 2.4, to: boom, ms: ms * 0.8, gain: gain * 0.9 },
+  ];
+}
+
+export const shots: Record<number, Layer[]> = {
+  [Gun.Revolver]: bang(2400, 190, 0.42, 70),
+  [Gun.AK47]: bang(2900, 130, 0.34, 82),
+  [Gun.Shotgun]: [
+    ...bang(1700, 330, 0.62, 48),
+    // And the pump.
+    { hiss: "bandpass", from: 2400, to: 1500, ms: 50, gain: 0.22, at: 330 },
+    { hiss: "bandpass", from: 1500, to: 2600, ms: 55, gain: 0.25, at: 440 },
+  ],
+  [Gun.AWP]: [...bang(3400, 420, 0.68, 42), { hiss: "lowpass", from: 900, to: 120, ms: 900, gain: 0.16, at: 60 }],
+  [Gun.Uzi]: bang(3600, 75, 0.24, 120),
+  [Gun.Gatling]: bang(2500, 85, 0.24, 96),
+  [Gun.Bazooka]: [
+    { hiss: "bandpass", from: 300, to: 1900, ms: 650, gain: 0.5, attack: 30 },
+    { wave: "triangle", from: 160, to: 52, ms: 260, gain: 0.5 },
+  ],
+  [Gun.PaintGun]: [
+    { wave: "sine", from: 620, to: 180, ms: 90, gain: 0.4 },
+    { hiss: "bandpass", from: 1100, to: 500, ms: 60, gain: 0.2 },
+  ],
+};
+
+export const happenings: Record<number, Layer[]> = {
+  [What.Explosion]: [
+    { hiss: "lowpass", from: 2600, to: 60, ms: 1100, gain: 0.95 },
+    { wave: "sine", from: 130, to: 28, ms: 800, gain: 0.9 },
+    { hiss: "bandpass", from: 900, to: 300, ms: 700, gain: 0.2, at: 240 },
+  ],
+  [What.Rustle]: [
+    { hiss: "bandpass", from: 3200, to: 2100, ms: 110, gain: 0.16, attack: 25 },
+    { hiss: "bandpass", from: 2500, to: 3600, ms: 120, gain: 0.12, at: 90, attack: 30 },
+  ],
+  // Tactical gas.
+  [What.Taunt]: [
+    { wave: "sawtooth", from: 118, to: 62, ms: 520, gain: 0.34, attack: 15, wobble: { hertz: 31, depth: 34 } },
+    { wave: "square", from: 84, to: 128, ms: 170, gain: 0.16, at: 500, wobble: { hertz: 44, depth: 28 } },
+    { hiss: "lowpass", from: 700, to: 260, ms: 560, gain: 0.14, attack: 20 },
+  ],
+  [What.CrateHit]: [
+    { wave: "square", from: 230, to: 130, ms: 60, gain: 0.16 },
+    { hiss: "bandpass", from: 1300, to: 600, ms: 70, gain: 0.34 },
+  ],
+  [What.CrateBroke]: [
+    { hiss: "bandpass", from: 1700, to: 420, ms: 260, gain: 0.55 },
+    { wave: "square", from: 190, to: 70, ms: 120, gain: 0.2 },
+    { hiss: "bandpass", from: 2600, to: 1200, ms: 90, gain: 0.3, at: 110 },
+    { hiss: "bandpass", from: 1900, to: 900, ms: 80, gain: 0.22, at: 190 },
+  ],
+  [What.Pickup]: [
+    { wave: "triangle", from: 520, to: 540, ms: 80, gain: 0.24 },
+    { wave: "triangle", from: 790, to: 810, ms: 130, gain: 0.24, at: 70 },
+  ],
+  [What.Bite]: [
+    { hiss: "bandpass", from: 2300, to: 700, ms: 70, gain: 0.42 },
+    { wave: "sawtooth", from: 210, to: 110, ms: 160, gain: 0.2, wobble: { hertz: 38, depth: 40 } },
+  ],
+  [What.Splat]: [
+    { hiss: "lowpass", from: 1500, to: 240, ms: 150, gain: 0.42 },
+    { wave: "sine", from: 340, to: 90, ms: 110, gain: 0.3 },
+  ],
+  [What.Howl]: [
+    { wave: "sine", from: 290, to: 540, ms: 520, gain: 0.2, attack: 160 },
+    { wave: "sine", from: 540, to: 350, ms: 1300, gain: 0.24, at: 440, attack: 90, wobble: { hertz: 5.5, depth: 13 } },
+  ],
+  [What.Honk]: [
+    { wave: "square", from: 330, to: 300, ms: 130, gain: 0.15 },
+    { wave: "sawtooth", from: 332, to: 250, ms: 130, gain: 0.13 },
+    { wave: "square", from: 390, to: 260, ms: 230, gain: 0.17, at: 170 },
+    { wave: "sawtooth", from: 394, to: 256, ms: 230, gain: 0.13, at: 170 },
+  ],
+  [What.Death]: [
+    { wave: "sine", from: 900, to: 150, ms: 340, gain: 0.26 },
+    { hiss: "highpass", from: 2800, to: 5200, ms: 240, gain: 0.2, at: 40 },
+  ],
+  [What.Squeal]: [
+    { wave: "sawtooth", from: 760, to: 1650, ms: 170, gain: 0.13, wobble: { hertz: 26, depth: 90 } },
+    { wave: "sawtooth", from: 1650, to: 620, ms: 260, gain: 0.13, at: 160, wobble: { hertz: 26, depth: 90 } },
+  ],
+};
+
+export const hit: Layer[] = [
+  { wave: "square", from: 1250, to: 900, ms: 45, gain: 0.13 },
+  { hiss: "bandpass", from: 900, to: 400, ms: 80, gain: 0.25 },
+];
+
+export const ricochet: Layer[] = [{ wave: "sine", from: 2700, to: 1100, ms: 150, gain: 0.06 }];
+
+/** The player got hurt. */
+export const ouch: Layer[] = [
+  { wave: "triangle", from: 240, to: 110, ms: 170, gain: 0.45 },
+  { hiss: "lowpass", from: 900, to: 200, ms: 110, gain: 0.35 },
+];
+
+export const kill: Layer[] = [
+  { wave: "square", from: 660, to: 660, ms: 90, gain: 0.12 },
+  { wave: "square", from: 880, to: 880, ms: 90, gain: 0.12, at: 80 },
+  { wave: "square", from: 1320, to: 1320, ms: 260, gain: 0.13, at: 160 },
+];
+
+/** Wah, wah, wah, waaah. */
+export const wasted: Layer[] = [311, 294, 277, 262].map((note, i, { length }) => ({
+  wave: "sawtooth",
+  from: note,
+  to: i === length - 1 ? note * 0.9 : note * 0.98,
+  ms: i === length - 1 ? 1000 : 300,
+  gain: 0.17,
+  at: i * 310,
+  attack: 40,
+  wobble: { hertz: 6, depth: i === length - 1 ? 13 : 4 },
+}));
+
+export const dry: Layer[] = [{ hiss: "bandpass", from: 3200, to: 2200, ms: 28, gain: 0.24 }];
+
+export const reload: Layer[] = [
+  { hiss: "bandpass", from: 1900, to: 1300, ms: 50, gain: 0.26 },
+  { wave: "square", from: 320, to: 210, ms: 35, gain: 0.08 },
+];
+
+export const loaded: Layer[] = [
+  { hiss: "bandpass", from: 1500, to: 2700, ms: 60, gain: 0.3 },
+  { hiss: "bandpass", from: 3000, to: 2300, ms: 40, gain: 0.3, at: 75 },
+];

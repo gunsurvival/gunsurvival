@@ -1,5 +1,5 @@
 .PHONY: lint-netcode lint-server test-netcode test-server setup gen rules dev dev-server dev-client check lint lint-proto lint-go lint-ts \
-	test test-go test-ts fixtures bench-net fmt build run
+	test test-go test-ts fixtures bench-net bots fmt build run
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
@@ -59,6 +59,10 @@ test-ts:
 bench-net:
 	cd server && go build -o bin/gunsurvival ./cmd/gunsurvival
 	cd client && bun bench/netcode.ts
+
+# Fills the running development server with players who are not there: make bots BOTS=12
+bots:
+	cd client && bun bench/bots.ts
 
 # Rewrites the test data that both the Go and the TypeScript tests check.
 fixtures:

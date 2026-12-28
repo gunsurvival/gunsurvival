@@ -143,6 +143,26 @@
       }
     },
     {
+      "includes": ["client/src/audio/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!../game/*"],
+                    "message": "src/audio may import only src/game. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["client/src/assets/**", "!**/*.test.ts"],
       "linter": {
         "rules": {

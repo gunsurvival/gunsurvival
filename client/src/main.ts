@@ -1,4 +1,5 @@
 import { Application } from "pixi.js";
+import { Audio } from "./audio/audio";
 import { Match } from "./game/match";
 import { People } from "./game/people";
 import { Rules } from "./game/rules";
@@ -28,6 +29,7 @@ document.body.prepend(app.canvas);
 
 const controls = trackControls(app.canvas);
 const people = new People();
+const audio = new Audio();
 let ui: Ui | undefined;
 
 try {
@@ -41,7 +43,7 @@ try {
         epitaph: (owner, index) => `${people.nameOf(owner)}\n${epitaph(index)}`,
       });
       const screen = new Ui({
-        ...{ selfId: match.selfId, people, rules, sound: { on: false, toggle() {} } },
+        ...{ selfId: match.selfId, people, rules, sound: audio },
         onPlay: (name) => play(connection, name),
       });
       ui = screen;
@@ -53,6 +55,7 @@ try {
         connection.sendInputs(frame.inputs, frame.saw);
         scene.draw(frame, deltaMS);
         screen.draw(frame);
+        audio.play(frame);
       });
       return {
         onSnapshot: (snapshot) => match.receive(snapshot, performance.now()),
@@ -60,7 +63,10 @@ try {
           people.update(roster);
           screen.showPeople();
         },
-        onObituary: (obituary) => screen.announce(obituary),
+        onObituary(obituary) {
+          screen.announce(obituary);
+          if (obituary.killer === match.selfId && obituary.victim !== match.selfId) audio.kill();
+        },
       };
     },
     () => giveUp(true),
