@@ -447,3 +447,22 @@ func TestNobodyComesBackIntoAMouth(t *testing.T) {
 		}
 	}
 }
+
+func TestAmmoDoesNotPileUp(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1500)
+	at := w.at(target)
+	at.X -= 700
+	for range 5 {
+		w.dropLoot(at, []Item{{Kind: AmmoItem}, {Kind: MedkitItem}})
+		w.flush()
+	}
+	count := map[ItemKind]int{}
+	for q := w.items.Query(); q.Next(); {
+		_, _, item := q.Get()
+		count[item.Kind]++
+	}
+	if count[AmmoItem] != 1 || count[MedkitItem] != 5 {
+		t.Error(count)
+	}
+}

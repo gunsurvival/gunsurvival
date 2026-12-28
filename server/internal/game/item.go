@@ -45,9 +45,26 @@ func (w *World) gunItem(gun rules.GunKind) Item {
 
 func (w *World) dropItem(at rules.Place, item Item) {
 	w.later(func() {
+		if item.Kind == AmmoItem && w.freshenAmmo(at) {
+			return
+		}
 		ecs.NewMap6[Thing, rules.Place, Body, Item, OnTouch, Lifetime](w.ecs).NewEntity(
 			w.newThing(), &at, &Body{ItemRadius}, &item, &OnTouch{(*World).itemTouched}, &Lifetime{itemLifetime})
 	})
+}
+
+// freshenAmmo lets a box that lies here already stay longer: one is enough, or a battlefield
+// is all boxes.
+func (w *World) freshenAmmo(at rules.Place) bool {
+	const near = 160
+	for q := w.items.Query(); q.Next(); {
+		if _, other, item := q.Get(); item.Kind == AmmoItem && at.Distance(*other) < near {
+			w.lifetime.Get(q.Entity()).Ticks = itemLifetime
+			q.Close()
+			return true
+		}
+	}
+	return false
 }
 
 // dropLoot spreads several items around a place.

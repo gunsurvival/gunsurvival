@@ -705,6 +705,11 @@ canvas {
   }
 }
 
+/* What happens in the game does not belong on top of the logo. */
+.ui:has(> .menu) .banner {
+  display: none;
+}
+
 /* What happens to everybody matters to the dead too, but not on top of their verdict. */
 .death:not([hidden]) + div > .banner {
   top: 58%;
