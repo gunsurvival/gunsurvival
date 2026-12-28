@@ -45,7 +45,8 @@ func (w *World) gunItem(gun rules.GunKind) Item {
 
 func (w *World) dropItem(at rules.Place, item Item) {
 	w.later(func() {
-		if item.Kind == AmmoItem && w.freshenAmmo(at) {
+		gone := item.Kind == GunItem && w.gun(item.Held.Gun).Pellets == 0 // with the law it came from
+		if gone || item.Kind == AmmoItem && w.freshenAmmo(at) {
 			return
 		}
 		ecs.NewMap6[Thing, rules.Place, Body, Item, OnTouch, Lifetime](w.ecs).NewEntity(

@@ -256,7 +256,7 @@ func spawnCreature(w *World, r *Ruling, name string, args starlark.Tuple, kwargs
 	}
 	t := w.newRef(r)
 	if !w.allowed(r, &w.spent.creatures, maxCreatures, "creatures") {
-		t.entity = gone
+		t.entity = w.gone
 		return t, nil
 	}
 	lifetime := w.book.Creatures[kind].Lifetime
@@ -267,13 +267,13 @@ func spawnCreature(w *World, r *Ruling, name string, args starlark.Tuple, kwargs
 	return t, nil
 }
 
-// gone is an entity that never is.
-var gone = func() ecs.Entity {
-	w := ecs.NewWorld()
+// newGone is an entity that never is. It was one of this world, or it could be mistaken for
+// another that is.
+func newGone(w *ecs.World) ecs.Entity {
 	e := w.NewEntity()
-	w.RemoveEntity(e) //nolint:forbidigo // of a world that nobody sees
+	w.RemoveEntity(e) //nolint:forbidigo // nothing else knows of it yet
 	return e
-}()
+}
 
 func dropThing(w *World, r *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var what string
@@ -322,7 +322,7 @@ func putZone(w *World, r *Ruling, name string, args starlark.Tuple, kwargs []sta
 	}
 	t := w.newRef(r)
 	if !w.allowed(r, &w.spent.zones, maxZones, "zones") {
-		t.entity = gone
+		t.entity = w.gone
 		return t, nil
 	}
 	w.newZone(t.ref, at, Zone{Radius: size, Color: color, Label: law.CleanText(label, mostLabel), law: r.ID}, inTicks(lasts))

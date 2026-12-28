@@ -32,7 +32,7 @@ import (
 const (
 	side        = 256 // of what players get, at most
 	maxDownload = 12 << 20
-	maxPixels   = 50_000_000
+	maxPixels   = 30_000_000
 	maxKept     = 300
 	timeout     = 15 * time.Second
 	drawTimeout = 2 * time.Minute

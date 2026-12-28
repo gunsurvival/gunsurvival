@@ -31,6 +31,7 @@ type World struct {
 	WishPrice int
 
 	ecs    *ecs.World
+	gone   ecs.Entity // see newGone
 	rng    *rand.Rand
 	tick   uint32  // the one being played: Apply for everyone, then Step
 	lastID uint32  // of a Thing
@@ -53,6 +54,7 @@ func NewWorld(seed uint32) *World {
 		stores: newStores(entities), filters: newFilters(entities),
 		Map: rules.NewMap(seed), Seed: seed,
 		ecs:  entities,
+		gone: newGone(entities),
 		rng:  rand.New(rand.NewPCG(uint64(seed), 1)), //nolint:gosec // nothing secret comes from it
 		tick: 1,
 	}

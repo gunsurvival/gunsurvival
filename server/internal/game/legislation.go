@@ -209,6 +209,7 @@ func (w *World) repeal(id uint32) {
 	for q := w.customs.Query(); q.Next(); {
 		if c := q.Get(); c.law == id {
 			*c = *newCustom()
+			w.resetHealthAndMind(q.Entity())
 			w.refresh(q.Entity())
 		}
 	}
@@ -222,7 +223,20 @@ func (w *World) repeal(id uint32) {
 	w.flush()
 }
 
-// fold makes the book from all laws, and the world like the book.
+// resetHealthAndMind is for when the law is gone that changed them.
+func (w *World) resetHealthAndMind(e ecs.Entity) {
+	b := w.beast.Get(e)
+	if b == nil {
+		scale(w.health.Get(e), w.book.World.MaxHealth)
+		return
+	}
+	stats := w.stats(b.Kind)
+	b.mind, w.mind.Get(e).Think = "", stats.think
+	scale(w.health.Get(e), stats.health)
+}
+
+// fold makes the book from all laws, and the world like the book. What a law did to a
+// single player or creature stays, as long as the book says the same about them.
 func (w *World) fold() {
 	before := w.book
 	var laws []*law.Law
@@ -240,7 +254,9 @@ func (w *World) fold() {
 		if s.entity == (ecs.Entity{}) {
 			continue
 		}
-		scale(w.health.Get(s.entity), w.book.World.MaxHealth)
+		if w.book.World.MaxHealth != before.World.MaxHealth {
+			scale(w.health.Get(s.entity), w.book.World.MaxHealth)
+		}
 		w.checkHands(w.hands.Get(s.entity), before.World.Gun)
 		w.refresh(s.entity)
 	}
@@ -259,8 +275,12 @@ func (w *World) fold() {
 			w.remove(q.Entity())
 			continue
 		}
-		scale(health, w.stats(b.Kind).health)
-		w.mind.Get(q.Entity()).Think = w.stats(b.Kind).think
+		if c.Health != before.Creatures[b.Kind].Health {
+			scale(health, w.stats(b.Kind).health)
+		}
+		if b.mind == "" {
+			w.mind.Get(q.Entity()).Think = w.stats(b.Kind).think
+		}
 		w.refresh(q.Entity())
 	}
 	standing := 0
@@ -292,10 +312,10 @@ func (w *World) checkHands(hands *rules.Hands, startedWith string) {
 			if i == hands.Slot || hands.Slots[1-i].Gun == rules.NoGun {
 				*held = first
 			}
+			hands.Reloading = false
 		}
 		held.Loaded = min(held.Loaded, w.gun(held.Gun).Magazine)
 	}
-	hands.Reloading = false
 }
 
 // firstGun is what nobody is ever left without, unless a law says so.

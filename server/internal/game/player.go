@@ -75,6 +75,7 @@ func (w *World) spawn(e ecs.Entity) {
 	fresh := Player{seat: p.seat, timer: w.book.World.Protection}
 	if !w.book.World.Looting && p.seat.kept != nil {
 		hands.Slots, hands.Slot, fresh.runtime = p.seat.kept.slots, p.seat.kept.slot, p.seat.kept.runtime
+		w.checkHands(&hands, w.book.World.Gun) // the law of a gun may be gone
 	}
 	p.seat.kept = nil
 	hands.Protected = fresh.timer > 0

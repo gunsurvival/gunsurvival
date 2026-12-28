@@ -115,6 +115,8 @@ What keeps it playable, whatever a wish says:
   steps per call and tick. The limits are in `law/knobs.go` and `game/legislation.go`.
 - `trial` plays a minute with six bots, once without and once with the law, and tells the agent what broke
   and what became different. It runs in a child process with a memory limit, because Starlark counts steps only.
+- What this does not stop: a law that waits longer than the trial and then takes gigabytes in a few steps, such as
+  `list(range(10**9))`. Run the server with a memory limit and let it restart.
 - A law that fails three times is thrown out, and goes back to the agent with the error. After two repairs it is
   gone for good.
 - A law lasts twenty minutes, and a fourth one replaces the oldest. Nobody has to vote or pay to get rid of one.

@@ -113,3 +113,87 @@ def on_start():
 		t.Errorf("health %d of the visitor, %d of the owner", w.healthOf(target), w.healthOf(shooter))
 	}
 }
+
+const header = `icon = "sprite:crab"
+name = "Test"
+text = "Test."
+`
+
+func TestWhatWasTooManyIsNobodyElse(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1000)
+	if _, err := w.Enact(header+`creatures = {"bee": {"look": "sprite:crab", "mind": "still", "health": 10}}
+def on_start():
+    all = [spawn("bee", 100, 100) for _ in range(125)]
+    after(1, lambda: [b.remove() for b in all[120:]])
+`, "Bean", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	things := func() (n int) {
+		for q := w.beasts.Query(); q.Next(); {
+			n++
+		}
+		return n
+	}
+	before := things()
+	if w.ecs.Alive(w.gone) {
+		t.Error("gone is alive")
+	}
+	run(w, 2*rules.TickRate)
+	if things() != before || before != maxCreatures {
+		t.Errorf("%d creatures, %d before", things(), before)
+	}
+}
+
+func TestChangesLeaveAloneWhatTheyAreNotAbout(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1000)
+	if _, err := w.Enact(header+`def on_start():
+    boss = players()[0]
+    boss.max_health = 700
+    boss.health = 700
+    every(0.5, lambda: change(world={"player_speed": randint(300, 500)}))
+`, "Bean", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	w.handsOf(shooter).Held().Loaded = 0
+	for range 3 * rules.TickRate {
+		w.act(shooter, rules.Input{})
+		w.Step()
+	}
+	if w.handsOf(shooter).Held().Loaded == 0 {
+		t.Error("nobody can reload")
+	}
+	if h := w.healthOf(shooter); h != 700 {
+		t.Errorf("health %d", h)
+	}
+	w.repeal(w.Rulings()[0].ID)
+	if h := w.healthOf(shooter); h != rules.MaxHealth {
+		t.Errorf("health %d without the law", h)
+	}
+}
+
+func TestGunsGoWithTheirLaw(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1000)
+	r, err := w.Enact(header+`world = {"looting": 0}
+guns = {"banana": {"base": "ak47", "damage": 5}}
+def on_start():
+    players()[0].give("banana")
+`, "Bean", 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gun := w.book.Guns["banana"]
+	w.dropItem(w.at(target), w.gunItem(gun))
+	w.Kill(shooter)
+	w.repeal(r.ID)
+	w.dropItem(w.at(target), Item{Kind: GunItem, Held: rules.Held{Gun: gun, Loaded: 5}}) // a creature had it
+	w.flush()
+	run(w, respawnTicks+1)
+	for _, held := range append(w.handsOf(shooter).Slots[:], w.handsOf(target).Slots[:]...) {
+		if held.Gun != rules.NoGun && w.gun(held.Gun).Pellets == 0 {
+			t.Errorf("holds gun %d, which is no more", held.Gun)
+		}
+	}
+}

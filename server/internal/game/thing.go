@@ -322,12 +322,14 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 			},
 			set: func(w *World, v starlark.Value) (func(e ecs.Entity), error) {
 				to, err := within(1, 20_000)(v)
+				by := w.calling
 				return func(e ecs.Entity) {
-					if h := w.health.Get(e); h != nil {
+					if h := w.health.Get(e); h != nil && w.custom.Get(e) != nil {
 						if w.player.Get(e) != nil {
 							to = min(to, mostPlayerHealth)
 						}
 						scale(h, int(to))
+						w.custom.Get(e).law = by
 					}
 				}, err
 			},
@@ -519,9 +521,10 @@ func setMind(w *World, v starlark.Value) (func(e ecs.Entity), error) {
 	if !slices.Contains(law.Minds, s) {
 		return nil, fmt.Errorf("%s is not one of %s", v, strings.Join(law.Minds, ", "))
 	}
+	by := w.calling
 	return func(e ecs.Entity) {
 		if b := w.beast.Get(e); b != nil {
-			b.mind = s
+			b.mind, w.custom.Get(e).law = s, by
 			w.mind.Get(e).Think = (*World).mindful
 		}
 	}, nil
