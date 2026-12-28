@@ -114,10 +114,11 @@ export class Bullets {
   private fly(flight: Flight, to: number, targets: Target[], afterBounce: Target[]) {
     const { path, gun, own } = flight;
     const last = path.length - 1;
+    const size = this.rules.bulletSize(gun);
     for (let age = flight.age; ; age = Math.min(age + CHECK_EVERY, to, last)) {
       const at = pointAt(path, age);
       const reachable = path[Math.floor(age)]?.bounced ? [...targets, ...afterBounce] : targets;
-      const hit = reachable.find((t) => Math.hypot(t.x - at.x, t.y - at.y) < t.radius);
+      const hit = reachable.find((t) => Math.hypot(t.x - at.x, t.y - at.y) < t.radius + size);
       flight.age = Math.max(flight.age, age);
       if (hit || age >= last) {
         flight.over = true;

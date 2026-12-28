@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSLMAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSABCCQoHcGF5bG9hZCJACg1DbGllbnRNZXNzYWdlEiQKBHBsYXkYASABKAsyFC5ndW5zdXJ2aXZhbC52MS5QbGF5SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiGwoHV2VsY29tZRIQCghtYXBfc2VlZBgBIAEoDSJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJwCghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCCIoCghNaXNjaGllZhIMCgRraW5kGAEgASgNEg4KBnBsYXllchgCIAEoDSrfAQoFQ2F1c2USFQoRQ0FVU0VfVU5TUEVDSUZJRUQQABIQCgxDQVVTRV9CVUxMRVQQARISCg5DQVVTRV9SSUNPQ0hFVBACEg8KC0NBVVNFX0JMQVNUEAMSEAoMQ0FVU0VfREFFTU9OEAQSEQoNQ0FVU0VfQ1JBV0xFUhAFEg8KC0NBVVNFX0NMT1dOEAYSDgoKQ0FVU0VfQ1JBQhAHEhAKDENBVVNFX1BZVEhPThAIEhIKDkNBVVNFX0VMRVBIQU5UEAkSDQoJQ0FVU0VfU0tZEAoSDQoJQ0FVU0VfUE9EEAtCTFpKZ2l0aHViLmNvbS9ndW5zdXJ2aXZhbC9ndW5zdXJ2aXZhbC9zZXJ2ZXIvZ2VuL2d1bnN1cnZpdmFsL3YxO2d1bnN1cnZpdmFsdjFiBnByb3RvMw");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSL9AgoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSAASLAoIcnVsZWJvb2sYBSABKAsyGC5ndW5zdXJ2aXZhbC52MS5SdWxlYm9va0gAEiYKBXdvcmRzGAYgASgLMhUuZ3Vuc3Vydml2YWwudjEuV29yZHNIABIkCgR0YWxrGAcgASgLMhQuZ3Vuc3Vydml2YWwudjEuVGFsa0gAEjMKDHB1bGxfcmVxdWVzdBgIIAEoCzIbLmd1bnN1cnZpdmFsLnYxLlB1bGxSZXF1ZXN0SABCCQoHcGF5bG9hZCKWAQoNQ2xpZW50TWVzc2FnZRIkCgRwbGF5GAEgASgLMhQuZ3Vuc3Vydml2YWwudjEuUGxheUgAEioKB3Byb3Bvc2UYAiABKAsyFy5ndW5zdXJ2aXZhbC52MS5Qcm9wb3NlSAASKAoGcmV2ZXJ0GAMgASgLMhYuZ3Vuc3Vydml2YWwudjEuUmV2ZXJ0SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiFwoHUHJvcG9zZRIMCgR0ZXh0GAEgASgJIhUKBlJldmVydBILCgNsYXcYASABKA0ipAEKB1dlbGNvbWUSEAoIbWFwX3NlZWQYASABKA0SDgoGdHVuaW5nGAIgAygBEioKCHJ1bGVib29rGAMgASgLMhguZ3Vuc3Vydml2YWwudjEuUnVsZWJvb2sSJAoFd29yZHMYBCABKAsyFS5ndW5zdXJ2aXZhbC52MS5Xb3JkcxIQCghsYXdfY29zdBgFIAEoDRITCgtyZXZlcnRfY29zdBgGIAEoDSJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJ+CghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCBIMCgR3aGF0GAYgASgJIigKCE1pc2NoaWVmEgwKBGtpbmQYASABKA0SDgoGcGxheWVyGAIgASgNIpADCghSdWxlYm9vaxIhCgRsYXdzGAEgAygLMhMuZ3Vuc3Vydml2YWwudjEuTGF3EjQKBnR1bmluZxgCIAMoCzIkLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLlR1bmluZ0VudHJ5EiUKBGd1bnMYAyADKAsyFy5ndW5zdXJ2aXZhbC52MS5HdW5Mb29rEi8KCWNyZWF0dXJlcxgEIAMoCzIcLmd1bnN1cnZpdmFsLnYxLkNyZWF0dXJlTG9vaxIyCgVsb29rcxgFIAMoCzIjLmd1bnN1cnZpdmFsLnYxLlJ1bGVib29rLkxvb2tzRW50cnkSJgoGc2NyZWVuGAYgASgLMhYuZ3Vuc3Vydml2YWwudjEuU2NyZWVuEgwKBGZsYXQYByABKAgSDAoEYmFyZRgIIAEoCBotCgtUdW5pbmdFbnRyeRILCgNrZXkYASABKA0SDQoFdmFsdWUYAiABKAE6AjgBGiwKCkxvb2tzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJeCgNMYXcSCgoCaWQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBmF1dGhvchgEIAEoCRIRCglhdXRob3JfaWQYBSABKA0SDAoEaWNvbhgGIAEoCSJDCgdHdW5Mb29rEgwKBGtpbmQYASABKA0SDAoEbmFtZRgCIAEoCRIMCgRoZWxkGAMgASgJEg4KBmJ1bGxldBgEIAEoCSJXCgxDcmVhdHVyZUxvb2sSDAoEa2luZBgBIAEoDRIMCgRuYW1lGAIgASgJEgwKBGxvb2sYAyABKAkSDgoGcmFkaXVzGAQgASgBEg0KBXR1cm5zGAUgASgIImEKBlNjcmVlbhIMCgR0dXJuGAEgASgBEgwKBGZsaXAYAiABKAgSDAoEem9vbRgDIAEoARIOCgZmaWx0ZXIYBCABKAkSDQoFY29sb3IYBSABKAkSDgoGd29iYmxlGAYgASgBImYKBVdvcmRzEi8KBXdvcmRzGAEgAygLMiAuZ3Vuc3Vydml2YWwudjEuV29yZHMuV29yZHNFbnRyeRosCgpXb3Jkc0VudHJ5EgsKA2tleRgBIAEoDRINCgV2YWx1ZRgCIAEoCToCOAEiRAoEVGFsaxIOCgZwbGF5ZXIYASABKA0SDQoFYmVhc3QYAiABKA0SDAoEdGV4dBgDIAEoCRIPCgdzZWNvbmRzGAQgASgBIpcCCgtQdWxsUmVxdWVzdBIKCgJpZBgBIAEoDRIRCglhdXRob3JfaWQYAiABKA0SDgoGYXV0aG9yGAMgASgJEgwKBHRleHQYBCABKAkSMAoFc3RhdGUYBSABKA4yIS5ndW5zdXJ2aXZhbC52MS5QdWxsUmVxdWVzdC5TdGF0ZRIPCgdjb21tZW50GAYgASgJEgsKA2xhdxgHIAEoCSJ7CgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEg4KClNUQVRFX09QRU4QARITCg9TVEFURV9SRVZJRVdJTkcQAhIQCgxTVEFURV9NRVJHRUQQAxIQCgxTVEFURV9DTE9TRUQQBBISCg5TVEFURV9SRVZFUlRFRBAFKoICCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIQCgxDQVVTRV9EQUVNT04QBBIRCg1DQVVTRV9DUkFXTEVSEAUSDwoLQ0FVU0VfQ0xPV04QBhIOCgpDQVVTRV9DUkFCEAcSEAoMQ0FVU0VfUFlUSE9OEAgSEgoOQ0FVU0VfRUxFUEhBTlQQCRINCglDQVVTRV9TS1kQChINCglDQVVTRV9QT0QQCxISCg5DQVVTRV9DUkVBVFVSRRAMEg0KCUNBVVNFX0xBVxANQkxaSmdpdGh1Yi5jb20vZ3Vuc3Vydml2YWwvZ3Vuc3Vydml2YWwvc2VydmVyL2dlbi9ndW5zdXJ2aXZhbC92MTtndW5zdXJ2aXZhbHYxYgZwcm90bzM");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -46,6 +46,30 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
      */
     value: Mischief;
     case: "mischief";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Rulebook rulebook = 5;
+     */
+    value: Rulebook;
+    case: "rulebook";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Words words = 6;
+     */
+    value: Words;
+    case: "words";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Talk talk = 7;
+     */
+    value: Talk;
+    case: "talk";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.PullRequest pull_request = 8;
+     */
+    value: PullRequest;
+    case: "pullRequest";
   } | { case: undefined; value?: undefined };
 };
 
@@ -69,6 +93,18 @@ export type ClientMessage = Message<"gunsurvival.v1.ClientMessage"> & {
      */
     value: Play;
     case: "play";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Propose propose = 2;
+     */
+    value: Propose;
+    case: "propose";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Revert revert = 3;
+     */
+    value: Revert;
+    case: "revert";
   } | { case: undefined; value?: undefined };
 };
 
@@ -99,6 +135,44 @@ export const PlaySchema: GenMessage<Play> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 2);
 
 /**
+ * Asks for a new law, in the player's own words. It costs points.
+ *
+ * @generated from message gunsurvival.v1.Propose
+ */
+export type Propose = Message<"gunsurvival.v1.Propose"> & {
+  /**
+   * @generated from field: string text = 1;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Propose.
+ * Use `create(ProposeSchema)` to create a new message.
+ */
+export const ProposeSchema: GenMessage<Propose> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 3);
+
+/**
+ * Takes a law back. It costs points too, but not for who asked for that law.
+ *
+ * @generated from message gunsurvival.v1.Revert
+ */
+export type Revert = Message<"gunsurvival.v1.Revert"> & {
+  /**
+   * @generated from field: uint32 law = 1;
+   */
+  law: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Revert.
+ * Use `create(RevertSchema)` to create a new message.
+ */
+export const RevertSchema: GenMessage<Revert> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 4);
+
+/**
  * Always the first message on a connection.
  *
  * @generated from message gunsurvival.v1.Welcome
@@ -110,6 +184,35 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
    * @generated from field: uint32 map_seed = 1;
    */
   mapSeed: number;
+
+  /**
+   * Tuning in server/internal/rules, as the numbers of the game without any law.
+   *
+   * @generated from field: repeated double tuning = 2;
+   */
+  tuning: number[];
+
+  /**
+   * @generated from field: gunsurvival.v1.Rulebook rulebook = 3;
+   */
+  rulebook?: Rulebook | undefined;
+
+  /**
+   * @generated from field: gunsurvival.v1.Words words = 4;
+   */
+  words?: Words | undefined;
+
+  /**
+   * What a new law and taking one back cost, 0 if nobody is there to write laws.
+   *
+   * @generated from field: uint32 law_cost = 5;
+   */
+  lawCost: number;
+
+  /**
+   * @generated from field: uint32 revert_cost = 6;
+   */
+  revertCost: number;
 };
 
 /**
@@ -117,7 +220,7 @@ export type Welcome = Message<"gunsurvival.v1.Welcome"> & {
  * Use `create(WelcomeSchema)` to create a new message.
  */
 export const WelcomeSchema: GenMessage<Welcome> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 3);
+  messageDesc(file_gunsurvival_v1_game, 5);
 
 /**
  * Everyone who plays, after every change.
@@ -143,7 +246,7 @@ export type Roster = Message<"gunsurvival.v1.Roster"> & {
  * Use `create(RosterSchema)` to create a new message.
  */
 export const RosterSchema: GenMessage<Roster> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 4);
+  messageDesc(file_gunsurvival_v1_game, 6);
 
 /**
  * @generated from message gunsurvival.v1.RosterEntry
@@ -177,7 +280,7 @@ export type RosterEntry = Message<"gunsurvival.v1.RosterEntry"> & {
  * Use `create(RosterEntrySchema)` to create a new message.
  */
 export const RosterEntrySchema: GenMessage<RosterEntry> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 5);
+  messageDesc(file_gunsurvival_v1_game, 7);
 
 /**
  * Somebody died.
@@ -215,6 +318,13 @@ export type Obituary = Message<"gunsurvival.v1.Obituary"> & {
    * @generated from field: bool dethroned = 5;
    */
   dethroned: boolean;
+
+  /**
+   * The creature or the law that did it, if the cause does not say.
+   *
+   * @generated from field: string what = 6;
+   */
+  what: string;
 };
 
 /**
@@ -222,7 +332,7 @@ export type Obituary = Message<"gunsurvival.v1.Obituary"> & {
  * Use `create(ObituarySchema)` to create a new message.
  */
 export const ObituarySchema: GenMessage<Obituary> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 6);
+  messageDesc(file_gunsurvival_v1_game, 8);
 
 /**
  * Something that everybody should know: mostly what happens to them in a few seconds.
@@ -250,7 +360,390 @@ export type Mischief = Message<"gunsurvival.v1.Mischief"> & {
  * Use `create(MischiefSchema)` to create a new message.
  */
 export const MischiefSchema: GenMessage<Mischief> = /*@__PURE__*/
-  messageDesc(file_gunsurvival_v1_game, 7);
+  messageDesc(file_gunsurvival_v1_game, 9);
+
+/**
+ * The game as all laws together made it, after every change. A look is an emoji or short
+ * text, "sprite:<name>", or "pic:<id>" for /pictures/<id>.png. Empty is as always.
+ *
+ * @generated from message gunsurvival.v1.Rulebook
+ */
+export type Rulebook = Message<"gunsurvival.v1.Rulebook"> & {
+  /**
+   * Oldest first.
+   *
+   * @generated from field: repeated gunsurvival.v1.Law laws = 1;
+   */
+  laws: Law[];
+
+  /**
+   * The numbers of the tuning that are not as in the welcome, by their place.
+   *
+   * @generated from field: map<uint32, double> tuning = 2;
+   */
+  tuning: { [key: number]: number };
+
+  /**
+   * @generated from field: repeated gunsurvival.v1.GunLook guns = 3;
+   */
+  guns: GunLook[];
+
+  /**
+   * @generated from field: repeated gunsurvival.v1.CreatureLook creatures = 4;
+   */
+  creatures: CreatureLook[];
+
+  /**
+   * By the names in server/internal/law: "rock", "player", "ground" and so on.
+   *
+   * @generated from field: map<string, string> looks = 5;
+   */
+  looks: { [key: string]: string };
+
+  /**
+   * @generated from field: gunsurvival.v1.Screen screen = 6;
+   */
+  screen?: Screen | undefined;
+
+  /**
+   * The map without its rocks or bushes.
+   *
+   * @generated from field: bool flat = 7;
+   */
+  flat: boolean;
+
+  /**
+   * @generated from field: bool bare = 8;
+   */
+  bare: boolean;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Rulebook.
+ * Use `create(RulebookSchema)` to create a new message.
+ */
+export const RulebookSchema: GenMessage<Rulebook> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 10);
+
+/**
+ * @generated from message gunsurvival.v1.Law
+ */
+export type Law = Message<"gunsurvival.v1.Law"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * What it does, for players.
+   *
+   * @generated from field: string text = 3;
+   */
+  text: string;
+
+  /**
+   * @generated from field: string author = 4;
+   */
+  author: string;
+
+  /**
+   * @generated from field: uint32 author_id = 5;
+   */
+  authorId: number;
+
+  /**
+   * A look that stands for it.
+   *
+   * @generated from field: string icon = 6;
+   */
+  icon: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Law.
+ * Use `create(LawSchema)` to create a new message.
+ */
+export const LawSchema: GenMessage<Law> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 11);
+
+/**
+ * @generated from message gunsurvival.v1.GunLook
+ */
+export type GunLook = Message<"gunsurvival.v1.GunLook"> & {
+  /**
+   * @generated from field: uint32 kind = 1;
+   */
+  kind: number;
+
+  /**
+   * Empty for guns that the client knows.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string held = 3;
+   */
+  held: string;
+
+  /**
+   * @generated from field: string bullet = 4;
+   */
+  bullet: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.GunLook.
+ * Use `create(GunLookSchema)` to create a new message.
+ */
+export const GunLookSchema: GenMessage<GunLook> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 12);
+
+/**
+ * @generated from message gunsurvival.v1.CreatureLook
+ */
+export type CreatureLook = Message<"gunsurvival.v1.CreatureLook"> & {
+  /**
+   * @generated from field: uint32 kind = 1;
+   */
+  kind: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string look = 3;
+   */
+  look: string;
+
+  /**
+   * @generated from field: double radius = 4;
+   */
+  radius: number;
+
+  /**
+   * The picture is from above and turns to where it goes.
+   *
+   * @generated from field: bool turns = 5;
+   */
+  turns: boolean;
+};
+
+/**
+ * Describes the message gunsurvival.v1.CreatureLook.
+ * Use `create(CreatureLookSchema)` to create a new message.
+ */
+export const CreatureLookSchema: GenMessage<CreatureLook> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 13);
+
+/**
+ * What everybody sees the game through.
+ *
+ * @generated from message gunsurvival.v1.Screen
+ */
+export type Screen = Message<"gunsurvival.v1.Screen"> & {
+  /**
+   * Radians.
+   *
+   * @generated from field: double turn = 1;
+   */
+  turn: number;
+
+  /**
+   * @generated from field: bool flip = 2;
+   */
+  flip: boolean;
+
+  /**
+   * @generated from field: double zoom = 3;
+   */
+  zoom: number;
+
+  /**
+   * @generated from field: string filter = 4;
+   */
+  filter: string;
+
+  /**
+   * @generated from field: string color = 5;
+   */
+  color: string;
+
+  /**
+   * @generated from field: double wobble = 6;
+   */
+  wobble: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Screen.
+ * Use `create(ScreenSchema)` to create a new message.
+ */
+export const ScreenSchema: GenMessage<Screen> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 14);
+
+/**
+ * What the numbers of short texts in snapshots stand for. A new one replaces the old.
+ *
+ * @generated from message gunsurvival.v1.Words
+ */
+export type Words = Message<"gunsurvival.v1.Words"> & {
+  /**
+   * @generated from field: map<uint32, string> words = 1;
+   */
+  words: { [key: number]: string };
+};
+
+/**
+ * Describes the message gunsurvival.v1.Words.
+ * Use `create(WordsSchema)` to create a new message.
+ */
+export const WordsSchema: GenMessage<Words> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 15);
+
+/**
+ * Somebody says something, or everybody is told something.
+ *
+ * @generated from message gunsurvival.v1.Talk
+ */
+export type Talk = Message<"gunsurvival.v1.Talk"> & {
+  /**
+   * Who says it: the ID of a player, or that of a creature. Neither for an announcement.
+   *
+   * @generated from field: uint32 player = 1;
+   */
+  player: number;
+
+  /**
+   * @generated from field: uint32 beast = 2;
+   */
+  beast: number;
+
+  /**
+   * @generated from field: string text = 3;
+   */
+  text: string;
+
+  /**
+   * @generated from field: double seconds = 4;
+   */
+  seconds: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Talk.
+ * Use `create(TalkSchema)` to create a new message.
+ */
+export const TalkSchema: GenMessage<Talk> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 16);
+
+/**
+ * How it goes with a law that somebody asked for, after every change.
+ *
+ * @generated from message gunsurvival.v1.PullRequest
+ */
+export type PullRequest = Message<"gunsurvival.v1.PullRequest"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: uint32 author_id = 2;
+   */
+  authorId: number;
+
+  /**
+   * @generated from field: string author = 3;
+   */
+  author: string;
+
+  /**
+   * What they asked for.
+   *
+   * @generated from field: string text = 4;
+   */
+  text: string;
+
+  /**
+   * @generated from field: gunsurvival.v1.PullRequest.State state = 5;
+   */
+  state: PullRequest_State;
+
+  /**
+   * What the maintainer does right now, or says about it in the end.
+   *
+   * @generated from field: string comment = 6;
+   */
+  comment: string;
+
+  /**
+   * The law, once it is merged.
+   *
+   * @generated from field: string law = 7;
+   */
+  law: string;
+};
+
+/**
+ * Describes the message gunsurvival.v1.PullRequest.
+ * Use `create(PullRequestSchema)` to create a new message.
+ */
+export const PullRequestSchema: GenMessage<PullRequest> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 17);
+
+/**
+ * @generated from enum gunsurvival.v1.PullRequest.State
+ */
+export enum PullRequest_State {
+  /**
+   * @generated from enum value: STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Waits for others before it.
+   *
+   * @generated from enum value: STATE_OPEN = 1;
+   */
+  OPEN = 1,
+
+  /**
+   * @generated from enum value: STATE_REVIEWING = 2;
+   */
+  REVIEWING = 2,
+
+  /**
+   * @generated from enum value: STATE_MERGED = 3;
+   */
+  MERGED = 3,
+
+  /**
+   * @generated from enum value: STATE_CLOSED = 4;
+   */
+  CLOSED = 4,
+
+  /**
+   * The law failed while it was in force, and was taken back.
+   *
+   * @generated from enum value: STATE_REVERTED = 5;
+   */
+  REVERTED = 5,
+}
+
+/**
+ * Describes the enum gunsurvival.v1.PullRequest.State.
+ */
+export const PullRequest_StateSchema: GenEnum<PullRequest_State> = /*@__PURE__*/
+  enumDesc(file_gunsurvival_v1_game, 17, 0);
 
 /**
  * @generated from enum gunsurvival.v1.Cause
@@ -315,6 +808,16 @@ export enum Cause {
    * @generated from enum value: CAUSE_POD = 11;
    */
   POD = 11,
+
+  /**
+   * @generated from enum value: CAUSE_CREATURE = 12;
+   */
+  CREATURE = 12,
+
+  /**
+   * @generated from enum value: CAUSE_LAW = 13;
+   */
+  LAW = 13,
 }
 
 /**

@@ -33,6 +33,9 @@ type Map struct {
 	Spots []Circle
 	// Crates is for its owner to change.
 	Crates []Place
+
+	// Everything that was ever there.
+	allRocks, allBushes []Circle
 }
 
 type Circle struct {
@@ -67,7 +70,19 @@ func NewMap(seed uint32) *Map {
 	m.Spots = scatter(spots, CrateRadius, CrateRadius, passage)
 	solid = append(solid, m.Spots...)
 	m.Bushes = scatter(bushes, minBushRadius, maxBushRadius, 0)
+	m.allRocks, m.allBushes = m.Rocks, m.Bushes
 	return m
+}
+
+// Tune takes away what the tuning does not want, or brings it back.
+func (m *Map) Tune(t *Tuning) {
+	m.Rocks, m.Bushes = m.allRocks, m.allBushes
+	if t.Flat {
+		m.Rocks = nil
+	}
+	if t.Bare {
+		m.Bushes = nil
+	}
 }
 
 func free(circles []Circle, at Place, distance float64) bool {

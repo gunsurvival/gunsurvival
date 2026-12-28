@@ -1,8 +1,7 @@
 import type { Self } from "../game/entities";
-import { MAX_HEALTH } from "../game/rules";
 import { el, setClass, setHidden, setStyle, setText } from "./dom";
 
-const LOW = 30;
+const LOW = 0.3;
 
 type Mood = { style: string; text: string; when(self: Self): boolean };
 
@@ -32,11 +31,12 @@ export class Life {
   readonly root = el("div.life", {}, el("div.moods", {}, ...this.moods.map(({ element }) => element)), this.bar);
 
   show(self: Self) {
-    const scale = `scaleX(${self.health / MAX_HEALTH})`;
+    const share = Math.min(1, self.health / self.maxHealth);
+    const scale = `scaleX(${share})`;
     setStyle(this.left, "transform", scale);
     setStyle(this.lost, "transform", scale);
     setText(this.number, String(self.health));
-    setClass(this.bar, "low", self.health <= LOW);
+    setClass(this.bar, "low", share <= LOW);
     for (const { element, when } of this.moods) setHidden(element, !when(self));
   }
 }

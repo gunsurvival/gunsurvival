@@ -5,6 +5,7 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 
+	"github.com/gunsurvival/gunsurvival/server/internal/law"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
@@ -57,7 +58,7 @@ func (w *World) javaThinks(self ecs.Entity) {
 	switch {
 	case garbage == (ecs.Entity{}) || len(b.loot) >= javaHolds:
 		w.wander(self)
-	case nearest < statsOf(Cup).radius:
+	case nearest < w.stats(Cup).radius:
 		b.loot = append(b.loot, *w.item.Get(garbage))
 		w.item.Get(garbage).Kind = takenItem
 		w.happen(Pickup, at)
@@ -88,7 +89,7 @@ func (w *World) nodeThinks(self ecs.Entity) {
 // The crab only wants to borrow the gun. Mutably.
 func (w *World) crabThinks(self ecs.Entity) {
 	at, b := *w.place.Get(self), w.beast.Get(self)
-	prey, distance := w.prey(at, statsOf(Crab).sight)
+	prey, distance := w.prey(at, w.stats(Crab).sight)
 	if b.bored > 0 && len(b.loot) > 0 && prey != nil {
 		b.bored--
 		w.walk(self, *w.place.Get(prey.entity), -1)
@@ -98,21 +99,21 @@ func (w *World) crabThinks(self ecs.Entity) {
 		w.wander(self)
 		return
 	}
-	touching := distance-statsOf(Crab).radius-rules.PlayerRadius < reach
-	if hands := w.hands.Get(prey.entity); touching && !hands.Held().Gun.Stats().Endless && !hands.Boxed {
+	touching := distance-w.stats(Crab).radius-rules.PlayerRadius < reach
+	if hands := w.hands.Get(prey.entity); touching && !w.gun(hands.Held().Gun).Endless && !hands.Boxed {
 		b.loot = append(b.loot, Item{Kind: GunItem, Held: *hands.Held()})
 		b.bored = borrowTicks
-		hands.TakeAway()
+		w.takeAway(hands)
 		w.happen(Borrowed, at)
 		return
 	}
-	w.bite(self, prey, distance, crabPinch, crabPinchEvery, ByCrab)
+	w.bite(self, prey, distance, ByCrab)
 }
 
 func (w *World) pythonThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if prey, distance := w.prey(at, statsOf(Snake).sight); prey != nil {
-		w.bite(self, prey, distance, pythonBite, pythonBiteEvery, ByPython)
+	if prey, distance := w.prey(at, w.stats(Snake).sight); prey != nil {
+		w.bite(self, prey, distance, ByPython)
 		return
 	}
 	w.wander(self)
@@ -120,8 +121,8 @@ func (w *World) pythonThinks(self ecs.Entity) {
 
 func (w *World) elephantThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if prey, distance := w.prey(at, statsOf(Elephant).sight); prey != nil {
-		w.bite(self, prey, distance, elephantHit, elephantHitEvery, ByElephant)
+	if prey, distance := w.prey(at, w.stats(Elephant).sight); prey != nil {
+		w.bite(self, prey, distance, ByElephant)
 		return
 	}
 	w.wander(self)
@@ -156,7 +157,7 @@ func (w *World) languageDied(self ecs.Entity, by Blame) {
 }
 
 // addLanguage brings one that is not there yet.
-func (w *World) addLanguage(living *[beastKinds]int) {
+func (w *World) addLanguage(living *[law.MaxCreatures]int) {
 	var missing []BeastKind
 	here := 0
 	for _, kind := range []BeastKind{Gopher, Cup, Package, Crab, Snake, Elephant} {
@@ -166,7 +167,7 @@ func (w *World) addLanguage(living *[beastKinds]int) {
 			here++
 		}
 	}
-	if here >= languages {
+	if here >= w.book.World.Languages {
 		return
 	}
 	kind := missing[w.rng.IntN(len(missing))]

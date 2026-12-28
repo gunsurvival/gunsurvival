@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/mlange-42/ark/ecs"
+	"go.starlark.net/starlark"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
@@ -11,6 +12,7 @@ import (
 const (
 	respawnTicks = 3 * rules.TickRate
 	protectTicks = 2 * rules.TickRate
+	medkitHeals  = 45
 	paintedTicks = 9 * rules.TickRate
 	tauntTicks   = rules.TickRate
 
@@ -53,25 +55,36 @@ type Player struct {
 	cooldown int // until its power works again
 	bugged   int // a bug sets it as long as it is there
 	root     int // ticks left of it
+
+	// What laws did to them, in ticks.
+	safe, invisible, frozen int
 }
 
 func (w *World) newPlayer(s *Seat) ecs.Entity {
 	make1 := ecs.NewMap5[Thing, rules.Place, rules.Hands, Body, Health](w.ecs)
-	make2 := ecs.NewMap3[Trail, Player, OnDeath](w.ecs)
-	e := make1.NewEntity(w.newThing(), &rules.Place{}, &rules.Hands{}, &Body{rules.PlayerRadius}, &Health{Max: rules.MaxHealth})
-	make2.Add(e, &Trail{}, &Player{seat: s}, &OnDeath{(*World).playerDied})
+	make2 := ecs.NewMap4[Trail, Player, OnDeath, Custom](w.ecs)
+	e := make1.NewEntity(w.newThing(), &rules.Place{}, &rules.Hands{}, &Body{rules.PlayerRadius}, &Health{Max: w.book.World.MaxHealth})
+	make2.Add(e, &Trail{}, &Player{seat: s}, &OnDeath{(*World).playerDied}, newCustom())
 	w.spawn(e)
 	return e
 }
 
 func (w *World) spawn(e ecs.Entity) {
 	w.moveTo(e, w.freePlace(rules.PlayerRadius))
-	hands := rules.NewHands()
-	hands.Protected = true
-	*w.hands.Get(e) = hands
-	w.health.Get(e).Now = rules.MaxHealth
-	p := w.player.Get(e)
-	*p = Player{seat: p.seat, timer: protectTicks}
+	p, hands := w.player.Get(e), w.newHands()
+	fresh := Player{seat: p.seat, timer: w.book.World.Protection}
+	if !w.book.World.Looting && p.seat.kept != nil {
+		hands.Slots, hands.Slot, fresh.runtime = p.seat.kept.slots, p.seat.kept.slot, p.seat.kept.runtime
+	}
+	p.seat.kept = nil
+	hands.Protected = fresh.timer > 0
+	*p, *w.hands.Get(e) = fresh, hands
+	w.health.Get(e).Now = w.health.Get(e).Max
+	for _, name := range w.book.World.Start {
+		w.give(e, name)
+	}
+	w.refresh(e)
+	w.later(func() { w.hook("on_spawn", w.thingOf(e)) })
 }
 
 // Apply plays what the player did in one tick. A player moves only through inputs,
@@ -94,7 +107,7 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 		}
 	}
 	before := *at
-	fired := rules.Step(at, hands, in.Input, &ground)
+	fired := rules.Step(at, hands, in.Input, &ground, &w.book.Tuning)
 	if *at == before {
 		p.still++
 	} else {
@@ -105,16 +118,21 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 		p.taunted = tauntTicks
 		p.noise = shotNoise
 		w.happen(Taunt, *at)
+		w.hook("on_taunt", w.thingOf(s.entity))
 	}
 	if in.Power && !hands.Boxed {
 		w.usePower(s)
+		w.hook("on_power", w.thingOf(s.entity))
 		w.flush()
 	}
 	if fired > 0 {
 		p.noise = shotNoise
 		gun := hands.Held().Gun
+		if w.hook("on_shoot", w.thingOf(s.entity), starlark.String(w.gunName(gun))) == starlark.False {
+			fired = 0
+		}
 		for i := range fired {
-			w.shoot(s.entity, *at, hands.PelletAngle(i), gun, Blame{Player: id, Gun: gun}, behind)
+			w.shoot(s.entity, *at, hands.PelletAngle(i, &w.book.Tuning), gun, Blame{Player: id, Gun: gun}, behind)
 		}
 		w.flush()
 	}
@@ -132,6 +150,12 @@ func (w *World) stepPlayers() {
 		p.cooldown = max(0, p.cooldown-1)
 		p.bugged = max(0, p.bugged-1)
 		p.root = max(0, p.root-1)
+		p.safe = max(0, p.safe-1)
+		p.invisible = max(0, p.invisible-1)
+		if p.frozen > 0 {
+			p.frozen--
+			w.hands.Get(s.entity).Frozen = p.frozen > 0
+		}
 		if w.alive(s) && p.still == 0 && p.runtime != Python && w.tick%rustleEvery == 0 {
 			if at := *w.place.Get(s.entity); w.Map.InBush(at) {
 				w.happen(Rustle, at)
@@ -154,30 +178,46 @@ func (w *World) stepPlayers() {
 func (w *World) playerDied(self ecs.Entity, by Blame) {
 	p, at := w.player.Get(self), *w.place.Get(self)
 	victim := p.seat
-	p.timer = respawnTicks
+	p.timer = w.book.World.Respawn
 	w.news = append(w.news, News{Victim: victim.ID, By: by, Dethroned: w.leader == victim.ID})
 	w.rosterChanged = true
 	victim.Streak = 0
 	victim.watching = by.Player
 	if killer := w.seat(by.Player); killer != nil && killer != victim {
 		killer.Kills++
+		killer.Points = min(mostPoints, killer.Points+pointsForPlayer)
 		killer.Streak++
 	}
 	w.crown()
 	w.happen(Death, at)
-	w.bury(victim.ID, at, w.lootOf(self))
+	if hands := w.hands.Get(self); w.book.World.Looting {
+		w.bury(victim.ID, at, w.lootOf(self))
+	} else {
+		victim.kept = &kept{hands.Slots, hands.Slot, p.runtime}
+	}
+	var by1 starlark.Value = starlark.None
+	if killer := w.seat(by.Player); killer != nil && killer.entity != (ecs.Entity{}) {
+		by1 = w.thingOf(killer.entity)
+	}
+	w.hook("on_death", w.thingOf(self), by1, starlark.String(by.cause()))
 }
 
 // hidden players are in a bush and gave nobody a reason to look.
 func (w *World) hidden(s *Seat) bool {
 	p := w.player.Get(s.entity)
+	if p.invisible > 0 {
+		return true
+	}
+	if !w.book.World.Hiding {
+		return false
+	}
 	still := p.still >= stillTicks || p.runtime == Python
 	return still && p.root == 0 && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
 }
 
 // disguised players look like a crate to everyone, until they move.
 func (w *World) disguised(s *Seat) bool {
-	if !w.alive(s) || !w.hands.Get(s.entity).Boxed {
+	if !w.alive(s) || !w.hands.Get(s.entity).Boxed || !w.book.World.Hiding {
 		return false
 	}
 	p := w.player.Get(s.entity)

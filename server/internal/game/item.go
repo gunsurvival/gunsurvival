@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/mlange-42/ark/ecs"
+	"go.starlark.net/starlark"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
@@ -25,7 +26,6 @@ const (
 	// ItemRadius is known to clients, which say what a key would pick up.
 	ItemRadius   = 26
 	itemLifetime = 45 * rules.TickRate
-	medkitHeals  = 45
 	// Several items from one place land this far around it.
 	spill = 48
 )
@@ -38,8 +38,8 @@ type Item struct {
 }
 
 // gunItem is a gun with a full magazine and two spare ones.
-func gunItem(gun rules.GunKind) Item {
-	magazine := gun.Stats().Magazine
+func (w *World) gunItem(gun rules.GunKind) Item {
+	magazine := w.gun(gun).Magazine
 	return Item{Kind: GunItem, Held: rules.Held{Gun: gun, Loaded: magazine, Spare: min(2*magazine, 255)}}
 }
 
@@ -74,10 +74,10 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 	case MedkitItem:
 		health := w.health.Get(player)
 		if taken = health.Now < health.Max; taken {
-			health.Now = min(health.Max, health.Now+medkitHeals)
+			health.Now = min(health.Max, health.Now+w.book.World.Healing)
 		}
 	case AmmoItem:
-		taken = giveAmmo(hands)
+		taken = w.giveAmmo(hands)
 	case GunItem:
 		taken = w.takeGun(player, hands, item.Held, at)
 	case BoxItem:
@@ -99,6 +99,7 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 		w.item.Get(self).Kind = takenItem
 		w.happen(Pickup, at)
 		w.remove(self)
+		w.hook("on_pickup", w.thingOf(player), starlark.String(w.nameOfItem(item)))
 	}
 }
 
@@ -110,10 +111,10 @@ func (w *World) uses(player ecs.Entity) bool {
 	return using
 }
 
-func giveAmmo(hands *rules.Hands) bool {
+func (w *World) giveAmmo(hands *rules.Hands) bool {
 	for _, i := range []int{hands.Slot, 1 - hands.Slot} {
 		held := &hands.Slots[i]
-		stats := held.Gun.Stats()
+		stats := w.gun(held.Gun)
 		if held.Gun == rules.NoGun || stats.Endless || held.Spare >= 4*stats.Magazine {
 			continue
 		}
@@ -127,7 +128,7 @@ func giveAmmo(hands *rules.Hands) bool {
 func (w *World) takeGun(player ecs.Entity, hands *rules.Hands, gun rules.Held, at rules.Place) bool {
 	for i := range hands.Slots {
 		if held := &hands.Slots[i]; held.Gun == gun.Gun {
-			if gun.Gun.Stats().Endless {
+			if w.gun(gun.Gun).Endless {
 				return false
 			}
 			held.Spare = min(held.Spare+gun.Loaded+gun.Spare, 255)
@@ -155,7 +156,7 @@ func (w *World) lootOf(player ecs.Entity) []Item {
 	hands := w.hands.Get(player)
 	var loot []Item
 	for _, held := range hands.Slots {
-		if held.Gun != rules.NoGun && !held.Gun.Stats().Endless && held.Loaded+held.Spare > 0 {
+		if held.Gun != rules.NoGun && !w.gun(held.Gun).Endless && held.Loaded+held.Spare > 0 {
 			loot = append(loot, Item{Kind: GunItem, Held: held})
 		}
 	}

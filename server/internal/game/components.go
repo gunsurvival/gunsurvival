@@ -70,6 +70,8 @@ const (
 	ByElephant
 	BySky
 	ByPod
+	ByCreature // that a law came up with
+	ByLaw
 )
 
 // Blame is who did it, and with what.
@@ -77,6 +79,7 @@ type Blame struct {
 	Player PlayerID // 0 if no player did
 	Cause  Cause
 	Gun    rules.GunKind
+	What   string // the creature or the law
 }
 
 // stores give access to one component of an entity: nil if it has none.
@@ -103,6 +106,8 @@ type stores struct {
 	happening *ecs.Map[Happening]
 	decoy     *ecs.Map[Decoy]
 	sign      *ecs.Map[Sign]
+	custom    *ecs.Map[Custom]
+	zone      *ecs.Map[Zone]
 }
 
 func newStores(w *ecs.World) stores {
@@ -114,6 +119,7 @@ func newStores(w *ecs.World) stores {
 		player: ecs.NewMap[Player](w), bullet: ecs.NewMap[Bullet](w), crate: ecs.NewMap[Crate](w),
 		grave: ecs.NewMap[Grave](w), item: ecs.NewMap[Item](w), beast: ecs.NewMap[Beast](w),
 		happening: ecs.NewMap[Happening](w), sign: ecs.NewMap[Sign](w),
+		custom: ecs.NewMap[Custom](w), zone: ecs.NewMap[Zone](w),
 	}
 }
 
@@ -132,6 +138,8 @@ type filters struct {
 	happenings *ecs.Filter3[Thing, rules.Place, Happening]
 	decoys     *ecs.Filter3[Thing, rules.Place, Decoy]
 	signs      *ecs.Filter3[Thing, rules.Place, Sign]
+	customs    *ecs.Filter1[Custom]
+	zones      *ecs.Filter3[Thing, rules.Place, Zone]
 }
 
 func newFilters(w *ecs.World) filters {
@@ -142,6 +150,7 @@ func newFilters(w *ecs.World) filters {
 		crates: ecs.NewFilter3[Thing, rules.Place, Crate](w), graves: ecs.NewFilter3[Thing, rules.Place, Grave](w),
 		items: ecs.NewFilter3[Thing, rules.Place, Item](w), beasts: ecs.NewFilter4[Thing, rules.Place, Beast, Health](w),
 		happenings: ecs.NewFilter3[Thing, rules.Place, Happening](w), decoys: ecs.NewFilter3[Thing, rules.Place, Decoy](w),
-		signs: ecs.NewFilter3[Thing, rules.Place, Sign](w),
+		signs: ecs.NewFilter3[Thing, rules.Place, Sign](w), customs: ecs.NewFilter1[Custom](w),
+		zones: ecs.NewFilter3[Thing, rules.Place, Zone](w),
 	}
 }

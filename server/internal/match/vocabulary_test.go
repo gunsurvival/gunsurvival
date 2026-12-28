@@ -58,6 +58,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 			"Daemon": int(pb.Cause_CAUSE_DAEMON), "Crawler": int(pb.Cause_CAUSE_CRAWLER), "Clown": int(pb.Cause_CAUSE_CLOWN),
 			"Crab": int(pb.Cause_CAUSE_CRAB), "Python": int(pb.Cause_CAUSE_PYTHON), "Elephant": int(pb.Cause_CAUSE_ELEPHANT),
 			"Sky": int(pb.Cause_CAUSE_SKY), "Pod": int(pb.Cause_CAUSE_POD),
+			"Creature": int(pb.Cause_CAUSE_CREATURE), "Law": int(pb.Cause_CAUSE_LAW),
 		},
 		"counts":        {"epitaphs": game.Epitaphs, "nameLength": maxNameLength, "itemRadius": game.ItemRadius, "darkSight": game.DarkSight},
 		"radiusOfBeast": {},

@@ -20,11 +20,28 @@ type Seat struct {
 	Name   string
 	Kills  int
 	Streak int // kills since the last death
+	// Points pay for new laws.
+	Points int
 
 	entity ecs.Entity // zero while they watch
 	// watching is who the camera follows while the player is dead or watches.
 	watching PlayerID
+	// kept is what they come back with, if the dead lose nothing.
+	kept *kept
 }
+
+type kept struct {
+	slots   [2]rules.Held
+	slot    int
+	runtime Runtime
+}
+
+const (
+	pointsAtFirst     = 10
+	pointsForPlayer   = 5
+	pointsForCreature = 1
+	mostPoints        = 999
+)
 
 // News is a death, for everyone to laugh at.
 type News struct {
@@ -49,7 +66,7 @@ func (w *World) TakeNews() (news []News, rosterChanged bool) {
 // Join gives somebody a seat to watch from.
 func (w *World) Join(id PlayerID) {
 	if i, taken := w.find(id); !taken {
-		w.seats = slices.Insert(w.seats, i, &Seat{ID: id})
+		w.seats = slices.Insert(w.seats, i, &Seat{ID: id, Points: pointsAtFirst})
 		w.rosterChanged = true
 	}
 }
@@ -84,7 +101,27 @@ func (w *World) Play(id PlayerID, name string) {
 	s.Name = name
 	s.entity = w.newPlayer(s)
 	w.sanitize(name)
+	w.hook("on_join", w.thingOf(s.entity))
+	w.flush()
 	w.rosterChanged = true
+}
+
+// NameOf is "" for who does not play.
+func (w *World) NameOf(id PlayerID) string {
+	if s := w.seat(id); s != nil {
+		return s.Name
+	}
+	return ""
+}
+
+// Pay adds points, or takes some if there are enough.
+func (w *World) Pay(id PlayerID, points int) bool {
+	s := w.seat(id)
+	if s == nil || s.Points+points < 0 {
+		return false
+	}
+	s.Points = min(mostPoints, s.Points+points)
+	return true
 }
 
 func (w *World) find(id PlayerID) (int, bool) {

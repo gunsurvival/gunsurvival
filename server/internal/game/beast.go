@@ -5,6 +5,7 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 
+	"github.com/gunsurvival/gunsurvival/server/internal/law"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
@@ -42,30 +43,48 @@ type beastStats struct {
 	shot   func(w *World, self ecs.Entity, by Blame) // nil if it does not mind
 
 	runtime Runtime // that it leaves behind
+
+	name   string
+	damage int // of a bite
+	every  int // ticks between two of them
 }
 
 // statsOf is a function because the minds in it refer back to it.
 func statsOf(kind BeastKind) beastStats {
 	return [beastKinds]beastStats{
-		Daemon:  {radius: 34, health: 60, speed: 255, sight: 520, think: (*World).daemonThinks, died: (*World).daemonDied},
-		Crawler: {radius: 24, health: 20, speed: 285, sight: 600, think: (*World).crawlerThinks, died: (*World).beastGone},
-		Clown:   {radius: 40, health: 110, speed: 170, sight: 620, think: (*World).clownThinks, died: (*World).clownDied},
-		Runaway: {radius: rules.CrateRadius, health: 75, speed: 315, sight: 700, think: (*World).runawayThinks, died: (*World).runawayDied},
+		Daemon:  {name: "daemon", damage: daemonBite, every: daemonBiteEvery, radius: 34, health: 60, speed: 255, sight: 520, think: (*World).daemonThinks, died: (*World).daemonDied},
+		Crawler: {name: "crawler", damage: crawlerBite, every: crawlerBiteEvery, radius: 24, health: 20, speed: 285, sight: 600, think: (*World).crawlerThinks, died: (*World).beastGone},
+		Clown:   {name: "clown", every: paintEvery, radius: 40, health: 110, speed: 170, sight: 620, think: (*World).clownThinks, died: (*World).clownDied},
+		Runaway: {name: "runaway", radius: rules.CrateRadius, health: 75, speed: 315, sight: 700, think: (*World).runawayThinks, died: (*World).runawayDied},
 
-		Gopher:    {radius: 36, health: 40, speed: 190, sight: 380, think: (*World).runawayThinks, died: (*World).languageDied, shot: (*World).gopherShot},
-		Goroutine: {radius: 22, health: 20, speed: 330, sight: 700, think: (*World).runawayThinks, died: (*World).languageDied},
-		Cup:       {radius: 44, health: 170, speed: 125, think: (*World).javaThinks, died: (*World).languageDied, runtime: Java},
-		Package:   {radius: 44, health: 120, speed: 150, think: (*World).nodeThinks, died: (*World).languageDied, runtime: Node},
-		Crab:      {radius: 38, health: 80, speed: 270, sight: 560, think: (*World).crabThinks, died: (*World).languageDied, runtime: Rust},
-		Snake:     {radius: 30, health: 90, speed: 225, sight: 480, think: (*World).pythonThinks, died: (*World).languageDied, runtime: Python},
-		Elephant:  {radius: 52, health: 130, speed: 165, sight: 420, think: (*World).elephantThinks, died: (*World).elephantDied, runtime: PHP},
+		Gopher:    {name: "gopher", radius: 36, health: 40, speed: 190, sight: 380, think: (*World).runawayThinks, died: (*World).languageDied, shot: (*World).gopherShot},
+		Goroutine: {name: "goroutine", radius: 22, health: 20, speed: 330, sight: 700, think: (*World).runawayThinks, died: (*World).languageDied},
+		Cup:       {name: "java", radius: 44, health: 170, speed: 125, think: (*World).javaThinks, died: (*World).languageDied, runtime: Java},
+		Package:   {name: "node", radius: 44, health: 120, speed: 150, think: (*World).nodeThinks, died: (*World).languageDied, runtime: Node},
+		Crab:      {name: "crab", damage: crabPinch, every: crabPinchEvery, radius: 38, health: 80, speed: 270, sight: 560, think: (*World).crabThinks, died: (*World).languageDied, runtime: Rust},
+		Snake:     {name: pythonWord, damage: pythonBite, every: pythonBiteEvery, radius: 30, health: 90, speed: 225, sight: 480, think: (*World).pythonThinks, died: (*World).languageDied, runtime: Python},
+		Elephant:  {name: "elephant", damage: elephantHit, every: elephantHitEvery, radius: 52, health: 130, speed: 165, sight: 420, think: (*World).elephantThinks, died: (*World).elephantDied, runtime: PHP},
 
-		Pod: {radius: 38, health: 65, speed: 185, sight: 620, think: (*World).podThinks, died: (*World).podDied},
-		Bug: {radius: 20, health: 1, speed: 265, sight: 800, think: (*World).bugThinks, died: (*World).bugDied},
+		Pod: {name: "pod", every: podShoots, radius: 38, health: 65, speed: 185, sight: 620, think: (*World).podThinks, died: (*World).podDied},
+		Bug: {name: "bug", radius: 20, health: 1, speed: 265, sight: 800, think: (*World).bugThinks, died: (*World).bugDied},
 	}[kind]
 }
 
-// Radius is also what clients let bullets hit.
+// stats of a kind of creature, with what laws made of it.
+func (w *World) stats(kind BeastKind) beastStats {
+	c := &w.book.Creatures[kind]
+	s := beastStats{think: (*World).mindful, died: (*World).creatureDied}
+	if kind < beastKinds {
+		s = statsOf(kind)
+		if c.Mind != "" {
+			s.think = (*World).mindful
+		}
+	}
+	s.radius, s.health, s.speed, s.sight, s.damage, s.every = c.Radius, c.Health, c.Speed, c.Sight, c.Damage, c.Every
+	return s
+}
+
+// Radius is also what clients let bullets hit, unless a law says otherwise.
 func (k BeastKind) Radius() float64 { return statsOf(k).radius }
 
 const (
@@ -98,6 +117,10 @@ type Beast struct {
 
 	cluster *Cluster // of a pod
 	host    *Seat    // of a bug
+	owner   *Seat    // whom a law gave it to
+	target  *Seat    // whom a law sent it after
+	mind    string   // that a law gave this one
+	ref     *ref     // what a law calls it
 }
 
 // newBeast adds a creature that stays until somebody kills it.
@@ -107,13 +130,13 @@ func (w *World) newBeast(kind BeastKind, at rules.Place) { w.spawnBeast(&Beast{K
 func (w *World) spawnBeast(b *Beast, at rules.Place, lifetime int) {
 	b.goal = at
 	w.later(func() {
-		stats := statsOf(b.Kind)
+		stats := w.stats(b.Kind)
 		trail := Trail{}
 		for i := range trail {
 			trail[i] = at
 		}
-		e := ecs.NewMap6[Thing, rules.Place, Body, Health, Trail, Beast](w.ecs).NewEntity(
-			w.newThing(), &at, &Body{stats.radius}, &Health{stats.health, stats.health}, &trail, b)
+		e := ecs.NewMap7[Thing, rules.Place, Body, Health, Trail, Beast, Custom](w.ecs).NewEntity(
+			b.ref.thing(w), &at, &Body{stats.radius}, &Health{stats.health, stats.health}, &trail, b, newCustom())
 		w.mind.Add(e, &Mind{stats.think})
 		w.onDeath.Add(e, &OnDeath{stats.died})
 		if stats.shot != nil {
@@ -122,6 +145,7 @@ func (w *World) spawnBeast(b *Beast, at rules.Place, lifetime int) {
 		if lifetime > 0 {
 			w.lifetime.Add(e, &Lifetime{lifetime})
 		}
+		b.ref.born(e)
 	})
 }
 
@@ -132,9 +156,14 @@ func (w *World) beastGone(self ecs.Entity, _ Blame) {
 
 // prey is the nearest player that a creature notices.
 func (w *World) prey(at rules.Place, sight float64) (prey *Seat, distance float64) {
+	return w.preyFor(nil, at, sight)
+}
+
+// preyFor leaves out whoever the creature belongs to, and their team.
+func (w *World) preyFor(owner *Seat, at rules.Place, sight float64) (prey *Seat, distance float64) {
 	distance = sight
 	for _, s := range w.seats {
-		if !w.alive(s) || w.hidden(s) || w.disguised(s) || w.hands.Get(s.entity).Protected {
+		if !w.alive(s) || w.friends(owner, s) || w.hidden(s) || w.disguised(s) || w.hands.Get(s.entity).Protected {
 			continue
 		}
 		if d := at.Distance(*w.place.Get(s.entity)); d < distance {
@@ -147,7 +176,7 @@ func (w *World) prey(at rules.Place, sight float64) (prey *Seat, distance float6
 // walk moves a creature towards a place, or away from it with a negative pace.
 func (w *World) walk(self ecs.Entity, to rules.Place, pace float64) {
 	at, b := w.place.Get(self), w.beast.Get(self)
-	stats := statsOf(b.Kind)
+	stats := w.stats(b.Kind)
 	d := at.Distance(to)
 	if d < 1 {
 		return
@@ -177,8 +206,9 @@ func (w *World) wander(self ecs.Entity) {
 }
 
 // bite hurts the prey if it is close enough, else runs after it.
-func (w *World) bite(self ecs.Entity, prey *Seat, distance float64, damage, every int, cause Cause) {
+func (w *World) bite(self ecs.Entity, prey *Seat, distance float64, cause Cause) {
 	b := w.beast.Get(self)
+	stats := w.stats(b.Kind)
 	b.wait = max(0, b.wait-1)
 	if distance > w.body.Get(self).Radius+rules.PlayerRadius+reach {
 		w.walk(self, *w.place.Get(prey.entity), 1)
@@ -187,16 +217,16 @@ func (w *World) bite(self ecs.Entity, prey *Seat, distance float64, damage, ever
 	at, target := *w.place.Get(self), *w.place.Get(prey.entity)
 	b.Aim = math.Atan2(target.Y-at.Y, target.X-at.X)
 	if b.wait == 0 {
-		b.wait = every
+		b.wait = stats.every
 		w.happen(Bite, target)
-		w.hurt(prey.entity, damage, Blame{Cause: cause})
+		w.hurt(prey.entity, stats.damage, Blame{Cause: cause})
 	}
 }
 
 // Daemons hunt who they see. A player with the crown they find from far away.
 func (w *World) daemonThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	prey, distance := w.prey(at, statsOf(Daemon).sight)
+	prey, distance := w.prey(at, w.stats(Daemon).sight)
 	if king := w.seat(w.leader); w.alive(king) {
 		if d := at.Distance(*w.place.Get(king.entity)); d < crownKnown && (prey == nil || d < 2*distance) {
 			prey, distance = king, d
@@ -212,7 +242,7 @@ func (w *World) daemonThinks(self ecs.Entity) {
 		w.wander(self)
 		return
 	}
-	w.bite(self, prey, distance, daemonBite, daemonBiteEvery, ByDaemon)
+	w.bite(self, prey, distance, ByDaemon)
 }
 
 func (w *World) daemonDied(self ecs.Entity, by Blame) {
@@ -224,8 +254,8 @@ func (w *World) daemonDied(self ecs.Entity, by Blame) {
 
 func (w *World) crawlerThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if prey, distance := w.prey(at, statsOf(Crawler).sight); prey != nil {
-		w.bite(self, prey, distance, crawlerBite, crawlerBiteEvery, ByCrawler)
+	if prey, distance := w.prey(at, w.stats(Crawler).sight); prey != nil {
+		w.bite(self, prey, distance, ByCrawler)
 		return
 	}
 	w.wander(self)
@@ -240,7 +270,7 @@ func (w *World) clownThinks(self ecs.Entity) {
 		b.noises = honkEvery + w.rng.IntN(honkEvery)
 		w.happen(Honk, at)
 	}
-	prey, distance := w.prey(at, statsOf(Clown).sight)
+	prey, distance := w.prey(at, w.stats(Clown).sight)
 	if prey == nil {
 		w.wander(self)
 		return
@@ -269,7 +299,7 @@ func (w *World) clownDied(self ecs.Entity, by Blame) {
 		angle := 2 * math.Pi * float64(i) / 14
 		w.shoot(self, at, angle, rules.PaintGun, Blame{Cause: ByClown, Gun: rules.PaintGun}, 0)
 	}
-	w.dropLoot(at, []Item{gunItem(rules.PaintGun), {Kind: MedkitItem}, {Kind: AmmoItem}})
+	w.dropLoot(at, []Item{w.gunItem(rules.PaintGun), {Kind: MedkitItem}, {Kind: AmmoItem}})
 	w.beastGone(self, by)
 }
 
@@ -280,7 +310,7 @@ func (w *World) newRunaway(at rules.Place) {
 
 func (w *World) runawayThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if hunter, _ := w.prey(at, statsOf(w.beast.Get(self).Kind).sight); hunter != nil {
+	if hunter, _ := w.prey(at, w.stats(w.beast.Get(self).Kind).sight); hunter != nil {
 		w.walk(self, *w.place.Get(hunter.entity), -1)
 		return
 	}
@@ -291,7 +321,7 @@ func (w *World) runawayDied(self ecs.Entity, _ Blame) {
 	at := *w.place.Get(self)
 	best := []rules.GunKind{rules.AWP, rules.Bazooka, rules.Gatling}
 	w.happen(CrateBroke, at)
-	w.dropLoot(at, []Item{gunItem(best[w.rng.IntN(len(best))]), {Kind: MedkitItem}, {Kind: BoxItem}})
+	w.dropLoot(at, []Item{w.gunItem(best[w.rng.IntN(len(best))]), {Kind: MedkitItem}, {Kind: BoxItem}})
 	w.remove(self)
 }
 
@@ -301,7 +331,7 @@ func (w *World) populate(first bool) {
 		return
 	}
 	if first {
-		for range crates {
+		for range w.book.World.Crates {
 			w.placeCrate(true)
 		}
 		for range signs {
@@ -309,7 +339,7 @@ func (w *World) populate(first bool) {
 		}
 	}
 	standing := w.crates.Query()
-	missingCrates := standing.Count() < crates
+	missingCrates := standing.Count() < w.book.World.Crates
 	standing.Close()
 	if missingCrates && w.tick%newCrateEvery == 0 {
 		w.placeCrate(false)
@@ -317,28 +347,34 @@ func (w *World) populate(first bool) {
 	if !first && w.tick%newBeastEach != 0 {
 		return
 	}
-	var living [beastKinds]int
+	var living [law.MaxCreatures]int
 	for q := w.beasts.Query(); q.Next(); {
 		_, _, b, _ := q.Get()
 		living[b.Kind]++
 	}
 	missing := min(daemons+len(w.seats)/2*daemonsPerTwo, maxDaemons) - living[Daemon]
+	if want := w.book.Creatures[Daemon].Count; want >= 0 {
+		missing = want - living[Daemon]
+	}
 	if !first {
 		missing = min(missing, 1)
 	}
 	for range missing {
 		w.newBeast(Daemon, w.freePlace(60))
 	}
-	for range languages {
+	for range w.book.World.Languages {
 		w.addLanguage(&living)
 		if !first {
 			break
 		}
 	}
-	if living[Clown] == 0 {
+	if living[Clown] == 0 && w.book.Creatures[Clown].Count != 0 {
 		w.newBeast(Clown, w.freePlace(60))
 	}
 	for range bugs - living[Bug] {
+		if w.book.Creatures[Bug].Count == 0 {
+			break
+		}
 		if first || w.chance(newBugShare) {
 			w.newBeast(Bug, w.freePlace(60))
 		}

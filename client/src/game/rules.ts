@@ -31,8 +31,13 @@ const PREDICTED = [
   "gun1",
   "loaded1",
   "spare1",
-  "fast",
+  "pace",
+  "size",
   "frozen",
+  "pushX",
+  "pushY",
+  "slideX",
+  "slideY",
 ] as const;
 const INPUT = ["moveX", "moveY", "aim", "shoot", "reload", "swap"] as const;
 const INPUT_AT = PREDICTED.length;
@@ -55,11 +60,14 @@ type Exports = {
   _initialize(): void;
   buffer(): number;
   load(seed: number): void;
+  tune(count: number): void;
   setCrates(count: number): void;
   step(): number;
   flight(x: number, y: number, angle: number, gun: number): number;
   magazine(gun: number): number;
   reload(gun: number): number;
+  bulletSize(gun: number): number;
+  endless(gun: number): number;
 };
 
 /**
@@ -85,6 +93,12 @@ export class Rules {
     this.mapSize = size;
     this.rocks = circles.slice(0, rocks);
     this.bushes = circles.slice(rocks);
+  }
+
+  /** Laws change the numbers. What they mean, only the rules know. */
+  tune(tuning: number[]) {
+    this.buffer().set(tuning.slice(0, BUFFER_SIZE));
+    this.wasm.tune(tuning.length);
   }
 
   /** Crates are in the way too, and only the server knows where they stand now. */
@@ -132,6 +146,16 @@ export class Rules {
   /** How many ticks a gun takes to reload. */
   reloadTicks(gun: number): number {
     return this.wasm.reload(gun);
+  }
+
+  /** The radius of what a gun shoots. */
+  bulletSize(gun: number): number {
+    return this.wasm.bulletSize(gun);
+  }
+
+  /** Whether a gun never runs out of rounds. */
+  isEndless(gun: number): boolean {
+    return this.wasm.endless(gun) !== 0;
   }
 
   /** A new view each time: the old one breaks when the memory grows. */

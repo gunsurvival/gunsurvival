@@ -31,20 +31,23 @@ type View struct {
 	Happenings []SeenHappening
 	Signs      []SeenSign
 	Roots      []Root
+	Zones      []SeenZone
 	// Dark tells that the viewer sees no further than DarkSight.
 	Dark bool
 }
 
 // Self is what only the player themselves gets to know.
 type Self struct {
+	Custom
 	rules.Place
 	rules.Hands
 
-	ID      PlayerID
-	Health  int
-	Painted bool
-	Crowned bool
-	Hidden  bool
+	ID        PlayerID
+	Health    int
+	MaxHealth int
+	Painted   bool
+	Crowned   bool
+	Hidden    bool
 	// Respawn is in ticks, 0 while alive.
 	Respawn int
 	Runtime Runtime
@@ -52,14 +55,16 @@ type Self struct {
 	Cooldown int
 	Bugged   bool
 	Root     int // ticks left
+	Points   int
 }
 
 type SeenPlayer struct {
 	rules.Place
+	Custom
 
 	ID                                 PlayerID
 	Aim                                float64
-	Health                             int
+	Health, MaxHealth                  int
 	Gun                                rules.GunKind
 	Protected, Boxed, Painted, Crowned bool
 	Runtime                            Runtime
@@ -88,6 +93,7 @@ type SeenItem struct {
 type SeenBeast struct {
 	Thing
 	rules.Place
+	Custom
 
 	Kind   BeastKind
 	Aim    float64
@@ -109,6 +115,12 @@ type SeenSign struct {
 	Read   float64 // as a share
 }
 
+type SeenZone struct {
+	Thing
+	rules.Place
+	Zone
+}
+
 // Root is somebody who used sudo. Everybody sees them from anywhere.
 type Root struct {
 	rules.Place
@@ -122,7 +134,7 @@ func (w *World) See(id PlayerID) *View {
 	if viewer == nil {
 		return &View{}
 	}
-	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0}
+	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0 || w.book.World.Dark}
 	near := func(at rules.Place) bool {
 		return math.Abs(at.X-v.Focus.X) < viewX && math.Abs(at.Y-v.Focus.Y) < viewY
 	}
@@ -166,12 +178,17 @@ func (w *World) See(id PlayerID) *View {
 	}
 	for q := w.beasts.Query(); q.Next(); {
 		if t, at, b, h := q.Get(); inSight(*at) {
-			v.Beasts = append(v.Beasts, SeenBeast{*t, *at, b.Kind, b.Aim, float64(h.Now) / float64(h.Max)})
+			v.Beasts = append(v.Beasts, SeenBeast{Thing: *t, Place: *at, Custom: *w.custom.Get(q.Entity()), Kind: b.Kind, Aim: b.Aim, Health: float64(h.Now) / float64(h.Max)})
 		}
 	}
 	for q := w.signs.Query(); q.Next(); {
 		if t, at, s := q.Get(); near(*at) {
 			v.Signs = append(v.Signs, SeenSign{*t, *at, w.tick < s.opens, s.progress(w.tick)})
+		}
+	}
+	for q := w.zones.Query(); q.Next(); {
+		if t, at, z := q.Get(); math.Abs(at.X-v.Focus.X) < viewX+z.Radius && math.Abs(at.Y-v.Focus.Y) < viewY+z.Radius {
+			v.Zones = append(v.Zones, SeenZone{*t, *at, *z})
 		}
 	}
 	for q := w.happenings.Query(); q.Next(); {
@@ -186,8 +203,9 @@ func (w *World) self(s *Seat) *Self {
 	p := w.player.Get(s.entity)
 	self := &Self{
 		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
-		Health: w.health.Get(s.entity).Now, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+		Health: w.health.Get(s.entity).Now, MaxHealth: w.health.Get(s.entity).Max, Painted: p.painted > 0, Crowned: s.ID == w.leader,
 		Runtime: p.runtime, Cooldown: p.cooldown, Bugged: p.bugged > 0, Root: p.root,
+		Points: s.Points, Custom: *w.custom.Get(s.entity),
 	}
 	if w.alive(s) {
 		self.Hidden = w.hidden(s) || w.disguised(s)
@@ -215,17 +233,18 @@ func (w *World) seePlayer(v *View, viewer, s *Seat, near func(rules.Place) bool)
 		return
 	}
 	v.Players = append(v.Players, SeenPlayer{
-		ID: s.ID, Place: at, Aim: hands.Aim, Health: w.health.Get(s.entity).Now, Gun: hands.Held().Gun,
-		Protected: hands.Protected, Boxed: hands.Boxed, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+		ID: s.ID, Place: at, Aim: hands.Aim, Health: w.health.Get(s.entity).Now, MaxHealth: w.health.Get(s.entity).Max, Gun: hands.Held().Gun,
+		Protected: hands.Protected || p.safe > 0, Boxed: hands.Boxed, Painted: p.painted > 0, Crowned: s.ID == w.leader,
 		Runtime: p.runtime, Root: p.root > 0, Looks: s.ID,
+		Custom: *w.custom.Get(s.entity),
 	})
 }
 
 func (w *World) seeDecoy(t *Thing, at rules.Place, d *Decoy) SeenPlayer {
 	owner := d.owner
 	return SeenPlayer{
-		ID: decoyIDs + PlayerID(t.ID), Place: at, Aim: d.aim, Health: w.health.Get(owner.entity).Now,
+		ID: decoyIDs + PlayerID(t.ID), Place: at, Aim: d.aim, Health: w.health.Get(owner.entity).Now, MaxHealth: w.health.Get(owner.entity).Max,
 		Gun: w.hands.Get(owner.entity).Held().Gun, Crowned: owner.ID == w.leader,
-		Runtime: Golang, Looks: owner.ID,
+		Runtime: Golang, Looks: owner.ID, Custom: *w.custom.Get(owner.entity),
 	}
 }

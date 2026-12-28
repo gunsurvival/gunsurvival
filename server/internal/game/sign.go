@@ -47,10 +47,10 @@ func (w *World) signTouched(self, reader ecs.Entity) {
 	switch luck := w.rng.Float64(); {
 	case luck < 0.6:
 		w.happen(Answered, at)
-		w.dropLoot(at, []Item{gunItem(answers[w.rng.IntN(len(answers))]), {Kind: AmmoItem}})
+		w.dropLoot(at, []Item{w.gunItem(answers[w.rng.IntN(len(answers))]), {Kind: AmmoItem}})
 	case luck < 0.75: // it worked in 2009
 		w.happen(Answered, at)
-		w.dropLoot(at, []Item{gunItem(rules.PaintGun), {Kind: BoxItem}})
+		w.dropLoot(at, []Item{w.gunItem(rules.PaintGun), {Kind: BoxItem}})
 	default:
 		w.happen(Duplicate, at)
 	}

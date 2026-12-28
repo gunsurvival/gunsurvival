@@ -23,6 +23,7 @@ import (
 type World struct {
 	stores
 	filters
+	legislation
 
 	Map  *rules.Map
 	Seed uint32
@@ -51,6 +52,8 @@ func NewWorld(seed uint32) *World {
 		rng:  rand.New(rand.NewPCG(uint64(seed), 1)), //nolint:gosec // nothing secret comes from it
 		tick: 1,
 	}
+	w.base = BaseBook()
+	w.book = w.base
 	w.populate(true)
 	w.layOutCrates()
 	return w
@@ -60,6 +63,8 @@ func NewWorld(seed uint32) *World {
 func (w *World) Step() {
 	for _, system := range []func(){
 		w.think,
+		w.runLaws,
+		w.followZones,
 		w.stepPlayers,
 		w.touch,
 		w.remember,
@@ -121,7 +126,7 @@ func (w *World) touch() {
 	for q := w.touchables.Query(); q.Next(); {
 		at, body, _ := q.Get()
 		for _, s := range w.seats {
-			if w.alive(s) && w.place.Get(s.entity).Distance(*at) < body.Radius+rules.PlayerRadius {
+			if w.alive(s) && w.place.Get(s.entity).Distance(*at) < body.Radius+w.body.Get(s.entity).Radius {
 				contacts = append(contacts, contact{q.Entity(), s.entity})
 			}
 		}
@@ -166,7 +171,7 @@ func (w *World) hurt(target ecs.Entity, damage int, by Blame) {
 		return
 	}
 	if h := w.hands.Get(target); h != nil {
-		if h.Protected || w.player.Get(target).root > 0 {
+		if p := w.player.Get(target); h.Protected || p.root > 0 || p.safe > 0 || w.friends(w.seat(by.Player), p.seat) {
 			return
 		}
 		if h.Boxed { // the crate takes the first hit
@@ -174,20 +179,37 @@ func (w *World) hurt(target ecs.Entity, damage int, by Blame) {
 			w.happen(CrateBroke, *w.place.Get(target))
 			return
 		}
+		if damage = w.judge("on_hit", target, int(math.Ceil(float64(damage)*w.book.World.Damage)), by); damage <= 0 {
+			health.Now = min(health.Max, health.Now-damage)
+			return
+		}
 		p := w.player.Get(target)
 		p.noise = hurtNoise
 		if p.runtime == Rust {
 			damage = int(math.Ceil(float64(damage) * rustTakes))
+		}
+	} else if w.beast.Get(target) != nil {
+		if damage = w.judge("on_creature_hit", target, damage, by); damage <= 0 {
+			health.Now = min(health.Max, health.Now-damage)
+			return
 		}
 	}
 	health.Now = max(0, health.Now-damage)
 	if health.Now > 0 || w.survives(target) {
 		return
 	}
+	w.die(target, by)
+}
+
+// die runs what an entity does when its health is gone.
+func (w *World) die(target ecs.Entity, by Blame) {
 	if death := w.onDeath.Get(target); death != nil {
 		react := death.React
 		w.later(func() {
 			if w.ecs.Alive(target) {
+				if w.beast.Get(target) != nil {
+					w.creatureFell(target, by)
+				}
 				react(w, target, by)
 			}
 		})
@@ -234,7 +256,7 @@ func (w *World) chance(share float64) bool { return w.rng.Float64() < share }
 
 // freePlace is not in anything solid, and as far from living players as a few tries find.
 func (w *World) freePlace(radius float64) rules.Place {
-	if len(w.Map.Rocks) == 0 {
+	if len(w.Map.Spots) == 0 {
 		return rules.Place{X: w.Map.Size / 2, Y: w.Map.Size / 2}
 	}
 	const tries = 10

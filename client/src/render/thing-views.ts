@@ -1,18 +1,19 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { type Crate, type Grave, type Item, ItemKind, type Sign } from "../game/entities";
+import type { Laws } from "../game/laws";
 import { CRATE_RADIUS } from "../game/rules";
 import { cartridge } from "./bullet-shapes";
 import type { EntityView } from "./entity-layer";
+import { LookSprite } from "./look-sprite";
 import { OUTLINE } from "./palette";
 import type { Textures } from "./textures";
 
 export class CrateView implements EntityView<Crate> {
-  readonly root: Sprite;
+  readonly root = new LookSprite();
   private shake = 0;
 
-  constructor({ crate }: Textures) {
-    this.root = new Sprite({ texture: crate, anchor: 0.5 });
-    this.root.setSize(CRATE_RADIUS * 2);
+  constructor({ crate }: Textures, laws: Laws) {
+    this.root.dress(laws.look("crate"), CRATE_RADIUS * 2, crate);
   }
 
   update({ x, y }: Crate, elapsed: number) {
@@ -29,9 +30,9 @@ export class GraveView implements EntityView<Grave> {
   readonly root = new Container();
   private readonly text: Text;
 
-  constructor({ grave }: Textures, inscription: string) {
-    const stone = new Sprite({ texture: grave, anchor: 0.5 });
-    stone.scale.set(84 / stone.texture.height);
+  constructor({ grave }: Textures, laws: Laws, inscription: string) {
+    const stone = new LookSprite();
+    stone.dress(laws.look("grave"), 84, grave);
     this.text = new Text({
       text: inscription,
       style: {
@@ -103,9 +104,14 @@ export class ItemView implements EntityView<Item> {
   private readonly picture = new Container();
   private age = Math.random() * 1000;
 
-  constructor(textures: Textures, { kind, which }: Item) {
+  constructor(textures: Textures, laws: Laws, { kind, which }: Item) {
+    const look = lookOf(laws, kind, which);
     const glow = new Graphics().circle(0, 0, 34).fill({ color: 0xffffff, alpha: 0.12 });
-    if (kind === ItemKind.Medkit) this.picture.addChild(medkit());
+    if (look !== "") {
+      const picture = new LookSprite();
+      picture.dress(look, kind === ItemKind.Gun ? 72 : 56);
+      this.picture.addChild(picture);
+    } else if (kind === ItemKind.Medkit) this.picture.addChild(medkit());
     else if (kind === ItemKind.Box) this.picture.addChild(sized(new Sprite(textures.crateEmpty), 56));
     else if (kind === ItemKind.Gun && textures.guns[which])
       this.picture.addChild(sized(new Sprite(textures.guns[which]), 78));
@@ -122,6 +128,16 @@ export class ItemView implements EntityView<Item> {
     this.picture.y = Math.sin(this.age / 260) * 4;
     this.picture.rotation = Math.sin(this.age / 700) * 0.12;
   }
+}
+
+function lookOf(laws: Laws, kind: number, which: number): string {
+  if (kind === ItemKind.Gun) return laws.gun(which)?.held ?? "";
+  const names: Record<number, string> = {
+    [ItemKind.Medkit]: "medkit",
+    [ItemKind.Ammo]: "ammo",
+    [ItemKind.Box]: "box",
+  };
+  return laws.look(names[kind] ?? "");
 }
 
 function sized(sprite: Sprite, size: number): Sprite {

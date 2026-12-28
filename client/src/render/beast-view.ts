@@ -1,10 +1,13 @@
-import { Container, Graphics, Sprite } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 import { type Beast, BeastKind } from "../game/entities";
+import type { CreatureLook } from "../game/laws";
 import { CRATE_RADIUS } from "../game/rules";
 import type { EntityView } from "./entity-layer";
 import { Legs } from "./legs";
+import { LookSprite } from "./look-sprite";
 import { OUTLINE } from "./palette";
 import type { Textures } from "./textures";
+import { colorOf, labelText } from "./zones";
 
 const FLASH_MS = 120;
 const BAR_WIDTH = 56;
@@ -32,9 +35,18 @@ const FROM_ABOVE: Record<number, number> = {
   [BeastKind.Bug]: 6,
 };
 
-export class BeastView implements EntityView<Beast> {
+export type BeastLook = Beast & {
+  /** What laws say about it: "" for as always. */
+  lookText: string;
+  labelText: string;
+  tintText: string;
+  kindLook: CreatureLook | undefined;
+};
+
+export class BeastView implements EntityView<BeastLook> {
   readonly root = new Container();
-  private readonly body: Sprite;
+  private readonly body = new LookSprite();
+  private readonly label = labelText(17);
   private readonly legs = new Legs();
   private readonly bar = new Container();
   private readonly barFill = new Graphics().rect(0, 0, BAR_WIDTH, 6).fill(0xe5484d);
@@ -45,31 +57,35 @@ export class BeastView implements EntityView<Beast> {
   private flash = 0;
 
   constructor(
-    { beasts, bandit }: Textures,
+    private readonly textures: Textures,
     private readonly kind: number,
   ) {
-    const texture = beasts[kind] ?? bandit;
-    this.body = new Sprite({ texture, anchor: 0.5 });
-    const size = SIZE[kind] ?? 80;
-    this.body.scale.set(size / Math.max(texture.width, texture.height));
     this.bar.addChild(new Graphics().roundRect(-3, -3, BAR_WIDTH + 6, 12, 3).fill(OUTLINE), this.barFill);
-    this.bar.position.set(-BAR_WIDTH / 2, -size / 2 - 18);
     this.legs.root.visible = kind === BeastKind.Runaway;
     if (kind === BeastKind.Snake) this.tail = new Tail();
     if (this.tail) this.root.addChild(this.tail.root);
-    this.root.addChild(this.legs.root, this.body, this.bar);
+    this.root.addChild(this.legs.root, this.body, this.bar, this.label);
   }
 
-  update({ x, y, aim, health }: Beast, elapsed: number) {
+  update({ x, y, aim, health, size, lookText, labelText: text, tintText, kindLook }: BeastLook, elapsed: number) {
+    const look = lookText || kindLook?.look || "";
+    // A picture is a bit larger than what bullets hit.
+    const side = look !== "" && kindLook ? kindLook.radius * 2.3 : (SIZE[this.kind] ?? 80);
+    this.body.dress(look, side, this.textures.beasts[this.kind] ?? this.textures.bandit);
+    this.root.scale.set(size / 100);
+    this.bar.position.set(-BAR_WIDTH / 2, -side / 2 - 18);
+    this.label.y = -side / 2 - (health < 100 ? 34 : 14);
+    if (this.label.text !== text) this.label.text = text;
     const distance = this.last ? Math.hypot(x - this.last.x, y - this.last.y) : 0;
     this.last = { x, y };
     this.walked += distance;
     this.root.position.set(x, y);
-    const waddle = FROM_ABOVE[this.kind];
+    const waddle = look === "" ? FROM_ABOVE[this.kind] : kindLook?.turns ? 30 : undefined;
+    if (this.tail) this.tail.root.visible = look === "";
     if (waddle !== undefined) {
       this.body.rotation = aim + Math.sin(this.walked / waddle) * 0.12;
       this.tail?.follow(x, y, aim);
-    } else if (this.kind === BeastKind.Crab) {
+    } else if (this.kind === BeastKind.Crab && look === "") {
       // Sideways, as crabs do.
       this.body.rotation = Math.sin(this.walked / 12) * 0.1;
       this.body.x = Math.sin(this.walked / 24) * 7;
@@ -78,14 +94,12 @@ export class BeastView implements EntityView<Beast> {
       this.legs.walk(distance);
       this.body.rotation = Math.sin(this.walked / 16) * 0.16;
       this.body.y = -Math.abs(Math.sin(this.walked / 16)) * 7;
-      if (this.kind === BeastKind.Clown) {
-        this.body.scale.x = Math.abs(this.body.scale.x) * (Math.cos(aim) < 0 ? -1 : 1);
-      }
+      if (this.kind === BeastKind.Clown || look !== "") this.body.face(aim);
     }
     if (health < this.health) this.flash = FLASH_MS;
     this.health = health;
     this.flash = Math.max(0, this.flash - elapsed);
-    this.body.tint = this.flash > 0 ? 0xff6b6b : 0xffffff;
+    this.body.tint = this.flash > 0 ? 0xff6b6b : colorOf(tintText);
     this.bar.visible = health < 100;
     this.barFill.scale.x = health / 100;
   }

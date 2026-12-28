@@ -12,12 +12,18 @@ message ServerMessage {
     Roster roster = 2;
     Obituary obituary = 3;
     Mischief mischief = 4;
+    Rulebook rulebook = 5;
+    Words words = 6;
+    Talk talk = 7;
+    PullRequest pull_request = 8;
   }
 }
 
 message ClientMessage {
   oneof payload {
     Play play = 1;
+    Propose propose = 2;
+    Revert revert = 3;
   }
 }
 
@@ -26,10 +32,27 @@ message Play {
   string name = 1;
 }
 
+// Asks for a new law, in the player's own words. It costs points.
+message Propose {
+  string text = 1;
+}
+
+// Takes a law back. It costs points too, but not for who asked for that law.
+message Revert {
+  uint32 law = 1;
+}
+
 // Always the first message on a connection.
 message Welcome {
   // The client makes the same map from it as the server: server/internal/rules.
   uint32 map_seed = 1;
+  // Tuning in server/internal/rules, as the numbers of the game without any law.
+  repeated double tuning = 2;
+  Rulebook rulebook = 3;
+  Words words = 4;
+  // What a new law and taking one back cost, 0 if nobody is there to write laws.
+  uint32 law_cost = 5;
+  uint32 revert_cost = 6;
 }
 
 // Everyone who plays, after every change.
@@ -57,6 +80,8 @@ message Obituary {
   uint32 gun = 4;
   // The victim wore the crown.
   bool dethroned = 5;
+  // The creature or the law that did it, if the cause does not say.
+  string what = 6;
 }
 
 // Something that everybody should know: mostly what happens to them in a few seconds.
@@ -80,4 +105,101 @@ enum Cause {
   CAUSE_ELEPHANT = 9;
   CAUSE_SKY = 10;
   CAUSE_POD = 11;
+  CAUSE_CREATURE = 12;
+  CAUSE_LAW = 13;
+}
+
+// The game as all laws together made it, after every change. A look is an emoji or short
+// text, "sprite:<name>", or "pic:<id>" for /pictures/<id>.png. Empty is as always.
+message Rulebook {
+  // Oldest first.
+  repeated Law laws = 1;
+  // The numbers of the tuning that are not as in the welcome, by their place.
+  map<uint32, double> tuning = 2;
+  repeated GunLook guns = 3;
+  repeated CreatureLook creatures = 4;
+  // By the names in server/internal/law: "rock", "player", "ground" and so on.
+  map<string, string> looks = 5;
+  Screen screen = 6;
+  // The map without its rocks or bushes.
+  bool flat = 7;
+  bool bare = 8;
+}
+
+message Law {
+  uint32 id = 1;
+  string name = 2;
+  // What it does, for players.
+  string text = 3;
+  string author = 4;
+  uint32 author_id = 5;
+  // A look that stands for it.
+  string icon = 6;
+}
+
+message GunLook {
+  uint32 kind = 1;
+  // Empty for guns that the client knows.
+  string name = 2;
+  string held = 3;
+  string bullet = 4;
+}
+
+message CreatureLook {
+  uint32 kind = 1;
+  string name = 2;
+  string look = 3;
+  double radius = 4;
+  // The picture is from above and turns to where it goes.
+  bool turns = 5;
+}
+
+// What everybody sees the game through.
+message Screen {
+  // Radians.
+  double turn = 1;
+  bool flip = 2;
+  double zoom = 3;
+  string filter = 4;
+  string color = 5;
+  double wobble = 6;
+}
+
+// What the numbers of short texts in snapshots stand for. A new one replaces the old.
+message Words {
+  map<uint32, string> words = 1;
+}
+
+// Somebody says something, or everybody is told something.
+message Talk {
+  // Who says it: the ID of a player, or that of a creature. Neither for an announcement.
+  uint32 player = 1;
+  uint32 beast = 2;
+  string text = 3;
+  double seconds = 4;
+}
+
+// How it goes with a law that somebody asked for, after every change.
+message PullRequest {
+  uint32 id = 1;
+  uint32 author_id = 2;
+  string author = 3;
+  // What they asked for.
+  string text = 4;
+  State state = 5;
+  // What the maintainer does right now, or says about it in the end.
+  string comment = 6;
+  // The law, once it is merged.
+  string law = 7;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    // Waits for others before it.
+    STATE_OPEN = 1;
+    STATE_REVIEWING = 2;
+    STATE_MERGED = 3;
+    STATE_CLOSED = 4;
+    // The law failed while it was in force, and was taken back.
+    STATE_REVERTED = 5;
+  }
 }

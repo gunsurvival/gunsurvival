@@ -3,6 +3,7 @@ import type { Bullet } from "../game/bullets";
 import { Gun } from "../game/entities";
 import { bulletShape } from "./bullet-shapes";
 import type { EntityView } from "./entity-layer";
+import { LookSprite } from "./look-sprite";
 import { randomPaint } from "./paint";
 import { OUTLINE } from "./palette";
 
@@ -19,7 +20,17 @@ export class BulletView implements EntityView<Bullet> {
   private age = 0;
   private last: { x: number; y: number } | undefined;
 
-  constructor(private readonly gun: number) {
+  private readonly picture: LookSprite | undefined;
+
+  /**
+   * @param look what a law made of it, or ""
+   * @param radius how much larger than a point it is
+   */
+  constructor(
+    private readonly gun: number,
+    look: string,
+    radius: number,
+  ) {
     const { body, tail } = bulletShape(gun);
     this.tailLength = tail.length;
     const half = tail.width / 2;
@@ -33,7 +44,15 @@ export class BulletView implements EntityView<Bullet> {
     this.shadow = new Graphics().ellipse(0, 0, body.bounds.width / 2, body.bounds.height / 3).fill(OUTLINE);
     this.shadow.alpha = 0.28;
     this.shadow.y = SHADOW_DROP;
-    this.flying.addChild(this.tail, bullet);
+    if (look !== "") {
+      this.picture = new LookSprite();
+      this.picture.dress(look, Math.max(34, radius * 2.3));
+      this.flying.addChild(this.tail, this.picture);
+    } else {
+      // A larger bullet is the same one, larger.
+      bullet.scale.set(Math.max(1, (radius * 2) / body.bounds.height));
+      this.flying.addChild(this.tail, bullet);
+    }
     this.root.addChild(this.shadow, this.flying);
   }
 
@@ -46,6 +65,7 @@ export class BulletView implements EntityView<Bullet> {
     const grown = Math.min(1, this.flown / this.tailLength);
     this.root.position.set(x, y);
     this.shadow.rotation = this.flying.rotation = angle;
+    this.picture?.upright(angle);
     if (this.gun === Gun.Bazooka) {
       // The tail is its flame.
       this.tail.position.x = -26;

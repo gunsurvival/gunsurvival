@@ -1,6 +1,9 @@
 package game
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/mlange-42/ark/ecs"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -25,19 +28,9 @@ type Crate struct {
 	installed bool
 }
 
-var crateLoot = []struct {
-	share int
-	item  Item
-}{
-	{30, Item{Kind: AmmoItem}},
-	{22, Item{Kind: MedkitItem}},
-	{12, gunItem(rules.Uzi)},
-	{11, gunItem(rules.Shotgun)},
-	{10, gunItem(rules.AK47)},
-	{8, gunItem(rules.PaintGun)},
-	{4, gunItem(rules.AWP)},
-	{3, gunItem(rules.Bazooka)},
-	{3, Item{Kind: SudoItem}},
+// crateLoot is what they hold, by how likely it is.
+var crateLoot = map[string]int{
+	ammoWord: 30, "medkit": 22, "uzi": 12, "shotgun": 11, "ak47": 10, "paintgun": 8, "awp": 4, "bazooka": 3, "sudo": 3,
 }
 
 func (w *World) newCrate(at rules.Place, crate Crate) {
@@ -76,17 +69,23 @@ func (w *World) crateBroke(self ecs.Entity, _ Blame) {
 }
 
 func (w *World) pickLoot() Item {
+	loot := w.book.World.Loot
+	names := slices.Sorted(maps.Keys(loot)) // the same order every time
 	total := 0
-	for _, l := range crateLoot {
-		total += l.share
+	for _, name := range names {
+		total += loot[name]
+	}
+	if total == 0 {
+		return Item{Kind: AmmoItem}
 	}
 	n := w.rng.IntN(total)
-	for _, l := range crateLoot {
-		if n -= l.share; n < 0 {
-			return l.item
+	for _, name := range names {
+		if n -= loot[name]; n < 0 {
+			item, _ := w.itemOf(name)
+			return item
 		}
 	}
-	return crateLoot[0].item
+	return Item{Kind: AmmoItem}
 }
 
 // placeCrate puts a new one on a free spot that nobody looks at.

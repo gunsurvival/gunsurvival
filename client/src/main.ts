@@ -1,11 +1,12 @@
 import { Application } from "pixi.js";
 import { Audio } from "./audio/audio";
+import { Laws, PullRequestState } from "./game/laws";
 import { Match } from "./game/match";
 import { People } from "./game/people";
 import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
-import { trackControls } from "./input/controls";
-import { join, play } from "./net/join";
+import { trackControls, turned } from "./input/controls";
+import { join, play, propose, revert } from "./net/join";
 import { openTransport } from "./net/open-transport";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
@@ -38,23 +39,29 @@ let ui: Ui | undefined;
 try {
   await join(
     openTransport(new URL(location.href), import.meta.env.DEV),
-    (connection, { mapSeed }) => {
+    (connection, { mapSeed, tuning, rulebook, words, lawCost, revertCost }) => {
       const rules = new Rules(rulesModule, mapSeed);
-      const match = new Match(connection, rules);
-      const scene = new Scene(app, textures, match.selfId, rules, {
+      const laws = new Laws(rules, tuning);
+      if (rulebook) laws.update(rulebook);
+      if (words) laws.learn(words.words);
+      const match = new Match(connection, rules, laws);
+      const onTurnedScreen = turned(controls, (angle) => laws.toWorld(angle));
+      const scene = new Scene(app, textures, match.selfId, rules, laws, {
         nameOf: (id) => people.nameOf(id),
         epitaph: (owner, index) => `${people.nameOf(owner)}\n${epitaph(index)}`,
       });
       const screen = new Ui({
-        ...{ selfId: match.selfId, people, rules, sound: audio },
+        ...{ selfId: match.selfId, people, rules, laws, lawCost, revertCost, sound: audio },
         onPlay: (name) => play(connection, name),
+        onPropose: (text) => propose(connection, text),
+        onRevert: (law) => revert(connection, law),
       });
       ui = screen;
       document.body.append(screen.root);
       screen.start();
 
       app.ticker.add(({ deltaMS }) => {
-        const frame = match.frame(performance.now(), controls);
+        const frame = match.frame(performance.now(), isTurned(laws.screen) ? onTurnedScreen : controls);
         connection.sendInputs(frame.inputs, frame.saw);
         scene.draw(frame, deltaMS);
         screen.draw(frame);
@@ -69,6 +76,19 @@ try {
         onMischief({ kind, player }) {
           screen.warn(kind, player);
           audio.alarm();
+        },
+        onRulebook(book) {
+          laws.update(book);
+          screen.showLaws();
+        },
+        onWords: (fresh) => laws.learn(fresh),
+        onTalk({ player, beast, text, seconds }) {
+          if (player || beast) scene.say(player, beast, text, seconds);
+          else screen.notice(text);
+        },
+        onPullRequest(request) {
+          screen.follow(request);
+          if (request.state === PullRequestState.Merged) audio.alarm();
         },
         onObituary(obituary) {
           screen.announce(obituary);
@@ -88,4 +108,8 @@ function giveUp(joined: boolean) {
   ui?.root.remove();
   document.body.classList.remove("crosshair");
   document.body.append(noServer(joined));
+}
+
+function isTurned({ turn, flip }: Laws["screen"]) {
+  return turn !== 0 || flip;
 }

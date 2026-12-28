@@ -46,7 +46,7 @@ func (w *World) install(player ecs.Entity, r Runtime, at rules.Place) bool {
 		w.dropItem(at, Item{Kind: RuntimeItem, Runtime: p.runtime})
 	}
 	p.runtime, p.cooldown = r, 0
-	w.hands.Get(player).Fast = r == Java
+	w.refresh(player)
 	return true
 }
 

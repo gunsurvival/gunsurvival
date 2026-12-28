@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math"
+
 	"github.com/mlange-42/ark/ecs"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -23,6 +25,7 @@ type Bullet struct {
 
 	flying  rules.Bullet
 	shooter ecs.Entity
+	hit     ecs.Entity // whom it ended at
 	// behind is how old the world was on the shooter's screen. The bullet flies through that
 	// world to its end, so what looks like a hit there is one.
 	behind uint32
@@ -32,7 +35,7 @@ func (w *World) shoot(shooter ecs.Entity, from rules.Place, angle float64, gun r
 	w.later(func() {
 		w.bullet.NewEntity(&Bullet{
 			ID: w.newThing().ID, From: from, Angle: angle, By: by, Born: w.tick,
-			flying: rules.NewBullet(from, angle, gun), shooter: shooter,
+			flying: rules.NewBullet(from, angle, w.gun(gun)), shooter: shooter,
 			behind: uint32(max(0, min(behind, maxBehind))),
 		})
 	})
@@ -53,6 +56,9 @@ func (w *World) stepBullets() {
 	for _, e := range flying {
 		if b := w.bullet.Get(e); !w.fly(b) {
 			b.Ended = w.tick - b.Born
+			if w.hooked("on_bullet_end") {
+				w.hook("on_bullet_end", w.bulletValue(b))
+			}
 		}
 	}
 }
@@ -65,6 +71,7 @@ func (w *World) fly(b *Bullet) bool {
 
 	var hit ecs.Entity
 	first := 2.0
+	stats := w.gun(b.By.Gun)
 	for q := w.targets.Query(); q.Next(); {
 		at, body, health := q.Get()
 		// Nobody hits themselves, unless a rock sends the bullet back.
@@ -75,16 +82,17 @@ func (w *World) fly(b *Bullet) bool {
 		if trail := w.trail.Get(q.Entity()); trail != nil && q.Entity() != b.shooter {
 			then = trail.at(w.tick - min(b.behind, w.tick))
 		}
-		if t := rules.Meets(from, stepX, stepY, rules.Circle{Place: then, Radius: body.Radius}); t < first {
+		if t := rules.Meets(from, stepX, stepY, rules.Circle{Place: then, Radius: body.Radius + stats.Size}); t < first {
 			hit, first = q.Entity(), t
 		}
 	}
 
-	stats := b.By.Gun.Stats()
 	end := b.flying.Place
 	if first <= 1 {
 		flying = false
+		b.hit = hit
 		end = rules.Place{X: from.X + stepX*first, Y: from.Y + stepY*first}
+		b.flying.Place = end
 	}
 	switch {
 	case flying:
@@ -103,6 +111,9 @@ func (w *World) fly(b *Bullet) bool {
 			shot.React(w, hit, by)
 		}
 		w.hurt(hit, stats.Damage, by)
+		if length := math.Hypot(stepX, stepY); stats.Knock != 0 && length > 0 {
+			w.push(hit, stepX/length*stats.Knock, stepY/length*stats.Knock)
+		}
 	default: // fell to the ground, or into a rock
 	}
 	return flying

@@ -1,0 +1,30 @@
+# The runtime of the Maintainer, the agent that writes the laws that players ask for:
+# https://github.com/den-agent/den. It needs MODEL_BASE_URL and MODEL_API_KEY from .env in
+# the root of the repository. Start it with make agent.
+name: gunsurvival-agent
+
+services:
+  den:
+    image: ghcr.io/den-agent/den:0.2.5
+    # The game server calls it, and it fetches pictures from the game server to look at them.
+    # On the host's network both find each other at 127.0.0.1, and nobody else finds den,
+    # which asks no caller who they are.
+    network_mode: host
+    environment:
+      LISTEN: 127.0.0.1:${DEN_PORT:-8786}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:?set it in .env}
+      MODEL_API_KEY: ${MODEL_API_KEY:?set it in .env}
+      MODEL: ${MODEL:-claude-sonnet-5-6}
+      MODEL_VISION: "true"
+      ATTACHMENT_ORIGINS: ${PICTURE_ORIGIN:-http://127.0.0.1:8787}
+      OUTPUT_INLINE_BYTES: "24000"
+      TURN_MAX_DEADLINE: 6m
+      MAX_TURNS: "8"
+      # EGRESS stays off: commands of the agent never reach the internet. The game server
+      # fetches pictures for it.
+    # What bubblewrap needs to build a sandbox inside of a container without any privilege.
+    security_opt:
+      - seccomp=seccomp.json
+      - systempaths=unconfined
+    cap_drop: [ALL]
+    restart: unless-stopped

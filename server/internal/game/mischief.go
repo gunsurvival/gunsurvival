@@ -85,7 +85,7 @@ func (w *World) mischief() {
 	}
 	playing := w.someoneAlive() != nil
 	switch {
-	case len(w.Map.Spots) == 0: // the empty map stays empty
+	case len(w.Map.Spots) == 0 || !w.book.World.Mischief: // the empty map stays empty
 	case s.at == 0 || !playing && w.tick >= s.at-mischiefWarning:
 		s.at = w.tick + mischiefEvery + uint32(w.rng.IntN(mischiefEvery/2)) //nolint:gosec // small
 	case w.tick == s.at-mischiefWarning:
@@ -111,7 +111,7 @@ func (w *World) TakeWarnings() []Warning {
 func (w *World) freeze(stop bool) {
 	for _, s := range w.seats {
 		if w.alive(s) {
-			w.hands.Get(s.entity).Frozen = stop && w.player.Get(s.entity).runtime != Rust
+			w.hands.Get(s.entity).Frozen = stop && w.player.Get(s.entity).runtime != Rust || w.player.Get(s.entity).frozen > 0
 		}
 	}
 }
@@ -179,8 +179,8 @@ func (w *World) dropGuns() {
 		}
 		hands := w.hands.Get(s.entity)
 		for range hands.Slots {
-			if held := *hands.Held(); held.Gun != rules.NoGun && !held.Gun.Stats().Endless {
-				hands.TakeAway()
+			if held := *hands.Held(); held.Gun != rules.NoGun && !w.gun(held.Gun).Endless {
+				w.takeAway(hands)
 				w.dropLoot(w.around(*w.place.Get(s.entity), 120, 200, ItemRadius), []Item{{Kind: GunItem, Held: held}})
 			} else if hands.Slots[1-hands.Slot].Gun != rules.NoGun {
 				hands.Slot = 1 - hands.Slot

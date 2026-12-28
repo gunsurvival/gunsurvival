@@ -48,7 +48,7 @@ func TestFourHitsKillAndTheDeadComeBack(t *testing.T) {
 	w := newDuel(300)
 	for hit := 1; hit <= 4; hit++ {
 		w.act(shooter, rules.Input{Shoot: true})
-		for range rules.Revolver.Stats().Cooldown {
+		for range w.gun(rules.Revolver).Cooldown {
 			w.Step()
 			w.act(shooter, rules.Input{})
 		}
@@ -103,7 +103,7 @@ func TestShotsHitWhatTheShooterSaw(t *testing.T) {
 		w := newDuel(400)
 		start := w.at(shooter)
 		w.put(target, rules.Place{X: start.X + 400, Y: start.Y - 300})
-		stats := rules.Revolver.Stats()
+		stats := w.gun(rules.Revolver)
 		flight := int(math.Round((400 - 2*rules.PlayerRadius) / (stats.BulletSpeed / rules.TickRate)))
 		// It is on the line, as the shooter sees it, when the bullet gets there.
 		const speed = float64(rules.PlayerSpeed) / rules.TickRate

@@ -124,9 +124,59 @@ linters:
             - slices$
             - strconv$
             - strings$
+            - go.starlark.net
             - github.com/mlange-42/ark/ecs$
             - github.com/gunsurvival/gunsurvival/server/internal/game
+            - github.com/gunsurvival/gunsurvival/server/internal/law$
             - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        law-only-reads-laws:
+          list-mode: strict
+          files:
+            - "**/internal/law/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - go.starlark.net
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        trial-plays-laws-without-a-network:
+          list-mode: strict
+          files:
+            - "**/internal/trial/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/game$
+            - github.com/gunsurvival/gunsurvival/server/internal/law$
+            - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        pull-knows-neither-the-game-nor-the-agent:
+          list-mode: strict
+          files:
+            - "**/internal/pull/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+        pictures-only-gets-pictures:
+          list-mode: strict
+          files:
+            - "**/internal/pictures/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - golang.org/x/image
+            - golang.org/x/net/html$
+        maintainer-is-the-only-one-who-talks-to-the-agent:
+          list-mode: strict
+          files:
+            - "**/internal/maintainer/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/den-agent/den
+            - github.com/gunsurvival/gunsurvival/server/internal/game$
+            - github.com/gunsurvival/gunsurvival/server/internal/law$
+            - github.com/gunsurvival/gunsurvival/server/internal/pictures$
+            - github.com/gunsurvival/gunsurvival/server/internal/pull$
+            - github.com/gunsurvival/gunsurvival/server/internal/trial$
         match-only-translates-for-netcode:
           list-mode: strict
           files:
@@ -139,6 +189,8 @@ linters:
             - github.com/gunsurvival/gunsurvival/netcode$
             - github.com/gunsurvival/gunsurvival/server/gen
             - github.com/gunsurvival/gunsurvival/server/internal/game
+            - github.com/gunsurvival/gunsurvival/server/internal/law$
+            - github.com/gunsurvival/gunsurvival/server/internal/pull$
             - github.com/gunsurvival/gunsurvival/server/internal/rules$
         cmd-rules-only-exports-rules:
           list-mode: strict
@@ -156,7 +208,12 @@ linters:
             - $gostd
             - github.com/gunsurvival/gunsurvival/netcode/ws
             - github.com/gunsurvival/gunsurvival/netcode/wt
+            - github.com/gunsurvival/gunsurvival/server/internal/maintainer$
             - github.com/gunsurvival/gunsurvival/server/internal/match
+            - github.com/gunsurvival/gunsurvival/server/internal/pictures$
+            - github.com/gunsurvival/gunsurvival/server/internal/pull$
+            - github.com/gunsurvival/gunsurvival/server/internal/trial$
+            - golang.org/x/sys/unix$
         # The library. Its go.mod keeps the game out of it.
         netcode-knows-no-transport:
           list-mode: strict
@@ -201,6 +258,11 @@ linters:
             - "!**/internal/game/**/*.go"
             - "!**/internal/rules/*.go"
             - "!**/internal/rules/**/*.go"
+            - "!**/internal/law/*.go"
+            - "!**/internal/trial/*.go"
+            - "!**/internal/pull/*.go"
+            - "!**/internal/pictures/*.go"
+            - "!**/internal/maintainer/*.go"
             - "!**/internal/match/*.go"
             - "!**/internal/match/**/*.go"
             - "!**/netcode/*.go"
@@ -305,6 +367,9 @@ linters:
         - -ST1016
         - -QF1008
     wrapcheck:
+      # It already names the function and the argument, and is read by who wrote the law.
+      extra-ignore-sigs:
+        - starlark.UnpackArgs(
       # A transport's errors already say what failed.
       ignore-interface-regexps:
         - netcode\.Conn

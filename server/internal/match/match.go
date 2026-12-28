@@ -10,25 +10,40 @@ import (
 	"github.com/gunsurvival/gunsurvival/netcode"
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
+	"github.com/gunsurvival/gunsurvival/server/internal/pull"
 )
 
 type match struct {
 	host  netcode.Host
 	world *game.World
+	desk  *pull.Desk
+	// requests are those that each law came from.
+	requests map[uint32]*pull.Request
+	numbers  []float64 // of the tuning without any law
 }
 
 // NewRoom makes a room with a new world.
-func NewRoom(seed uint32) *netcode.Room {
+//
+// @param m writes the laws that players ask for. nil if nobody does.
+func NewRoom(seed uint32, m pull.Maintainer) *netcode.Room {
 	world := game.NewWorld(seed)
 	return netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
-		return &match{host: host, world: world}
+		return newMatch(host, world, m)
 	})
 }
 
+func newMatch(host netcode.Host, world *game.World, maintainer pull.Maintainer) *match {
+	m := &match{host: host, world: world, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers()}
+	m.desk = pull.NewDesk(maintainer, m, host.Do)
+	return m
+}
+
 func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
-	data, err := proto.Marshal(&pb.ServerMessage{Payload: &pb.ServerMessage_Welcome{
-		Welcome: &pb.Welcome{MapSeed: m.world.Seed},
-	}})
+	welcome := &pb.Welcome{MapSeed: m.world.Seed, Tuning: m.numbers, Rulebook: m.rulebook(), Words: wordsOf(m.world.Words())}
+	if m.desk.Staffed() {
+		welcome.LawCost, welcome.RevertCost = lawCost, revertCost
+	}
+	data, err := proto.Marshal(&pb.ServerMessage{Payload: &pb.ServerMessage_Welcome{Welcome: welcome}})
 	if err != nil {
 		return nil, fmt.Errorf("encode welcome: %w", err)
 	}
@@ -44,8 +59,15 @@ func (m *match) Receive(p netcode.PlayerID, data []byte) {
 	if err := proto.Unmarshal(data, &message); err != nil {
 		return
 	}
-	if play := message.GetPlay(); play != nil {
-		m.world.Play(game.PlayerID(p), cleanName(play.GetName(), uint32(p)))
+	id := game.PlayerID(p)
+	switch payload := message.GetPayload().(type) {
+	case *pb.ClientMessage_Play:
+		m.world.Play(id, cleanName(payload.Play.GetName(), uint32(p)))
+	case *pb.ClientMessage_Propose:
+		m.propose(id, payload.Propose.GetText())
+	case *pb.ClientMessage_Revert:
+		m.revert(id, payload.Revert.GetLaw())
+	default:
 	}
 }
 
@@ -59,7 +81,7 @@ func (m *match) Step() {
 	for _, n := range news {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Obituary{Obituary: &pb.Obituary{
 			Victim: uint32(n.Victim), Killer: uint32(n.By.Player), Cause: causeOf(n.By.Cause),
-			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, //nolint:gosec // a small index
+			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, What: n.By.What, //nolint:gosec // a small index
 		}}})
 	}
 	for _, warning := range m.world.TakeWarnings() {
@@ -67,13 +89,14 @@ func (m *match) Step() {
 			Mischief: &pb.Mischief{Kind: uint32(warning.Kind), Player: uint32(warning.Who)}, //nolint:gosec // a small index
 		}})
 	}
+	m.tellLaws()
 	if rosterChanged {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Roster{Roster: m.roster()}})
 	}
 }
 
 func (m *match) Capture(p netcode.PlayerID, s *netcode.Snapshot) {
-	capture(m.world.See(game.PlayerID(p)), s)
+	m.see(m.world.See(game.PlayerID(p)), s)
 }
 
 func (m *match) roster() *pb.Roster {
@@ -121,6 +144,10 @@ func causeOf(c game.Cause) pb.Cause {
 		return pb.Cause_CAUSE_SKY
 	case game.ByPod:
 		return pb.Cause_CAUSE_POD
+	case game.ByCreature:
+		return pb.Cause_CAUSE_CREATURE
+	case game.ByLaw:
+		return pb.Cause_CAUSE_LAW
 	default:
 		return pb.Cause_CAUSE_UNSPECIFIED
 	}

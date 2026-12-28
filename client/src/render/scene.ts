@@ -1,10 +1,11 @@
-import { type Application, Container, Sprite } from "pixi.js";
+import { type Application, Container } from "pixi.js";
 import type { Bullet } from "../game/bullets";
-import { type Beast, type Crate, type Grave, Gun, type Item, type Self, type Sign, What } from "../game/entities";
+import { type Crate, type Grave, Gun, type Item, type Player, type Sign, What } from "../game/entities";
+import type { Laws } from "../game/laws";
 import { type Frame, heldGun } from "../game/match";
 import { PLAYER_RADIUS, type Point, type Rules } from "../game/rules";
 import { BeaconView } from "./beacons";
-import { BeastView } from "./beast-view";
+import { type BeastLook, BeastView } from "./beast-view";
 import { BugScreen } from "./bug-screen";
 import { BulletView } from "./bullet-view";
 import { Bushes } from "./bushes";
@@ -12,10 +13,14 @@ import { Darkness } from "./darkness";
 import { Effects } from "./effects";
 import { EntityLayer } from "./entity-layer";
 import { createGround } from "./ground";
+import { Lens } from "./lens";
+import { LookSprite } from "./look-sprite";
 import { PaintedScreen, Stains } from "./paint";
 import { type PlayerLook, PlayerView } from "./player-view";
+import { Speech } from "./speech";
 import type { Textures } from "./textures";
 import { CrateView, GraveView, ItemView, SignView } from "./thing-views";
+import { colorOf, type ZoneLook, ZoneView } from "./zones";
 
 // Everybody sees this much of the world at most, whatever their screen: viewX and viewY in
 // server/internal/game/view.go, which sends no more than a little around it.
@@ -41,7 +46,15 @@ export class Scene {
   private readonly signs: EntityLayer<Sign>;
   private readonly beacons: EntityLayer<Point & { id: number; name: string }>;
   private readonly items: EntityLayer<Item>;
-  private readonly beasts: EntityLayer<Beast>;
+  private readonly beasts: EntityLayer<BeastLook>;
+  private readonly zones = new EntityLayer<ZoneLook>(() => new ZoneView());
+  private readonly speech = new Speech();
+  private readonly rocks: { sprite: LookSprite; radius: number; turn: number }[];
+  private readonly rockLayer = new Container();
+  private readonly ground: ReturnType<typeof createGround>;
+  private readonly lens: Lens;
+  private dressed = -1;
+  private age = 0;
   private readonly bushes: Bushes;
   private readonly effects = new Effects();
   private readonly stains = new Stains();
@@ -53,31 +66,39 @@ export class Scene {
 
   constructor(
     private readonly app: Application,
-    textures: Textures,
+    private readonly textures: Textures,
     private readonly selfId: number,
-    { mapSize, rocks, bushes }: Rules,
+    rules: Rules,
+    private readonly laws: Laws,
     private readonly labels: Labels,
   ) {
+    const { mapSize, rocks, bushes } = rules;
     this.players = new EntityLayer(({ looks }) => new PlayerView(textures, looks === selfId));
-    this.bullets = new EntityLayer(({ gun }) => new BulletView(gun));
-    this.crates = new EntityLayer(() => new CrateView(textures));
-    this.graves = new EntityLayer(({ owner, epitaph }) => new GraveView(textures, labels.epitaph(owner, epitaph)));
+    this.bullets = new EntityLayer(
+      ({ gun }) => new BulletView(gun, laws.gun(gun)?.bullet ?? "", rules.bulletSize(gun)),
+    );
+    this.crates = new EntityLayer(() => new CrateView(textures, laws));
+    this.graves = new EntityLayer(
+      ({ owner, epitaph }) => new GraveView(textures, laws, labels.epitaph(owner, epitaph)),
+    );
     this.signs = new EntityLayer(() => new SignView());
     this.beacons = new EntityLayer(() => new BeaconView());
     this.bugScreen = new BugScreen(textures.bug);
-    this.items = new EntityLayer((item) => new ItemView(textures, item));
+    this.items = new EntityLayer((item) => new ItemView(textures, laws, item));
     this.beasts = new EntityLayer(({ kind }) => new BeastView(textures, kind));
     this.bushes = new Bushes(bushes, textures.bush);
-    const rockLayer = new Container();
-    for (const { x, y, radius } of rocks) {
-      const rock = new Sprite({ texture: textures.rock, anchor: 0.5, position: { x, y } });
-      rock.setSize(radius * 2);
-      rock.rotation = x; // any angle, but the same for everyone
-      rockLayer.addChild(rock);
-    }
+    this.rocks = rocks.map(({ x, y, radius }) => {
+      const sprite = new LookSprite();
+      sprite.position.set(x, y);
+      this.rockLayer.addChild(sprite);
+      return { sprite, radius, turn: x }; // any angle, but the same for everyone
+    });
+    this.ground = createGround(mapSize, textures);
+    this.lens = new Lens(this.world);
     // Drawn in this order, bottom first.
     this.world.addChild(
-      createGround(mapSize, textures),
+      this.ground.root,
+      this.zones.root,
       this.stains.root,
       this.graves.root,
       this.signs.root,
@@ -86,20 +107,23 @@ export class Scene {
       this.bullets.root,
       this.beasts.root,
       this.players.root,
-      rockLayer,
+      this.rockLayer,
       this.bushes.root,
       this.darkness.root,
       this.effects.root,
+      this.speech.root,
     );
-    app.stage.addChild(this.world, this.paintedScreen.root, this.bugScreen.root, this.beacons.root);
+    app.stage.addChild(this.world, this.lens.root, this.paintedScreen.root, this.bugScreen.root, this.beacons.root);
   }
 
   /** @param elapsed since the last frame, in milliseconds */
   draw(frame: Frame, elapsed: number) {
     const { self, player, crate, grave, item, beast, bullets, camera } = frame;
     const alive = self && self.health > 0 ? self : undefined;
-    const looks = player.map((p): PlayerLook => ({ ...p, name: this.labels.nameOf(p.looks) }));
-    if (alive) looks.push(lookOf(alive));
+    if (this.dressed !== this.laws.version) this.dress();
+    const looks = player.map((p) => this.lookOf(p, this.labels.nameOf(p.looks)));
+    // The player themselves, drawn like the others. Their name they know.
+    if (alive) looks.push(this.lookOf({ ...alive, gun: heldGun(alive), looks: alive.id }, ""));
     this.players.draw(looks, elapsed);
     this.bullets.draw(bullets, elapsed);
     this.crates.draw(crate, elapsed);
@@ -107,7 +131,27 @@ export class Scene {
     this.readNearest(grave, camera);
     this.signs.draw(frame.sign, elapsed);
     this.items.draw(item, elapsed);
-    this.beasts.draw(beast, elapsed);
+    const beasts = beast.map(
+      (b): BeastLook => ({
+        ...b,
+        lookText: this.laws.word(b.look),
+        labelText: this.laws.word(b.label),
+        tintText: this.laws.word(b.tint),
+        kindLook: this.laws.creature(b.kind),
+      }),
+    );
+    this.beasts.draw(beasts, elapsed);
+    this.zones.draw(
+      frame.zone.map((z) => ({ ...z, colorText: this.laws.word(z.color), labelText: this.laws.word(z.label) })),
+      elapsed,
+    );
+    this.speech.update(
+      new Map<string, Point & { size: number }>([
+        ...looks.map((p) => [`player ${p.id}`, p] as const),
+        ...beast.map((b) => [`beast ${b.id}`, b] as const),
+      ]),
+      elapsed,
+    );
     this.show(frame);
     for (const { x, y, gun, angle } of bullets) {
       if (gun === Gun.Bazooka && Math.random() < elapsed / 22)
@@ -122,17 +166,56 @@ export class Scene {
     this.paintedScreen.update(alive?.painted === 1, width, height, elapsed);
     this.bugScreen.update(alive?.bugged === 1, width, height, elapsed);
     this.moveCamera(camera, alive !== undefined, elapsed);
+    this.lens.update(this.laws.screen, width, height, elapsed);
     const eye = this.camera ?? camera;
     this.darkness.update(frame.dark, eye, elapsed);
-    const scale = this.world.scale.x;
     this.beacons.root.position.set(width / 2, height / 2);
     this.beacons.draw(
       frame.root.map(({ id, x, y }) => ({
         ...{ id, name: this.labels.nameOf(id) },
-        ...{ x: (x - eye.x) * scale, y: (y - eye.y) * scale },
+        ...this.onScreen({ x, y }),
       })),
       elapsed,
     );
+  }
+
+  /** Somebody speaks. Exactly one of the two is not 0. */
+  say(player: number, beast: number, text: string, seconds: number) {
+    this.speech.say(player ? `player ${player}` : `beast ${beast}`, text, seconds * 1000);
+  }
+
+  private lookOf(p: Player, name: string): PlayerLook {
+    return {
+      ...p,
+      name,
+      lookText: this.laws.word(p.look) || this.laws.look(p.looks === this.selfId ? "self" : "player"),
+      labelText: this.laws.word(p.label),
+      tintText: this.laws.word(p.tint),
+      gunLook: this.laws.gun(p.gun)?.held ?? "",
+    };
+  }
+
+  /** Puts on what the laws want everything to look like. */
+  private dress() {
+    this.dressed = this.laws.version;
+    const rock = this.laws.look("rock");
+    for (const { sprite, radius, turn } of this.rocks) {
+      sprite.dress(rock, radius * 2, this.textures.rock);
+      sprite.rotation = rock === "" ? turn : 0;
+    }
+    this.rockLayer.visible = !this.laws.flat;
+    this.bushes.dress(this.laws.look("bush"));
+    this.bushes.root.visible = !this.laws.bare;
+    const ground = this.laws.look("ground");
+    this.ground.paint(ground === "" ? undefined : colorOf(ground));
+    // These look at the laws when they are made.
+    for (const layer of [this.crates, this.graves, this.items]) layer.clear();
+  }
+
+  /** Where something in the world is on the screen, from its middle. */
+  private onScreen(at: Point): Point {
+    const { x, y } = this.world.toGlobal(at);
+    return { x: x - this.app.screen.width / 2, y: y - this.app.screen.height / 2 };
   }
 
   private readNearest(graves: Grave[], { x, y }: Point) {
@@ -247,12 +330,12 @@ export class Scene {
     this.shake = Math.max(0, this.shake - elapsed / 450);
     const jolt = this.shake ** 2 * 26;
     this.world.pivot.set(this.camera.x, this.camera.y);
-    this.world.scale.set(Math.max(width / VIEW.width, height / VIEW.height));
+    const { turn, flip, zoom, wobble } = this.laws.screen;
+    this.age += elapsed;
+    const scale =
+      Math.max(width / VIEW.width, height / VIEW.height) * zoom * (1 + 0.05 * wobble * Math.sin(this.age / 900));
+    this.world.scale.set(flip ? -scale : scale, scale);
+    this.world.rotation = turn + 0.14 * wobble * Math.sin(this.age / 1300);
     this.world.position.set(width / 2 + (Math.random() - 0.5) * jolt, height / 2 + (Math.random() - 0.5) * jolt);
   }
-}
-
-/** The player themselves, drawn like the others. Their name they know. */
-function lookOf(self: Self): PlayerLook {
-  return { ...self, gun: heldGun(self), looks: self.id, name: "" };
 }

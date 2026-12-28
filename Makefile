@@ -1,5 +1,9 @@
 .PHONY: lint-netcode lint-server test-netcode test-server setup gen rules dev dev-server dev-client check lint lint-proto lint-go lint-ts \
-	test test-go test-ts fixtures bench-net bots fmt build run
+	test test-go test-ts fixtures bench-net bots fmt build run agent ask
+
+# Where the agent is, see README.md. Without it nobody can make laws.
+-include .env
+export DEN_URL MODEL_BASE_URL MODEL_API_KEY MODEL IMAGE_MODEL PICTURE_ORIGIN
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
@@ -24,6 +28,16 @@ dev-server:
 
 dev-client:
 	cd client && bun run dev
+
+# Starts den, in which the agent that writes laws works.
+agent:
+	docker compose -f agent/compose.yaml up -d
+
+# Asks the real agent for laws and shows them, while no game server runs:
+# make ask WISH="everybody is a duck"
+ask: export WISH := $(WISH)
+ask:
+	cd server && PICTURE_ORIGIN=$(or $(PICTURE_ORIGIN),http://127.0.0.1:8787) go test ./internal/maintainer -run Live -v -count 1
 
 check: lint test
 

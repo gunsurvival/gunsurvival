@@ -40,7 +40,7 @@ func (w *World) deploy() {
 }
 
 func (w *World) newPod(c *Cluster, near rules.Place) {
-	w.spawnBeast(&Beast{Kind: Pod, cluster: c}, w.around(near, 80, 150, statsOf(Pod).radius), int(c.until-w.tick))
+	w.spawnBeast(&Beast{Kind: Pod, cluster: c}, w.around(near, 80, 150, w.stats(Pod).radius), int(c.until-w.tick))
 }
 
 func (w *World) running(c *Cluster) (pods []ecs.Entity) {
@@ -64,7 +64,7 @@ func (w *World) podThinks(self ecs.Entity) {
 		w.happen(Restarted, at)
 	}
 	b.wait = max(0, b.wait-1)
-	prey, distance := w.prey(at, statsOf(Pod).sight)
+	prey, distance := w.prey(at, w.stats(Pod).sight)
 	if prey == nil {
 		if other := *w.place.Get(pods[0]); at.Distance(other) > podStrays {
 			w.walk(self, other, 1)
@@ -97,7 +97,7 @@ func (w *World) podDied(self ecs.Entity, by Blame) {
 		c.due = w.tick + restartTicks
 	default:
 		c.down = true
-		w.dropLoot(at, []Item{gunItem(rules.Gatling), {Kind: SudoItem}, {Kind: MedkitItem}, {Kind: AmmoItem}, {Kind: MedkitItem}})
+		w.dropLoot(at, []Item{w.gunItem(rules.Gatling), {Kind: SudoItem}, {Kind: MedkitItem}, {Kind: AmmoItem}, {Kind: MedkitItem}})
 	}
 	w.beastGone(self, by)
 }

@@ -4,6 +4,7 @@
 import { join as joinPath } from "node:path";
 import { webSocket } from "@gunsurvival/netcode/net";
 import { ItemKind } from "../src/game/entities";
+import { Laws } from "../src/game/laws";
 import { type Controls, type Frame, Match } from "../src/game/match";
 import { type Input, type Point, Rules } from "../src/game/rules";
 import { join, play } from "../src/net/join";
@@ -79,9 +80,11 @@ class Bot implements Controls {
 for (let i = 0; i < count; i++) {
   await join(
     webSocket(url),
-    (connection, { mapSeed }) => {
+    (connection, { mapSeed, tuning, rulebook }) => {
       const rules = new Rules(rulesModule, mapSeed);
-      const match = new Match(connection, rules);
+      const laws = new Laws(rules, tuning);
+      if (rulebook) laws.update(rulebook);
+      const match = new Match(connection, rules, laws);
       const bot = new Bot(rules);
       play(connection, names[i] ?? "");
       setInterval(() => {
@@ -95,6 +98,10 @@ for (let i = 0; i < count; i++) {
         onRoster() {},
         onObituary() {},
         onMischief() {},
+        onRulebook: (book) => laws.update(book),
+        onWords() {},
+        onTalk() {},
+        onPullRequest() {},
       };
     },
     () => process.exit(),

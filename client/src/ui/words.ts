@@ -1,4 +1,5 @@
 import { Gun, Mischief, Runtime } from "../game/entities";
+import type { Laws } from "../game/laws";
 import { Cause, type Obituary } from "../game/people";
 
 // Everything the game says, in one place. It never takes a death seriously.
@@ -24,6 +25,18 @@ export const splashes = [
   "99.9% uptime. You are the 0.1%.",
   "Never deploy on a Friday.",
   "Rewrite it in Rust. Or it will rewrite you.",
+];
+
+/** What somebody could wish for. */
+export const wishes = [
+  "Every gun shoots chickens",
+  "Take all guns away. Fists only",
+  "Whoever kills somebody becomes twice as large",
+  "The floor is ice and the wind blows to the left",
+  "One of us is a zombie, and it is contagious",
+  "My shotgun should look like a banana",
+  "Every 20 seconds everybody swaps places",
+  "A giant duck hunts whoever has the most kills",
 ];
 
 /** On graves. As many as Epitaphs in server/internal/game/grave.go. */
@@ -126,6 +139,9 @@ const alone: Record<number, string[]> = {
   [Cause.Sky]: ["{victim} was on call this Friday", "{victim} is why nobody deploys on Fridays"],
 };
 
+const byLaw = ["{victim} was killed by {what}", "{what} happened to {victim}", "{victim} did not read about {what}"];
+const byNewGun = ["{killer} used {what} on {victim}", "{victim} met {killer}'s {what}"];
+
 const bounced = ["{killer} called the bank shot on {victim}", "{killer}, a rock and {victim} walked into a bar"];
 
 export type RuntimeWords = { name: string; does: string /** Has something for the power key. */; power: boolean };
@@ -170,13 +186,24 @@ export function alarmOf(mischief: number, who: string): Alarm | undefined {
 export type Phrase = { text: string; name: boolean }[];
 
 /** What happened, in pieces, so that names can stand out. */
-export function tell(obituary: Obituary, nameOf: (id: number) => string): Phrase {
+export function tell(obituary: Obituary, nameOf: (id: number) => string, gunNameOf: (gun: number) => string): Phrase {
   const { victim, killer, cause, gun, dethroned } = obituary;
-  const lines = killer === 0 || killer === victim ? alone[cause] : cause === Cause.Ricochet ? bounced : byGun[gun];
+  const byItself = killer === 0 || killer === victim;
+  const ofLaw = cause === Cause.Law || cause === Cause.Creature;
+  const lines = ofLaw
+    ? byItself
+      ? byLaw
+      : byNewGun
+    : byItself
+      ? alone[cause]
+      : cause === Cause.Ricochet
+        ? bounced
+        : (byGun[gun] ?? byNewGun);
+  const what = ofLaw ? obituary.what || "the law" : gunNameOf(gun);
   const line = `${pick(lines ?? ["{victim} is no more"])}${dethroned ? ". The crown is free!" : ""}`;
-  const names: Record<string, string> = { "{victim}": nameOf(victim), "{killer}": nameOf(killer) };
+  const names: Record<string, string> = { "{victim}": nameOf(victim), "{killer}": nameOf(killer), "{what}": what };
   return line
-    .split(/(\{victim\}|\{killer\})/)
+    .split(/(\{victim\}|\{killer\}|\{what\})/)
     .filter((part) => part !== "")
     .map((part) => ({ text: names[part] ?? part, name: part in names }));
 }
@@ -185,8 +212,8 @@ export function epitaph(index: number): string {
   return epitaphs[index % epitaphs.length] ?? "";
 }
 
-export function gunName(gun: number): string {
-  return gunNames[gun] ?? "Fists";
+export function gunName(gun: number, laws: Laws): string {
+  return gunNames[gun] ?? laws.gun(gun)?.name ?? "Fists";
 }
 
 export function pick<T>(from: readonly T[]): T {

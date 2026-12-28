@@ -1,15 +1,7 @@
 import { type Field, type Kind, type Numbered, Prediction, round, type Snapshot, Timeline } from "@gunsurvival/netcode";
 import { type Bullet, Bullets, COMPENSATED_TICKS, type Effect } from "./bullets";
-import {
-  type Beast,
-  BeastKind,
-  beastRadius,
-  type Entities,
-  Gun,
-  type Happening,
-  type Player,
-  type Self,
-} from "./entities";
+import { type Entities, Gun, type Happening, type Player, type Self } from "./entities";
+import { bleeds, type Laws } from "./laws";
 import { CRATE_RADIUS, type Input, PLAYER_RADIUS, type Point, type Rules } from "./rules";
 
 /** What the server said about this room when the player joined. */
@@ -62,6 +54,7 @@ export class Match {
   constructor(
     private readonly room: Room,
     private readonly rules: Rules,
+    private readonly laws: Laws,
   ) {
     this.selfId = room.player;
     this.others = new Timeline(room.tickRate, room.kinds);
@@ -96,15 +89,15 @@ export class Match {
     const alive = self && self.health > 0 ? self : undefined;
 
     const player = (seen?.player ?? []).filter((p) => p.id !== this.selfId);
-    const { crate = [], grave = [], item = [], beast = [], sign = [], root = [] } = seen ?? {};
+    const { crate = [], grave = [], item = [], beast = [], sign = [], root = [], zone = [] } = seen ?? {};
     const { bullets, effects } = this.bullets.frame(seen?.bullet ?? [], {
       ownTick: this.self?.tick(now) ?? 0,
       seenTick: saw,
       lead: this.lead(now),
-      self: alive && { x: alive.x, y: alive.y, radius: PLAYER_RADIUS },
+      self: alive && { x: alive.x, y: alive.y, radius: (PLAYER_RADIUS * alive.size) / 100 },
       targets: [
         ...player.map(asTarget),
-        ...beast.map(asBeastTarget),
+        ...beast.map((b) => ({ x: b.x, y: b.y, radius: this.laws.radiusOf(b), flesh: bleeds(b) })),
         ...crate.map(({ x, y }) => ({ x, y, radius: CRATE_RADIUS, flesh: false })),
         ...grave.map(({ x, y }) => ({ x, y, radius: GRAVE_RADIUS, flesh: false })),
       ],
@@ -115,7 +108,7 @@ export class Match {
     if (this.lead(now) > COMPENSATED_TICKS) effects.push(...wounds);
     const happenings = this.newHappenings(seen?.happening ?? []);
     return {
-      ...{ inputs, saw, self, player, crate, grave, item, beast, sign, root, bullets, effects, happenings },
+      ...{ inputs, saw, self, player, crate, grave, item, beast, sign, root, zone, bullets, effects, happenings },
       camera: { x: camera.x, y: camera.y },
       dark: seen?.focus[0]?.dark === 1,
     };
@@ -167,12 +160,7 @@ export function heldGun({ slot, gun0, gun1 }: Self): number {
   return slot === 0 ? gun0 : gun1;
 }
 
-const asTarget = ({ x, y, boxed, protected: safe }: Player) => ({
-  ...{ x, y, radius: PLAYER_RADIUS },
+const asTarget = ({ x, y, boxed, size, protected: safe }: Player) => ({
+  ...{ x, y, radius: (PLAYER_RADIUS * size) / 100 },
   flesh: boxed === 0 && safe === 0,
-});
-
-const asBeastTarget = ({ x, y, kind }: Beast) => ({
-  ...{ x, y, radius: beastRadius[kind] ?? PLAYER_RADIUS },
-  flesh: kind !== BeastKind.Runaway,
 });

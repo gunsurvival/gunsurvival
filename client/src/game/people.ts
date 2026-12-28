@@ -4,7 +4,7 @@ export type Person = { id: number; name: string; kills: number; streak: number }
 export type Roster = { entries: Person[]; leader: number };
 
 /** Somebody died. The numbers are those of proto/gunsurvival/v1/game.proto. */
-export type Obituary = { victim: number; killer: number; cause: number; gun: number; dethroned: boolean };
+export type Obituary = { victim: number; killer: number; cause: number; gun: number; dethroned: boolean; what: string };
 
 export const Cause = {
   Bullet: 1,
@@ -18,6 +18,8 @@ export const Cause = {
   Elephant: 9,
   Sky: 10,
   Pod: 11,
+  Creature: 12,
+  Law: 13,
 } as const;
 
 /** Everybody who plays, and the names of those who left: their graves are still there. */

@@ -30,7 +30,7 @@ func (w *World) bugThinks(self ecs.Entity) {
 		b.host = nil
 	}
 	if b.host == nil {
-		prey, distance := w.prey(*at, statsOf(Bug).sight)
+		prey, distance := w.prey(*at, w.stats(Bug).sight)
 		switch {
 		case prey == nil || w.player.Get(prey.entity).bugged > 0:
 			w.wander(self)

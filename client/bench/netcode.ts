@@ -9,6 +9,7 @@ import {
   simulateNetwork,
   webSocket,
 } from "@gunsurvival/netcode/net";
+import { Laws } from "../src/game/laws";
 import { type Controls, type Frame, Match } from "../src/game/match";
 import { MAX_HEALTH, PLAYER_RADIUS, Rules } from "../src/game/rules";
 import { join as joinGame, play } from "../src/net/join";
@@ -66,8 +67,11 @@ async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind:
   const ready = Promise.withResolvers<Match>();
   const connection = await joinGame(
     simulateNetwork(webSocket(url), profile, kind),
-    (room, { mapSeed }) => {
-      const match = new Match(room, new Rules(rulesModule, mapSeed));
+    (room, { mapSeed, tuning, rulebook }) => {
+      const rules = new Rules(rulesModule, mapSeed);
+      const laws = new Laws(rules, tuning);
+      if (rulebook) laws.update(rulebook);
+      const match = new Match(room, rules, laws);
       ready.resolve(match);
       play(room, "");
       return {
@@ -75,6 +79,10 @@ async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind:
         onRoster() {},
         onObituary() {},
         onMischief() {},
+        onRulebook: (book) => laws.update(book),
+        onWords() {},
+        onTalk() {},
+        onPullRequest() {},
       };
     },
     () => {},

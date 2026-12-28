@@ -3,39 +3,50 @@ import type { Point, Predicted } from "./rules";
 // What the server sends, by the names in server/internal/match/fields.go. Flags are 0 or 1.
 // The numbers of guns, items, creatures and so on are the server's: vocabulary.test.ts.
 
-/** Only the player themselves gets this. */
-export type Self = Predicted & {
-  id: number;
-  /** 0 is dead. */
-  health: number;
-  painted: number;
-  crowned: number;
-  hidden: number;
-  /** Ticks until coming back, while dead. */
-  respawn: number;
-  runtime: number;
-  /** Ticks until its power works again. */
-  cooldown: number;
-  /** A bug sits on the screen. */
-  bugged: number;
-  /** Ticks left of sudo. */
-  root: number;
-};
+/** What laws did to somebody. The numbers stand for words: see Laws. */
+export type Custom = { look: number; label: number; tint: number };
 
-export type Player = Point & {
-  id: number;
-  aim: number;
-  health: number;
-  gun: number;
-  protected: number;
-  boxed: number;
-  painted: number;
-  crowned: number;
-  runtime: number;
-  root: number;
-  /** The player whose name it has: not everybody is who they seem. */
-  looks: number;
-};
+/** Only the player themselves gets this. */
+export type Self = Predicted &
+  Custom & {
+    id: number;
+    /** 0 is dead. */
+    health: number;
+    maxHealth: number;
+    painted: number;
+    crowned: number;
+    hidden: number;
+    /** Ticks until coming back, while dead. */
+    respawn: number;
+    runtime: number;
+    /** Ticks until its power works again. */
+    cooldown: number;
+    /** A bug sits on the screen. */
+    bugged: number;
+    /** Ticks left of sudo. */
+    root: number;
+    /** To pay for laws. */
+    points: number;
+  };
+
+export type Player = Point &
+  Custom & {
+    id: number;
+    aim: number;
+    health: number;
+    maxHealth: number;
+    gun: number;
+    protected: number;
+    boxed: number;
+    painted: number;
+    crowned: number;
+    runtime: number;
+    root: number;
+    /** The player whose name it has: not everybody is who they seem. */
+    looks: number;
+    /** Percent. */
+    size: number;
+  };
 
 /** A bullet: where and when it began, never where it is. */
 export type BulletRecord = Point & {
@@ -53,7 +64,9 @@ export type BulletRecord = Point & {
 export type Crate = Point & { id: number };
 export type Grave = Point & { id: number; owner: number; epitaph: number };
 export type Item = Point & { id: number; kind: number /** Which gun or runtime. */; which: number };
-export type Beast = Point & { id: number; kind: number; aim: number; health: number };
+export type Beast = Point & Custom & { id: number; kind: number; aim: number; health: number; size: number };
+/** A circle that some law put on the ground. The color and the label are words. */
+export type Zone = Point & { id: number; radius: number; color: number; label: number };
 export type Sign = Point & { id: number; closed: number /** Percent. */; read: number };
 /** Somebody who used sudo, wherever they are. */
 export type Root = Point & { id: number };
@@ -72,6 +85,7 @@ export type Entities = {
   happening: Happening;
   sign: Sign;
   root: Root;
+  zone: Zone;
 };
 
 export const Gun = {

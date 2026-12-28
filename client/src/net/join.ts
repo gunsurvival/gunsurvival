@@ -1,13 +1,15 @@
-import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
+import { create, fromBinary, type MessageInitShape, toBinary } from "@bufbuild/protobuf";
 import type { Snapshot } from "@gunsurvival/netcode";
 import { type Connection, connect, type OpenTransport } from "@gunsurvival/netcode/net";
 import type { Entities } from "../game/entities";
+import type { PullRequest, Rulebook } from "../game/laws";
 import {
   ClientMessageSchema,
   type Mischief,
   type Obituary,
   type Roster,
   ServerMessageSchema,
+  type Talk,
   type Welcome,
 } from "../gen/gunsurvival/v1/game_pb";
 
@@ -16,6 +18,10 @@ export type Handlers = {
   onRoster(roster: Roster): void;
   onObituary(obituary: Obituary): void;
   onMischief(mischief: Mischief): void;
+  onRulebook(book: Rulebook): void;
+  onWords(words: { [number: number]: string }): void;
+  onTalk(talk: Talk): void;
+  onPullRequest(request: PullRequest): void;
 };
 
 /** Takes a seat to watch from. Rejects if there is no connection. */
@@ -33,6 +39,10 @@ export function join(
         if (payload.case === "roster") handlers?.onRoster(payload.value);
         if (payload.case === "obituary") handlers?.onObituary(payload.value);
         if (payload.case === "mischief") handlers?.onMischief(payload.value);
+        if (payload.case === "rulebook") handlers?.onRulebook(payload.value);
+        if (payload.case === "words") handlers?.onWords(payload.value.words);
+        if (payload.case === "talk") handlers?.onTalk(payload.value);
+        if (payload.case === "pullRequest") handlers?.onPullRequest(payload.value);
       },
       // Snapshots can overtake the welcome.
       onSnapshot: (snapshot) => handlers?.onSnapshot(snapshot),
@@ -43,6 +53,21 @@ export function join(
 
 /** Enters the world. */
 export function play(connection: Connection, name: string) {
-  const message = create(ClientMessageSchema, { payload: { case: "play", value: { name } } });
-  connection.send(toBinary(ClientMessageSchema, message));
+  send(connection, { case: "play", value: { name } });
+}
+
+/** Asks for a new law, in one's own words. */
+export function propose(connection: Connection, text: string) {
+  send(connection, { case: "propose", value: { text } });
+}
+
+/** Takes a law back. */
+export function revert(connection: Connection, law: number) {
+  send(connection, { case: "revert", value: { law } });
+}
+
+function send(connection: Connection, payload: MessageInitShape<typeof ClientMessageSchema>["payload"]) {
+  connection.send(
+    toBinary(ClientMessageSchema, create(ClientMessageSchema, { payload: payload ?? { case: undefined } })),
+  );
 }

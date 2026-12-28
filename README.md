@@ -12,6 +12,8 @@ crates have legs, and the programming languages have gone feral:
 - Kill a language and install its runtime: Go sends out a goroutine that looks like you, Node installs crates, PHP is
   not dead. The crab borrows your gun.
 - Three kills in one life get you the crown. The daemons know where you are.
+- Do not like the rules? Press L, spend 10 points and write new ones, in any language: "my gun shoots chickens",
+  "one of us is a zombie". An overworked maintainer reviews it, and it counts for everybody.
 - About once a minute something happens to everybody. Do not deploy on a Friday.
 
 | Key | |
@@ -21,6 +23,7 @@ crates have legs, and the programming languages have gone feral:
 | E | Take what lies here instead of what you have |
 | F or right click | Use the runtime |
 | T | Regret |
+| L | Change the rules. Click a law to read or revert it |
 
 ## Run it
 
@@ -34,6 +37,25 @@ make bots    # nobody around? In another terminal
 
 `make run` builds everything and serves the game from http://localhost:8787.
 
+### The Maintainer
+
+Laws are written by an agent. The game runs without it, only then nobody can change the rules. It needs Docker
+and an OpenAI-compatible gateway, named in `.env` next to this file:
+
+```sh
+DEN_URL=http://127.0.0.1:8786
+MODEL_BASE_URL=https://gateway.example/v1
+MODEL_API_KEY=...
+MODEL=claude-sonnet-5-6        # optional
+IMAGE_MODEL=gpt-image-2.5      # optional, for pictures that nobody can find
+```
+
+```sh
+make agent                          # starts den, the agent's runtime and sandbox
+make dev                            # reads .env too
+make ask WISH="everybody is a duck" # what the agent makes of a wish, without playing
+```
+
 ## Layout
 
 | Path | What it is |
@@ -43,6 +65,9 @@ make bots    # nobody around? In another terminal
 | `server/internal/rules` | What the server and the client compute alike. The client runs it as WebAssembly |
 | `server/internal/game` | Everything that lives in the forest, without networking or clocks |
 | `server/internal/match` | Plays those rules in a netcode room |
+| `server/internal/law` | What players can change about the rules |
+| `server/internal/{pull,maintainer,trial,pictures}` | How a wish becomes a law |
+| `agent/` | The runtime of the agent that writes them |
 | `client/src/game` | The world as one player sees it |
 | `client/src/{net,input,render,ui,audio}` | Connection, controls, drawing, menu and HUD, sound |
 | `.superdesign/` | The design system, and mock-ups of the interface |

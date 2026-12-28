@@ -176,7 +176,7 @@ func TestARuntimeIsTradedOnRequestAndLostWithTheLife(t *testing.T) {
 	}
 	w.Apply(shooter, Input{Use: true}, 0)
 	w.Step()
-	if w.player.Get(e).runtime != Java || !w.handsOf(shooter).Fast {
+	if w.player.Get(e).runtime != Java || w.handsOf(shooter).Pace <= 100 {
 		t.Fatal("not traded")
 	}
 	if !slices.Contains(w.lootOf(e), runtimeItem(Java)) {
@@ -184,7 +184,7 @@ func TestARuntimeIsTradedOnRequestAndLostWithTheLife(t *testing.T) {
 	}
 	w.hurt(e, 1000, Blame{})
 	run(w, respawnTicks+1)
-	if w.player.Get(e).runtime != NoRuntime || w.handsOf(shooter).Fast {
+	if w.player.Get(e).runtime != NoRuntime || w.handsOf(shooter).Pace > 100 {
 		t.Fatal("the runtime survived")
 	}
 }

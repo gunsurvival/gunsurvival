@@ -11,6 +11,7 @@
 !/LICENSE
 !/Makefile
 !/README.md
+!/agent/
 !/biome.json
 !/bun.lock
 !/client/

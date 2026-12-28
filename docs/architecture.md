@@ -20,10 +20,15 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 
 | Server package | Job | May import |
 | --- | --- | --- |
-| `cmd/gunsurvival` | Flags, wiring, shutdown | `match`, `netcode/ws`, `netcode/wt` |
+| `cmd/gunsurvival` | Flags, wiring, shutdown. With `-trial` it is the child process that plays a law on trial | `match`, `maintainer`, `pictures`, `pull`, `trial`, `netcode/ws`, `netcode/wt` |
 | `cmd/rules` | Exports `rules` to the browser as WebAssembly | `rules` |
-| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `game`, `rules`, `gen`, `netcode` |
-| `internal/game` | The world, as an entity component system | `rules`, Ark, a few pure standard packages |
+| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
+| `internal/game` | The world, as an entity component system | `rules`, `law`, Ark, Starlark, a few pure standard packages |
+| `internal/law` | What a law can say: every setting with its limits, and the book that laws are folded into | `rules`, Starlark |
+| `internal/trial` | Plays a law with bots before it counts | `game`, `law`, `rules` |
+| `internal/pull` | The queue of wishes, from open to merged or closed | The standard library |
+| `internal/maintainer` | The agent that turns a wish into a law. Nothing else talks to [den](https://github.com/den-agent/den) | `game`, `law`, `pictures`, `pull`, `trial`, den |
+| `internal/pictures` | Fetches, finds and draws pictures for laws, and serves them | The standard library, `x/image`, `x/net/html` |
 | `internal/rules` | What both sides must compute alike: the map, walking, guns, the flight of bullets | `math`, `math/rand/v2` |
 
 | Client folder | Job | May import |
@@ -84,13 +89,49 @@ Rules for this package:
 - Chance comes from `World.rng`, so the same seed and inputs give the same world. A test plays it twice.
 - Nothing counts on being alone: two bullets can kill the same thing in one tick.
 
+## Laws
+
+Players spend points to change the rules for everybody. A wish becomes a pull request (`pull`), the agent
+(`maintainer`) writes a law for it, the law is played on trial, and only then does it count.
+
+A law is one file in [Starlark](https://github.com/google/starlark-go), a Python that can reach nothing but what
+it is given. It has two halves:
+
+- **Settings** (`law`): tables of numbers, looks and names for the world, guns, creatures and the screen. All
+  laws in force are folded, oldest first, into one `law.Book`, and the game reads every number from it. No number
+  of the game is a constant that a law cannot reach.
+- **Hooks** (`game/script.go`, `method.go`, `thing.go`): functions such as `on_shoot` or `every` that the game
+  calls, and what they can do to players, creatures and zones. Things that are gone and values out of range are
+  ignored or limited instead of failing, because the author cannot see the world.
+
+What keeps it playable, whatever a wish says:
+
+- Every setting has limits, and so has the sum of all laws: how many there are, creatures, bullets, zones, and
+  steps per call and tick. The limits are in `law/knobs.go` and `game/legislation.go`.
+- `trial` plays a minute with six bots, once without and once with the law, and tells the agent what broke
+  and what became different. It runs in a child process with a memory limit, because Starlark counts steps only.
+- A law that fails three times is thrown out, and goes back to the agent with the error. After two repairs it is
+  gone for good. Anybody can revert a law for points.
+- The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address,
+  and every picture is decoded and written again before anybody gets it.
+
+The reference that the agent reads is made from the same tables that check and run a law (`law.Reference`,
+`game.ScriptReference`), so it cannot be out of date.
+
+The client gets the folded result as a `Rulebook`: the numbers it must predict go straight into the WebAssembly
+rules, the rest are names and looks. It never sees the code of a law.
+
 ## Adding things
+
+**A setting for laws**: a row in `law/knobs.go` with its limits and one line of help, and the code that reads it
+from the book. **Something laws can do**: a row in the tables of `method.go`, `thing.go` or `script.go`. The agent
+knows both from the next start on. Add them to `trial/testdata/everything.star`.
 
 **An entity**
 
 1. `server/internal/game/<name>.go`: its component, a `new…` function that puts the set together, its reactions.
 2. `view.go`: a list in `View`, filled in `See` with what that player may know.
-3. `server/internal/match/fields.go`: a kind with its fields, and a loop in `capture`.
+3. `server/internal/match/fields.go`: a kind with its fields, and a loop in `see`.
 4. `client/src/game/entities.ts`: its type, with the same names. `Match.frame` returns it.
 5. `client/src/render/<name>-view.ts`: an `EntityView`, and an `EntityLayer` for it in `Scene`.
 

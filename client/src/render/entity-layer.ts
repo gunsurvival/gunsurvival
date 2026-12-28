@@ -22,6 +22,12 @@ export class EntityLayer<State extends { id: number | string }, View extends Ent
     for (const view of this.views.values()) visit(view);
   }
 
+  /** Forgets all views, so that the next drawing makes new ones. */
+  clear() {
+    for (const view of this.views.values()) view.root.destroy({ children: true });
+    this.views.clear();
+  }
+
   draw(states: State[], elapsed: number) {
     const present = new Set(states.map((state) => state.id));
     for (const [id, view] of this.views) {

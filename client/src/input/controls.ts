@@ -27,7 +27,7 @@ export function trackControls(surface: HTMLElement): Controls {
   let scrolledAt = 0;
 
   window.addEventListener("keydown", (e) => {
-    if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isWriting(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     const direction = directions.get(e.code);
     if (direction) held.set(e.code, direction);
     if (direction || e.code === "Space") e.preventDefault(); // neither scrolls nor clicks
@@ -88,6 +88,33 @@ export function trackControls(surface: HTMLElement): Controls {
       clicked = false;
       pressed.clear();
       return input;
+    },
+  };
+}
+
+function isWriting(target: EventTarget | null) {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+}
+
+/** The same controls, for a screen on which the world is turned: up stays up. */
+export function turned(controls: Controls, toWorld: (angle: number) => number): Controls {
+  return {
+    get aim() {
+      return toWorld(controls.aim);
+    },
+    read(slot) {
+      const input = controls.read(slot);
+      const length = Math.hypot(input.moveX, input.moveY);
+      if (length === 0) return { ...input, aim: toWorld(input.aim) };
+      const angle = toWorld(Math.atan2(input.moveY, input.moveX));
+      // Straight stays exactly straight, as long as the screen is.
+      const snap = (value: number) => (Math.abs(value) < 1e-9 ? 0 : value);
+      return {
+        ...input,
+        aim: toWorld(input.aim),
+        moveX: snap(Math.cos(angle)),
+        moveY: snap(Math.sin(angle)),
+      };
     },
   };
 }

@@ -9,10 +9,15 @@ const BEYOND = 900;
 const HEDGE = { apart: 105, rows: 4, size: 230 };
 
 /** The forest floor, and the thick forest around it that nobody gets through. */
-export function createGround(size: number, { litter, bush }: Textures): Container {
+export function createGround(
+  size: number,
+  { litter, bush }: Textures,
+): { root: Container; paint(color?: number): void } {
   const ground = new Container();
-  const floor = new Graphics().rect(-BEYOND, -BEYOND, size + 2 * BEYOND, size + 2 * BEYOND).fill(0x0b1a0f);
-  floor.rect(0, 0, size, size).fill(0x1d3b2f);
+  ground.addChild(new Graphics().rect(-BEYOND, -BEYOND, size + 2 * BEYOND, size + 2 * BEYOND).fill(0x0b1a0f));
+  const plain = new Graphics().rect(0, 0, size, size).fill(0xffffff);
+  ground.addChild(plain);
+  const floor = new Graphics();
 
   // All of this only shows movement on the plain ground, so each client may place its own.
   for (let i = 0; i < PATCHES; i++) {
@@ -60,7 +65,12 @@ export function createGround(size: number, { litter, bush }: Textures): Containe
       }
     }
   }
-  return ground;
+  const paint = (color = 0x1d3b2f) => {
+    plain.tint = color;
+    floor.alpha = color === 0x1d3b2f ? 1 : 0.3;
+  };
+  paint();
+  return { root: ground, paint };
 }
 
 function clamp(value: number, size: number) {
