@@ -2,6 +2,7 @@
 icon = "💣"
 name = "Hot potato"
 text = "Whoever has the bomb runs faster and passes it on by touch. After 15 seconds it goes off."
+clauses = ["Touch somebody to pass it on.", "Whoever stands close when it goes off dies too."]
 
 def pass_to(p):
     old = state.get("holder")
@@ -10,7 +11,7 @@ def pass_to(p):
         old.pace = 1
     state["holder"] = p
     state["safe_until"] = seconds() + 1
-    p.label = "💣"
+    p.label = "BOMB"
     p.pace = 1.3
     p.say("Not mine!")
 
@@ -35,7 +36,7 @@ def on_tick():
     if not p:
         return
     left = state["boom_at"] - seconds()
-    p.label = "💣 %d" % max(0, left)
+    p.label = "BOMB %d" % max(0, left)
     if left <= 0:
         explode(p.x, p.y, radius=250, damage=80)
         state["holder"] = None

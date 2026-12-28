@@ -34,10 +34,9 @@ type World struct {
 	lastID uint32  // of a Thing
 	seats  []*Seat // ordered by player, so iteration is deterministic
 	leader PlayerID
-	// nextGift is the tick of the next points for a new player; those before it are still to be had.
-	nextGift int
-	queue    []func()
-	news     []News
+	queue  []func()
+	news   []News
+	halted int // ticks left, see Halt
 
 	rosterChanged bool
 	schedule      schedule
@@ -52,7 +51,7 @@ func NewWorld(seed uint32) *World {
 		Map: rules.NewMap(seed), Seed: seed,
 		ecs:  entities,
 		rng:  rand.New(rand.NewPCG(uint64(seed), 1)), //nolint:gosec // nothing secret comes from it
-		tick: 1, nextGift: -mostGifts * giftEvery,
+		tick: 1,
 	}
 	w.base = BaseBook()
 	w.book = w.base
@@ -63,6 +62,11 @@ func NewWorld(seed uint32) *World {
 
 // Step advances everything but the players' own actions by one tick.
 func (w *World) Step() {
+	if w.halted > 0 {
+		w.stayHalted()
+		w.tick++
+		return
+	}
 	for _, system := range []func(){
 		w.think,
 		w.runLaws,
@@ -80,6 +84,26 @@ func (w *World) Step() {
 	}
 	w.layOutCrates()
 	w.tick++
+}
+
+// Halt stops the whole world for a while, or ends that with 0 ticks. No runtime helps. What flies is gone,
+// or it would hit somebody who could not get out of the way.
+func (w *World) Halt(ticks int) {
+	w.halted = ticks
+	if w.schedule.at > 0 && ticks > 0 {
+		w.schedule.at += uint32(ticks) //nolint:gosec // small
+	}
+	for q := w.bullets.Query(); q.Next(); {
+		w.remove(q.Entity())
+	}
+	w.flush()
+	w.freeze()
+}
+
+func (w *World) stayHalted() {
+	w.halted--
+	w.freeze() // also those who came in the meantime, and in the end nobody
+	w.remember()
 }
 
 // later runs f as soon as no query is running.

@@ -1,11 +1,11 @@
-import { pictureOf } from "../assets/looks";
-import { type Laws, type PullRequest, PullRequestState } from "../game/laws";
+import { type Law, type Laws, type PullRequest, PullRequestState } from "../game/laws";
 import type { Frame } from "../game/match";
 import type { Obituary, People } from "../game/people";
 import type { Rules } from "../game/rules";
 import { Banner } from "./banner";
 import { Board } from "./board";
 import { Death } from "./death";
+import { Decree } from "./decree";
 import { el, setHidden } from "./dom";
 import { Feed } from "./feed";
 import { GunSlots } from "./gun-slots";
@@ -43,6 +43,9 @@ export class Ui {
   private readonly guns: GunSlots;
   private readonly runtime = new RuntimeSlot();
   private readonly banner = new Banner();
+  private readonly decree = new Decree();
+  private readonly lawCost: number;
+  private lawsBefore: Law[] = [];
   private readonly prompt: Prompt;
   private readonly death = new Death();
   private readonly hud: HTMLElement;
@@ -51,6 +54,7 @@ export class Ui {
     const { selfId, people, rules, laws, sound, onPlay } = options;
     this.selfId = selfId;
     this.laws = laws;
+    this.lawCost = options.lawCost;
     this.prompt = new Prompt(laws);
     this.desk = new LawDesk(options);
     this.people = people;
@@ -82,10 +86,12 @@ export class Ui {
       this.death.root,
       this.banner.root,
       this.desk.dialog,
+      this.decree.root,
       this.menu.root,
     );
     this.showPeople();
     this.desk.showLaws();
+    this.lawsBefore = laws.list;
   }
 
   /**
@@ -132,9 +138,12 @@ export class Ui {
   /** How it goes with somebody's wish for a law. */
   follow(request: PullRequest) {
     this.desk.follow(request);
-    if (request.state !== PullRequestState.Merged) return;
-    const icon = this.laws.list.find(({ name }) => name === request.law)?.icon;
-    this.banner.show({ title: request.law, text: "" }, icon && pictureOf(icon));
+    const law = this.laws.list.find(({ name }) => name === request.law);
+    if (request.state === PullRequestState.Enacting) this.decree.open();
+    else if (request.state === PullRequestState.Merged && law) {
+      this.decree.write({ law, before: this.lawsBefore, after: this.laws.list, cost: this.lawCost });
+    } else if (request.state === PullRequestState.Closed) this.decree.end();
+    this.lawsBefore = this.laws.list;
   }
 
   /** What some law wants everybody to know. */

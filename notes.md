@@ -72,13 +72,13 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **sudo:** 7 giây không ai làm gì được mình, và cả map thấy mình ở đâu.
 - **Dark mode** và **garbage collection** (cả map đứng hình 2,5 giây, trừ ai cài Rust) là hai sự cố mới.
 - **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
-- **Luật do người chơi viết** (lấy ý từ Culling Game): 10 điểm đổi một luật, bấm L. Agent "Maintainer" viết luật, cho bot chơi thử một phút, tự sửa rồi mới merge.
-  - Điểm: vào game có 10 (cả server có 16 suất, mỗi phút thêm một, để khỏi ai vào ra lấy điểm), giết người +5, giết quái +1. Tối đa 4 luật cùng lúc, mỗi luật sống 5 phút, luật cũ nhất bị thay.
-  - Luật đổi được mọi con số, hình, tên, màn hình, và chạy được code: súng bắn ra gà, zombie lây, vịt khổng lồ, `alert(10)`.
-  - Agent tải ảnh từ link, hoặc tìm ảnh tự do trên mạng. Tự vẽ ảnh thì cần proxy có quyền dùng model ảnh.
-  - Giao diện chỉ hiện tên luật, bấm vào mới giải thích. Không có nút gỡ luật: luật tự hết hạn, bực thì ra luật khác đè lên.
-  - Emoji hay dùng được vẽ riêng cho hợp game (58 hình, nét mực dày). Emoji khác vẫn chạy, được viền mực thêm.
-  - Ba gợi ý bấm một cái là gửi, mỗi người một kiểu (nhắc tên mình, tên người vừa giết mình), 15 giây đổi một lần. Agent góp gợi ý dựa trên luật vừa ra.
+- **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người 5 điểm, giết quái 1 điểm, vào game bắt đầu từ 0. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
+  - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
+  - Agent "Maintainer" đóng vai quản trò: nghĩ ý chính, tự vẽ hình (SVG, đúng nét mực của game), viết luật, cho bot chơi thử rồi chỉnh. Điều ước mơ hồ ("làm như Minecraft") thì nó tự chọn phần cốt lõi rồi làm cho kỹ.
+  - Luật ra thì cả thế giới đứng hình 12 giây: mất màu, mực khép lại, hiện số luật, tên, nội dung, ai ước, đóng dấu "In force". Luật cũ hiện phía trên, luật bị thay thì gạch đi.
+  - Tối đa 3 luật cùng lúc, mỗi luật 20 phút. Không có nút gỡ. Ước để sửa luật của chính mình thì thay luật cũ, không chồng thêm.
+  - Giao diện ghi số luật thay cho emoji. Emoji hay dùng trong thế giới được vẽ riêng (59 hình), emoji khác được viền mực.
+  - Để thử cho nhanh: chạy server với `-points 300`.
 
 ### Chưa làm, đang gợi ý
 

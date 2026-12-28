@@ -25,6 +25,8 @@ require (
 	github.com/quic-go/quic-go v0.67.0 // indirect
 	github.com/quic-go/webtransport-go v0.14.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
+	github.com/srwiley/oksvg v0.1.0 // indirect
+	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel v1.47.0 // indirect
 	go.opentelemetry.io/otel/log v1.47.0 // indirect

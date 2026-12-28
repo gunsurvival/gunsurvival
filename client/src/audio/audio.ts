@@ -54,6 +54,11 @@ export class Audio {
     this.at(sounds.alarm, { x: 0, y: 0 }, { x: 0, y: 0 });
   }
 
+  /** Everything stops for a new law. */
+  decree() {
+    this.at(sounds.decree, { x: 0, y: 0 }, { x: 0, y: 0 });
+  }
+
   /** For whoever did it. */
   kill() {
     this.at(sounds.kill, { x: 0, y: 0 }, { x: 0, y: 0 });

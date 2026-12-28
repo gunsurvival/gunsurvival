@@ -80,7 +80,7 @@ func (w *World) mischief() {
 	if s.stopped > 0 {
 		s.stopped--
 		if s.stopped == 0 {
-			w.freeze(false)
+			w.freeze()
 		}
 	}
 	playing := w.someoneAlive() != nil
@@ -107,11 +107,13 @@ func (w *World) TakeWarnings() []Warning {
 	return warnings
 }
 
-// freeze stops everybody, or lets them go. Rust has no garbage collector to wait for.
-func (w *World) freeze(stop bool) {
+// freeze stops everybody who has to stand still by now, and lets the others go. Rust has no
+// garbage collector to wait for.
+func (w *World) freeze() {
 	for _, s := range w.seats {
 		if w.alive(s) {
-			w.hands.Get(s.entity).Frozen = stop && w.player.Get(s.entity).runtime != Rust || w.player.Get(s.entity).frozen > 0
+			p := w.player.Get(s.entity)
+			w.hands.Get(s.entity).Frozen = w.halted > 0 || w.schedule.stopped > 0 && p.runtime != Rust || p.frozen > 0
 		}
 	}
 }
@@ -143,7 +145,7 @@ func (w *World) start(m Mischief) {
 		w.schedule.dark = darkTicks
 	case StopTheWorld:
 		w.schedule.stopped = stopTicks
-		w.freeze(true)
+		w.freeze()
 	case NoMischief, mischiefs, Sudo:
 	default:
 	}

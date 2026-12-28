@@ -15,6 +15,8 @@ export type Law = {
   author: string;
   authorId: number;
   secondsLeft: number;
+  /** The details, if there are any. */
+  clauses: string[];
 };
 export type GunLook = { kind: number; name: string; held: string; bullet: string };
 export type CreatureLook = { kind: number; name: string; look: string; radius: number; turns: boolean };
@@ -35,7 +37,7 @@ export type Rulebook = {
   bare: boolean;
 };
 
-export const PullRequestState = { Open: 1, Reviewing: 2, Merged: 3, Closed: 4, Reverted: 5 } as const;
+export const PullRequestState = { Open: 1, Reviewing: 2, Merged: 3, Closed: 4, Reverted: 5, Enacting: 6 } as const;
 
 /** A wish of a player, on its way to become a law. */
 export type PullRequest = {
@@ -47,7 +49,7 @@ export type PullRequest = {
   comment: string;
   law: string;
   /** What others could wish for next. */
-  ideas: { icon: string; text: string }[];
+  ideas: string[];
 };
 
 const PLAIN: Screen = { turn: 0, flip: false, zoom: 1, filter: "none", color: "", wobble: 0 };

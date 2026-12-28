@@ -20,6 +20,9 @@ const (
 	maxSource = 32 << 10
 	maxName   = 18
 	maxText   = 160
+	maxClause = 90
+	// More than that nobody reads while the world waits.
+	mostClauses = 4
 	// A file only defines things, which takes few steps.
 	maxLoadSteps = 200_000
 	mostOfAKind  = 12 // guns or creatures in one law
@@ -33,7 +36,9 @@ type Law struct {
 	Icon   string // a look that stands for it
 	Name   string
 	Text   string // what it does, for players
-	Hooks  map[string]*starlark.Function
+	// Clauses are the details, if there are any.
+	Clauses []string
+	Hooks   map[string]*starlark.Function
 
 	world     map[string]float64
 	start     []string
@@ -92,6 +97,9 @@ func Parse(source string, functions starlark.StringDict, base *Book) (*Law, erro
 	l.Icon = r.look(orNone(globals["icon"]), "icon")
 	l.Name = r.words(globals["name"], "name", maxName)
 	l.Text = r.words(globals["text"], "text", maxText)
+	if v := globals["clauses"]; v != nil {
+		l.Clauses = r.clauses(v)
+	}
 	r.settings(l, globals)
 	for name, value := range globals {
 		if f, ok := value.(*starlark.Function); ok && strings.HasPrefix(name, "on_") {
@@ -155,6 +163,17 @@ func (r *reader) words(v starlark.Value, what string, most int) string {
 		r.wrongf("%s: %d characters, at most %d", what, n, most)
 	}
 	return CleanText(s, most)
+}
+
+func (r *reader) clauses(v starlark.Value) []string {
+	all := r.list(v, "clauses")
+	if len(all) > mostClauses {
+		r.wrongf("clauses: %d, at most %d", len(all), mostClauses)
+	}
+	for i, clause := range all {
+		all[i] = r.words(starlark.String(clause), "clauses", maxClause)
+	}
+	return all
 }
 
 // CleanText leaves one line of printable text.

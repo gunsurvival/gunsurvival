@@ -16,6 +16,10 @@ type fetchInput struct {
 	KeepBackground bool   `json:"keep_background,omitempty" jsonschema:"a plain background becomes transparent, unless this is true"`
 }
 
+type svgInput struct {
+	File client.File `json:"file" jsonschema:"an SVG that you wrote, such as /workspace/thing.svg"`
+}
+
 type drawInput struct {
 	Prompt string `json:"prompt" jsonschema:"what to draw. Say that it is seen from above and points to the right if it is a gun, and that the background is transparent"`
 }
@@ -37,6 +41,14 @@ type pictureOutput struct {
 func (v *review) pictureTools() *client.Source {
 	store := v.maintainer.config.Pictures
 	return client.NewSource("pictures",
+		v.pictureTool(client.NewTool("svg", "Turn an SVG file into a picture. It comes back as a file to look at.", func(ctx context.Context, in svgInput) (pictureOutput, error) {
+			v.progress("Drawing")
+			source, err := read(ctx, in.File)
+			if err != nil {
+				return pictureOutput{}, err
+			}
+			return found(store.Render(source))
+		})),
 		v.pictureTool(client.NewTool("fetch", "Get a picture from an address. It comes back as a file to look at.", func(ctx context.Context, in fetchInput) (pictureOutput, error) {
 			v.progress("Downloading a picture")
 			return found(store.Fetch(ctx, in.URL, !in.KeepBackground))

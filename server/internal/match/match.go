@@ -21,29 +21,44 @@ type match struct {
 	host  netcode.Host
 	world *game.World
 	desk  *pull.Desk
+	// lawCost is what a law costs, in points.
+	lawCost, points int
+	// enact puts the next law in force, in so many ticks.
+	enact   func()
+	enactIn int
 	// requests are those that each law came from.
 	requests map[uint32]*pull.Request
 	numbers  []float64 // of the tuning without any law
 }
 
+// Config is what a room is like.
+type Config struct {
+	Seed uint32
+	// Maintainer writes the laws that players ask for. nil if nobody does.
+	Maintainer pull.Maintainer
+	// LawCost is what they pay for one, in points.
+	LawCost int
+	// Points are what everybody begins with. To try laws out: they cost real money.
+	Points int
+}
+
 // NewRoom makes a room with a new world.
-//
-// @param m writes the laws that players ask for. nil if nobody does.
-func NewRoom(seed uint32, m pull.Maintainer) *netcode.Room {
-	world := game.NewWorld(seed)
+func NewRoom(c Config) *netcode.Room {
+	world := game.NewWorld(c.Seed)
 	return netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
-		return newMatch(host, world, m)
+		return newMatch(host, world, c)
 	})
 }
 
-func newMatch(host netcode.Host, world *game.World, maintainer pull.Maintainer) *match {
-	m := &match{host: host, world: world, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers()}
-	m.desk = pull.NewDesk(maintainer, m, host.Do)
+func newMatch(host netcode.Host, world *game.World, c Config) *match {
+	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers()}
+	m.desk = pull.NewDesk(c.Maintainer, m, host.Do)
 	return m
 }
 
 func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
 	m.world.Join(game.PlayerID(p))
+	m.world.Pay(game.PlayerID(p), m.points)
 	return m.welcome(p)
 }
 
@@ -63,7 +78,7 @@ func (m *match) Return(p netcode.PlayerID) ([]byte, error) {
 func (m *match) welcome(p netcode.PlayerID) ([]byte, error) {
 	welcome := &pb.Welcome{MapSeed: m.world.Seed, Tuning: m.numbers, Rulebook: m.rulebook(), Words: wordsOf(m.world.Words()), Plays: m.world.NameOf(game.PlayerID(p)) != ""}
 	if m.desk.Staffed() {
-		welcome.LawCost = lawCost
+		welcome.LawCost = uint32(m.lawCost) //nolint:gosec // small
 	}
 	data, err := proto.Marshal(&pb.ServerMessage{Payload: &pb.ServerMessage_Welcome{Welcome: welcome}})
 	if err != nil {
@@ -93,6 +108,12 @@ func (m *match) Apply(p netcode.PlayerID, in []float64, behind int) {
 }
 
 func (m *match) Step() {
+	if m.enactIn > 0 {
+		m.enactIn--
+		if m.enactIn == 0 {
+			m.enact()
+		}
+	}
 	m.world.Step()
 	news, rosterChanged := m.world.TakeNews()
 	for _, n := range news {

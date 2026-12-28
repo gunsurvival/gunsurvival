@@ -1,0 +1,90 @@
+import { pictureOf } from "../assets/looks";
+import type { Law } from "../game/laws";
+import { el } from "./dom";
+
+const TEETH = 22;
+const PART_MS = 600;
+const HALTED_MS = 12_000; // ceremony in server/internal/match/laws.go
+
+export type Change = {
+  law: Law;
+  /** What was in force until now. */
+  before: Law[];
+  after: Law[];
+  cost: number;
+};
+
+/**
+ * A new law. The server halts the world for it, and two slabs of ink close over the screen.
+ * Only then the server changes the world, and the law is written on the ink, under those that
+ * are in force already. The timing is in ui.css, and that of the sound in audio/sounds.ts.
+ */
+export class Decree {
+  readonly root = el("div", { role: "status" });
+  private scene: HTMLElement | undefined;
+  private timers: number[] = [];
+
+  /** The world has stopped. */
+  open() {
+    this.end();
+    this.scene = el("div.decree", {}, slab("up"), slab("down"));
+    this.root.replaceChildren(this.scene);
+    this.timers = [
+      window.setTimeout(() => this.scene?.classList.add("over"), HALTED_MS - PART_MS),
+      window.setTimeout(() => this.end(), HALTED_MS),
+    ];
+  }
+
+  /** The law is in force. Without open before, it is only a repaired one. */
+  write({ law, before, after, cost }: Change) {
+    const others = before.filter(({ id }) => id !== law.id);
+    this.scene?.append(
+      el(
+        "article.rules",
+        {},
+        el(
+          "ol.old-rules",
+          {},
+          ...others.map(({ id, name }) =>
+            el(
+              after.some((other) => other.id === id) ? "li" : "li.repealed",
+              {},
+              el("b.rule-id", {}, String(id)),
+              name,
+            ),
+          ),
+        ),
+        el("b.number", {}, String(law.id)),
+        el(
+          "div.rule",
+          {},
+          el("p.kicker", {}, "A rule has been added"),
+          el("h2", {}, law.name),
+          el("p.text", {}, law.text),
+          el("ol.clauses", {}, ...law.clauses.map((clause) => el("li", {}, clause))),
+          el("p.signed", {}, "Wished for by ", el("b", {}, law.author), `, who paid ${cost} points`),
+        ),
+        el("div.emblem", {}, el("img", { src: pictureOf(law.icon), alt: "" }), el("span.stamp", {}, "In force")),
+      ),
+    );
+  }
+
+  /** At once, also if nothing came of the law. */
+  end() {
+    for (const timer of this.timers) clearTimeout(timer);
+    this.scene?.remove();
+    this.scene = undefined;
+  }
+}
+
+/** Torn where it meets the other one, like the edge of the forest. */
+function slab(side: "up" | "down"): HTMLElement {
+  const teeth = Array.from({ length: TEETH + 1 }, (_, i) => {
+    const depth = 100 - (i % 2) * 5 - Math.random() * 3;
+    return `${(i / TEETH) * 100}% ${side === "up" ? depth : 100 - depth}%`;
+  });
+  const far = side === "up" ? "0%" : "100%";
+  const slab = el(`i.slab.${side}`);
+  slab.style.clipPath = `polygon(0% ${far}, ${teeth.join(", ")}, 100% ${far})`;
+  return slab;
+}

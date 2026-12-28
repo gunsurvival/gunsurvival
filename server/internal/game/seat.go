@@ -36,13 +36,8 @@ type kept struct {
 	runtime Runtime
 }
 
+// As in the Culling Game: a law is worth a hundred of them.
 const (
-	pointsAtFirst = 10
-	// Whoever leaves and comes back as somebody new gets those again, and each law costs
-	// real money. So only so many can get them at once, and one more each minute.
-	mostGifts = 16
-	giftEvery = 60 * rules.TickRate
-
 	pointsForPlayer   = 5
 	pointsForCreature = 1
 	mostPoints        = 999
@@ -71,12 +66,7 @@ func (w *World) TakeNews() (news []News, rosterChanged bool) {
 // Join gives somebody a seat to watch from.
 func (w *World) Join(id PlayerID) {
 	if i, taken := w.find(id); !taken {
-		s := &Seat{ID: id}
-		if w.nextGift = max(w.nextGift, int(w.tick)-mostGifts*giftEvery); w.nextGift < int(w.tick) {
-			w.nextGift += giftEvery
-			s.Points = pointsAtFirst
-		}
-		w.seats = slices.Insert(w.seats, i, s)
+		w.seats = slices.Insert(w.seats, i, &Seat{ID: id})
 		w.rosterChanged = true
 	}
 }

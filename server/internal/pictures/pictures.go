@@ -195,9 +195,14 @@ func (s *Store) keep(data []byte, cutout bool) (Picture, error) {
 	if cutout {
 		cutOut(small)
 	}
-	small = scaled(small, filled(small), side)
+	return s.store(small)
+}
+
+// store keeps what is not empty of a picture.
+func (s *Store) store(m *image.NRGBA) (Picture, error) {
+	small := scaled(m, filled(m), side)
 	var to bytes.Buffer
-	if err = png.Encode(&to, small); err != nil {
+	if err := png.Encode(&to, small); err != nil {
 		return Picture{}, fmt.Errorf("write it: %w", err)
 	}
 	sum := sha256.Sum256(to.Bytes())

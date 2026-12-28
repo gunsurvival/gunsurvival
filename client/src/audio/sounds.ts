@@ -169,3 +169,28 @@ export const loaded: Layer[] = [
   { hiss: "bandpass", from: 1500, to: 2700, ms: 60, gain: 0.3 },
   { hiss: "bandpass", from: 3000, to: 2300, ms: 40, gain: 0.3, at: 75 },
 ];
+
+/** The scene of a new law, in time with .decree in ui/ui.css. */
+export const decree: Layer[] = [
+  // The world runs down.
+  { wave: "sawtooth", from: 320, to: 30, ms: 480, gain: 0.16 },
+  // The slabs meet.
+  { hiss: "lowpass", from: 1800, to: 50, ms: 900, gain: 0.9, at: 760 },
+  { wave: "sine", from: 90, to: 26, ms: 1200, gain: 0.95, at: 760 },
+  // The number.
+  { hiss: "lowpass", from: 2400, to: 90, ms: 380, gain: 0.55, at: 1500 },
+  { wave: "triangle", from: 150, to: 48, ms: 420, gain: 0.6, at: 1500 },
+  ...chalk(1850, 500),
+  ...chalk(2500, 900),
+  // The stamp.
+  { hiss: "bandpass", from: 1500, to: 240, ms: 160, gain: 0.8, at: 7150 },
+  { wave: "sine", from: 170, to: 40, ms: 420, gain: 0.8, at: 7150 },
+];
+
+/** Something writes. */
+function chalk(at: number, ms: number): Layer[] {
+  return Array.from({ length: Math.round(ms / 70) }, (_, i) => ({
+    ...{ hiss: "highpass" as const, from: 3000 + 900 * (i % 3), to: 2400, ms: 45, gain: 0.05 },
+    at: at + i * 70,
+  }));
+}

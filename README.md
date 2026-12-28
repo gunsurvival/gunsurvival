@@ -12,7 +12,7 @@ crates have legs, and the programming languages have gone feral:
 - Kill a language and install its runtime: Go sends out a goroutine that looks like you, Node installs crates, PHP is
   not dead. The crab borrows your gun.
 - Three kills in one life get you the crown. The daemons know where you are.
-- Do not like the rules? Press L, spend 10 points and write new ones, in any language: "my gun shoots chickens",
+- Do not like the rules? Press L, spend a hundred points and make a wish, in any language: "my gun shoots chickens",
   "one of us is a zombie". An overworked maintainer reviews it, and it counts for everybody.
 - About once a minute something happens to everybody. Do not deploy on a Friday.
 
@@ -23,7 +23,7 @@ crates have legs, and the programming languages have gone feral:
 | E | Take what lies here instead of what you have |
 | F or right click | Use the runtime |
 | T | Regret |
-| L | Change the rules. Click an idea or write your own. Click a law to read it |
+| L | Make a wish, for 100 points: 5 for a player, 1 for a creature |
 
 ## Run it
 
@@ -46,7 +46,7 @@ and an OpenAI-compatible gateway, named in `.env` next to this file:
 DEN_URL=http://127.0.0.1:8786
 MODEL_BASE_URL=https://gateway.example/v1
 MODEL_API_KEY=...
-MODEL=claude-sonnet-5-6        # optional
+MODEL=claude-opus-5-6          # optional, the stronger the better the laws
 IMAGE_MODEL=gpt-image-2.5      # optional, for pictures that nobody can find
 ```
 

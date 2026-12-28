@@ -1,4 +1,3 @@
-import { pictureOf } from "../assets/looks";
 import type { Self } from "../game/entities";
 import { type Law, type Laws, type PullRequest, PullRequestState } from "../game/laws";
 import type { People } from "../game/people";
@@ -6,9 +5,11 @@ import { el, setClass, setHidden, setText } from "./dom";
 import { Ideas } from "./ideas";
 
 const MAX_WISH = 300; // maxWish in server/internal/match/laws.go
+const FEWEST_LETTERS = 3;
 const RECENT_MS = 9000;
-const LAW_SECONDS = 300; // lawLasts in server/internal/game/legislation.go
-const STALE_MS = 15_000;
+const LAW_SECONDS = 1200; // lawLasts in server/internal/game/legislation.go
+const STALE_MS = 20_000;
+const SIGN_MS = 1100; // as long as the ink takes in ui.css
 
 export type LawDeskOptions = {
   selfId: number;
@@ -21,8 +22,9 @@ export type LawDeskOptions = {
 
 /**
  * Where players change the rules: a button in the HUD, a dialog to write a wish, the laws in
- * force, and how it goes with everybody's wishes. Laws and wishes are one line each: who
- * wants to know more clicks it.
+ * force by their numbers, and how it goes with everybody's wishes. A wish costs a fortune, so
+ * nothing here is sent by a single click: suggestions only fill the box, and whoever is sure
+ * keeps the button down until it is signed.
  */
 export class LawDesk {
   private readonly points = el("strong.points");
@@ -31,7 +33,7 @@ export class LawDesk {
     "button.new-law",
     { type: "button" },
     el("kbd.key", {}, "L"),
-    el("span", {}, "New law"),
+    el("span", {}, "Make a wish"),
     this.points,
   );
   /** What is in force, always on screen. */
@@ -39,42 +41,41 @@ export class LawDesk {
   /** What the maintainer works on. */
   readonly progress = el("ol.pulls", { role: "log" });
   private readonly wish = el("textarea", {
-    ...{ "aria-label": "Your law", maxlength: String(MAX_WISH), rows: "2", spellcheck: "false" },
-    placeholder: "Or write your own. Any language, any nonsense",
+    ...{ "aria-label": "Your wish", maxlength: String(MAX_WISH), rows: "4", spellcheck: "false" },
+    placeholder: "What should be different from now on, for everybody?",
   });
-  private readonly submit = el("button.button", { type: "submit" }, el("span", {}, "Open PR"));
+  private readonly submit = el("button.button.sign", { type: "button" }, el("i.ink"), el("span", {}, "Hold to sign"));
   private readonly hint = el("p.hint");
   readonly dialog: HTMLElement;
-  private readonly pulls = new Map<number, Fold>();
+  private readonly pulls = new Map<number, HTMLElement>();
   private readonly cards = new Map<number, HTMLElement>();
   private readonly chips = el("ul.ideas");
   private readonly ideas: Ideas;
   private refreshing = 0;
+  private signing = 0;
   private self: Self | undefined;
 
   constructor(private readonly options: LawDeskOptions) {
     this.ideas = new Ideas(options.selfId, options.people, options.laws);
-    const form = el("form", {}, this.wish, el("div.send", {}, this.hint, this.submit));
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      this.propose();
-    });
     this.dialog = el(
       "section.panel.law-dialog",
-      { hidden: true, role: "dialog", "aria-label": "Change the rules" },
-      el("h2", {}, "Change the rules"),
+      { hidden: true, role: "dialog", "aria-label": "Make a wish" },
+      el("h2", {}, "One wish"),
+      this.wish,
+      el("div.send", {}, this.hint, this.submit),
       this.chips,
-      form,
     );
+    this.submit.addEventListener("pointerdown", () => this.sign());
+    for (const event of ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"]) {
+      this.submit.addEventListener(event, () => this.hesitate());
+    }
+    this.submit.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") e.preventDefault();
+      if ((e.key === "Enter" || e.key === " ") && !e.repeat) this.sign();
+    });
     this.button.addEventListener("click", () => this.toggle());
     setHidden(this.button, options.lawCost === 0);
-    this.wish.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.close();
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        this.propose();
-      }
-    });
+    this.wish.addEventListener("input", () => this.explain());
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || !this.self) return;
       if (e.code === "Escape") this.close();
@@ -114,26 +115,32 @@ export class LawDesk {
     const mine = authorId === this.options.selfId;
     if (state === PullRequestState.Merged) this.ideas.learn(ideas);
     // The card of the law says the rest. Why not is only worth knowing for whoever asked.
-    if (state === PullRequestState.Merged || (state === PullRequestState.Closed && !mine)) {
-      this.pulls.get(id)?.root.remove();
+    const enacted = state === PullRequestState.Merged || state === PullRequestState.Enacting;
+    if (enacted || (state === PullRequestState.Closed && !mine)) {
+      this.pulls.get(id)?.remove();
       this.pulls.delete(id);
       return;
     }
-    let pull = this.pulls.get(id);
-    if (!pull) {
-      pull = new Fold();
-      this.pulls.set(id, pull);
-      this.progress.append(pull.root);
+    let card = this.pulls.get(id);
+    if (!card) {
+      card = el("li");
+      this.pulls.set(id, card);
+      this.progress.append(card);
     }
-    const badge = badges[state] ?? "";
-    pull.root.className = `panel ${badge}`;
-    pull.title.replaceChildren(el("i.badge", {}, badge), text);
-    pull.more.replaceChildren(`${author}: ${text}`, el("p.about", {}, comment));
-    if (state === PullRequestState.Closed) pull.details.open = true;
-    if (state === PullRequestState.Closed || state === PullRequestState.Reverted) {
-      const { root } = pull;
+    const over = state === PullRequestState.Closed || state === PullRequestState.Reverted;
+    card.className = over ? "panel refused" : "panel";
+    card.replaceChildren(
+      el("p.wish", {}, `${author}: ${text}`),
+      el(
+        "p.stage",
+        {},
+        comment || (state === PullRequestState.Open ? "Waits for its turn" : "The Maintainer reads it twice"),
+      ),
+    );
+    if (over) {
+      const refused = card;
       this.pulls.delete(id);
-      setTimeout(() => root.remove(), RECENT_MS);
+      setTimeout(() => refused.remove(), RECENT_MS);
     }
   }
 
@@ -145,19 +152,32 @@ export class LawDesk {
   private suggest() {
     const { self } = this;
     this.chips.replaceChildren(
-      ...this.ideas.some(self ? (self.slot ? self.gun1 : self.gun0) : 0).map(({ icon, text }) => {
-        const chip = el("button.idea", { type: "button" }, el("img.icon", { src: pictureOf(icon), alt: "" }), text);
-        chip.addEventListener("click", () => this.propose(text));
+      ...this.ideas.some(self ? (self.slot ? self.gun1 : self.gun0) : 0).map((text) => {
+        const chip = el("button.idea", { type: "button" }, text);
+        chip.addEventListener("click", () => {
+          this.wish.value = text;
+          this.wish.focus();
+          this.explain();
+        });
         return el("li", {}, chip);
       }),
     );
   }
 
-  private propose(text = this.wish.value.trim()) {
-    if (text.length < 3 || this.missing() > 0) return;
-    this.options.onPropose(text);
-    this.wish.value = "";
-    this.close();
+  private sign() {
+    if (this.submit.disabled) return;
+    this.submit.classList.add("signing");
+    clearTimeout(this.signing);
+    this.signing = window.setTimeout(() => {
+      this.options.onPropose(this.wish.value.trim());
+      this.wish.value = "";
+      this.close();
+    }, SIGN_MS);
+  }
+
+  private hesitate() {
+    clearTimeout(this.signing);
+    this.submit.classList.remove("signing");
   }
 
   private missing() {
@@ -169,11 +189,11 @@ export class LawDesk {
     setText(
       this.hint,
       missing > 0
-        ? `${missing} more points: 5 for a player, 1 for a creature`
-        : `Costs ${this.options.lawCost} of your ${this.self?.points ?? 0} points`,
+        ? `${missing} points to go. 5 for a player, 1 for a creature`
+        : `It costs ${this.options.lawCost} points, and everybody has to live with it`,
     );
-    this.submit.disabled = missing > 0;
-    this.chips.inert = missing > 0;
+    const disabled = missing > 0 || this.wish.value.trim().length < FEWEST_LETTERS;
+    if (this.submit.disabled !== disabled) this.submit.disabled = disabled;
   }
 
   private toggle() {
@@ -194,16 +214,21 @@ export class LawDesk {
 
   private close() {
     clearInterval(this.refreshing);
+    this.hesitate();
     setHidden(this.dialog, true);
     this.wish.blur();
   }
 }
 
-function cardOf({ icon, name, text, author, secondsLeft }: Law): HTMLElement {
+function cardOf({ id, name, text, clauses, author, secondsLeft }: Law): HTMLElement {
   const { root, title, more } = new Fold();
   root.className = "panel";
-  title.append(el("img.icon", { src: pictureOf(icon), alt: "" }), name);
-  more.append(text, el("p.about", {}, `by ${author}`));
+  title.append(el("b.number", {}, String(id)), name);
+  more.append(
+    text,
+    el("ul", {}, ...clauses.map((clause) => el("li", {}, clause))),
+    el("p.about", {}, `Wished for by ${author}`),
+  );
   const left = el("i.time-left");
   left.style.animationDuration = `${LAW_SECONDS}s`;
   left.style.animationDelay = `${secondsLeft - LAW_SECONDS}s`;
@@ -215,18 +240,10 @@ function cardOf({ icon, name, text, author, secondsLeft }: Law): HTMLElement {
 class Fold {
   readonly title = el("summary");
   readonly more = el("div.more");
-  readonly details = el("details", {}, this.title, this.more);
-  readonly root = el("li", {}, this.details);
+  readonly root = el("li", {}, el("details", {}, this.title, this.more));
 
   constructor() {
     // The keyboard belongs to the game.
     this.title.addEventListener("click", () => this.title.blur());
   }
 }
-
-const badges: Record<number, string> = {
-  [PullRequestState.Open]: "open",
-  [PullRequestState.Reviewing]: "review",
-  [PullRequestState.Closed]: "closed",
-  [PullRequestState.Reverted]: "crashed",
-};

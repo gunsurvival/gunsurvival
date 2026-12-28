@@ -28,12 +28,12 @@ def page(name, title, body, width=1440, height=810):
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="{FONTS}">
 <style>{CSS}
-.stage {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: url({MATCH}) center / cover; }}
-.stage .ui {{ position: absolute; }}
+.canvas {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: url({MATCH}) center / cover; }}
+.canvas .ui {{ position: absolute; }}
 </style>
 </head>
 <body>
-<div class="stage"><div class="ui">{body}</div></div>
+<div class="canvas"><div class="ui">{body}</div></div>
 </body>
 </html>
 """)
@@ -54,18 +54,18 @@ def emoji(sign):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text x="16" y="26" font-size="26" text-anchor="middle">{sign}</text></svg>'
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
-def law(icon, name, more=""):
-    return f'<li class="panel"><details{" open" if more else ""}><summary><img class="icon" src="{emoji(icon)}" alt="">{name}</summary><div class="more">{more}</div></details>{'<i class="time-left" style="animation:none;transform:scaleX(.6)"></i>'}</li>'
+def law(number, name, more=""):
+    return f'<li class="panel"><details{" open" if more else ""}><summary><b class="number">{number}</b>{name}</summary><div class="more">{more}</div></details><i class="time-left" style="animation:none;transform:scaleX(.6)"></i></li>'
 
-def idea(icon, text):
-    return f'<li><button class="idea" type="button"><img class="icon" src="{emoji(icon)}" alt="">{text}</button></li>'
+def idea(text):
+    return f'<li><button class="idea" type="button">{text}</button></li>'
 
 def left(*laws, pull=""):
     return f'<div class="left-column">{BOARD}<ol class="laws">{"".join(laws)}</ol><ol class="pulls">{pull}</ol></div>'
 
-NEW_LAW = '<button class="new-law ready" type="button"><kbd class="key">L</kbd><span>New law</span><strong class="points">12/10</strong></button>'
+NEW_LAW = '<button class="new-law ready" type="button"><kbd class="key">L</kbd><span>Make a wish</span><strong class="points">112/100</strong></button>'
 RUNTIME = f'<div class="runtime"><img src="{sprite("gopher")}" alt=""><div><strong>Go</strong><kbd class="key">F</kbd><span>sends out a goroutine</span></div></div>'
-REVIEW = '<li class="panel working review"><details><summary><i class="badge">review</i>A giant duck hunts the leader</summary></details></li>'
+REVIEW = '<li class="panel"><p class="wish">Khoai Lang: make it a horror game</p><p class="stage">Draws the thing in the fog</p></li>'
 
 BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
 <li>{CROWN}<span class="who">Uncle Ricochet</span><span>14</span></li>
@@ -96,18 +96,35 @@ def slot(key, gun, ammo, spare, classes="", reloading=""):
 
 GUNS = f'<div class="guns">{slot(1, "revolver", 6, "∞")}{slot(2, "shotgun", 3, "/ 10", "held")}</div>'
 
-page("hud", "In the game", f"""{left(law("🐔", "Chicken guns"), law("🧟", "Zombie tag"), law("💪", "200 HP Bean"), pull=REVIEW)}{FEED}
-<div class="banner"><h2 class="outlined"><img class="emblem" src="{emoji("🧟")}" alt="">Zombie tag</h2></div>
+page("hud", "In the game", f"""{left(law(1, "Chicken guns"), law(3, "Overworld"), pull=REVIEW)}{FEED}
 <div class="panel prompt" style="padding:6px 14px"><kbd class="key">E</kbd> Wear the box</div>
 <div class="life"><div class="moods"><span class="mood hidden-mood">Nobody sees you</span></div>
 <div class="health"><i class="lost" style="transform:scaleX(.82)"></i><i class="left" style="transform:scaleX(.64)"></i><span class="number outlined">64</span></div></div>
 {RUNTIME}{GUNS}{NEW_LAW}""")
 
-page("law", "Change the rules", f"""{left(law("🐔", "Chicken guns", 'Every gun shoots chickens. They look for somebody else to peck.<p class="about">by Bean</p>'), law("🧟", "Zombie tag"))}{FEED}
-<section class="panel law-dialog"><h2>Change the rules</h2><ul class="ideas">{idea("🤡", "Khoai Lang is a clown now")}{idea("🧊", "The floor is ice")}{idea("🦆", "The chickens fight back")}</ul><form>
-<textarea rows="3" aria-label="Your law" placeholder="A giant duck hunts whoever has the most kills"></textarea>
-<div class="send"><p class="hint">Costs 10 of your 12 points</p><button class="button" type="button"><span>Open PR</span></button></div></form></section>
+CHICKENS = 'Every gun shoots chickens. They look for somebody else to peck.<ul><li>A chicken can be shot down.</li></ul><p class="about">Wished for by Bean</p>'
+
+page("law", "Make a wish", f"""{left(law(1, "Chicken guns", CHICKENS), law(3, "Overworld"))}{FEED}
+<section class="panel law-dialog"><h2>One wish</h2>
+<textarea rows="4" aria-label="Your wish">Night falls, and something with too many legs walks where nobody looks</textarea>
+<div class="send"><p class="hint">It costs 100 points, and everybody has to live with it</p><button class="button sign signing" type="button"><i class="ink" style="transition:none;transform:scaleX(.55)"></i><span>Hold to sign</span></button></div>
+<ul class="ideas">{idea("Turn this into a horror game")}{idea("Khoai Lang is the final boss, and all of us have to beat them")}{idea("Everything is made of blocks, like in that other game")}</ul></section>
 {GUNS}{NEW_LAW}""")
+
+def slab(side):
+    teeth = [100 - (i % 2) * 5 - (i * 7 % 5) * .6 for i in range(23)]
+    edge = ", ".join(f"{i / 22 * 100:.2f}% {t if side == 'up' else 100 - t:.2f}%" for i, t in enumerate(teeth))
+    far = "0%" if side == "up" else "100%"
+    return f'<i class="slab {side}" style="clip-path:polygon(0% {far}, {edge}, 100% {far})"></i>'
+
+page("decree", "A new law", f"""<div role="status"><div class="decree">{slab("up")}{slab("down")}
+<article class="rules"><ol class="old-rules"><li class="repealed"><b class="rule-id">1</b>Chicken guns</li><li><b class="rule-id">3</b>Overworld</li></ol>
+<b class="number">4</b>
+<div class="rule"><p class="kicker">A rule has been added</p><h2>Something walks</h2>
+<p class="text">Night has fallen, and it only moves where nobody looks.</p>
+<ol class="clauses"><li>Look at it, and it stands still.</li><li>It hunts whoever is most alone.</li><li>Ten rockets kill it. Nobody has ten rockets.</li></ol>
+<p class="signed">Wished for by <b>Bean</b>, who paid 100 points</p></div>
+<div class="emblem"><img src="{emoji("👻")}" alt=""><span class="stamp">In force</span></div></article></div></div>""")
 
 page("death", "Dead", f"""{left()}{feed(("<b>Khoai Lang</b> mailed <b>Bean</b> a rocket", True))}
 <div class="death"><div class="wasted"><span>Wasted</span></div>

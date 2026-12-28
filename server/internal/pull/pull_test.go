@@ -24,14 +24,15 @@ type world struct {
 func (*world) Situation() Situation { return Situation{} }
 func (w *world) Refund(r *Request)  { w.refunded += r.Cost }
 func (w *world) Tell(r *Request)    { w.states = append(w.states, r.State) }
-func (w *world) Enact(r *Request, v Verdict) (string, error) {
+func (w *world) Enact(r *Request, v Verdict, done func(string, error)) {
 	source := v.Source
 	if source == "bad" {
-		return "", errors.New("bad")
+		done("", errors.New("bad"))
+		return
 	}
 	w.enacted = append(w.enacted, source)
 	w.requests = append(w.requests, r)
-	return "name of " + source, nil
+	done("name of "+source, nil)
 }
 
 func (w *world) last() State { return w.states[len(w.states)-1] }

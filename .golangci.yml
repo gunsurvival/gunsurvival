@@ -164,6 +164,8 @@ linters:
             - $gostd
             - golang.org/x/image
             - golang.org/x/net/html$
+            - github.com/srwiley/oksvg$
+            - github.com/srwiley/rasterx$
         maintainer-is-the-only-one-who-talks-to-the-agent:
           list-mode: strict
           files:

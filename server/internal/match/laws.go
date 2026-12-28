@@ -1,7 +1,6 @@
 package match
 
 import (
-	"fmt"
 	"maps"
 	"strings"
 	"unicode/utf8"
@@ -14,7 +13,11 @@ import (
 )
 
 const (
-	lawCost      = 10
+	// ceremony is how long the world stands still for everybody to read a new law. Clients have
+	// their part in client/src/ui/decree.ts.
+	ceremony = 12 * rules.TickRate
+	// curtain is after how much of it nobody sees the world any more.
+	curtain      = rules.TickRate
 	maxWish      = 300 // characters
 	fewestLetter = 3
 )
@@ -34,14 +37,28 @@ func (m *match) Situation() pull.Situation {
 	return now
 }
 
-func (m *match) Enact(r *pull.Request, v pull.Verdict) (string, error) {
-	ruling, err := m.world.Enact(v.Source, r.Author, game.PlayerID(r.AuthorID), v.Instead)
-	if err != nil {
-		return "", fmt.Errorf("enact: %w", err)
+// Enact stops the world first, so that everybody sees it as it was, and puts the law in
+// force when their screens are dark. A repaired law is no news.
+func (m *match) Enact(r *pull.Request, v pull.Verdict, done func(string, error)) {
+	enact := func() {
+		ruling, err := m.world.Enact(v.Source, r.Author, game.PlayerID(r.AuthorID), v.Instead)
+		if err != nil {
+			m.world.Halt(0)
+			done("", err)
+			return
+		}
+		m.requests[ruling.ID] = r
+		m.tellRules() // before the news about it, which name the law
+		done(ruling.Name, nil)
 	}
-	m.requests[ruling.ID] = r
-	m.tellRules() // before the news about it, which name the law
-	return ruling.Name, nil
+	if r.Failure != nil {
+		enact()
+		return
+	}
+	r.State = pull.Enacting
+	m.Tell(r)
+	m.world.Halt(ceremony)
+	m.enact, m.enactIn = enact, curtain
 }
 
 func (m *match) Refund(r *pull.Request) { m.world.Pay(game.PlayerID(r.AuthorID), r.Cost) }
@@ -52,23 +69,20 @@ func pullMessage(r *pull.Request) *pb.ServerMessage {
 	states := [...]pb.PullRequest_State{
 		pull.Open: pb.PullRequest_STATE_OPEN, pull.Reviewing: pb.PullRequest_STATE_REVIEWING, pull.Merged: pb.PullRequest_STATE_MERGED,
 		pull.Closed: pb.PullRequest_STATE_CLOSED, pull.Reverted: pb.PullRequest_STATE_REVERTED,
-	}
-	ideas := make([]*pb.Idea, 0, len(r.Ideas))
-	for _, i := range r.Ideas {
-		ideas = append(ideas, &pb.Idea{Icon: i.Icon, Text: i.Text})
+		pull.Enacting: pb.PullRequest_STATE_ENACTING,
 	}
 	return &pb.ServerMessage{Payload: &pb.ServerMessage_PullRequest{PullRequest: &pb.PullRequest{
-		Id: r.ID, AuthorId: r.AuthorID, Author: r.Author, Text: r.Text, State: states[r.State], Comment: r.Comment, Law: r.Law, Ideas: ideas,
+		Id: r.ID, AuthorId: r.AuthorID, Author: r.Author, Text: r.Text, State: states[r.State], Comment: r.Comment, Law: r.Law, Ideas: r.Ideas,
 	}}}
 }
 
 func (m *match) propose(id game.PlayerID, text string) {
 	text = law.CleanText(text, maxWish)
 	name := m.world.NameOf(id)
-	if name == "" || utf8.RuneCountInString(text) < fewestLetter || !m.desk.CanOpen(uint32(id)) || !m.world.Pay(id, -lawCost) {
+	if name == "" || utf8.RuneCountInString(text) < fewestLetter || !m.desk.CanOpen(uint32(id)) || !m.world.Pay(id, -m.lawCost) {
 		return
 	}
-	m.desk.Open(uint32(id), name, text, lawCost)
+	m.desk.Open(uint32(id), name, text, m.lawCost)
 }
 
 // tellLaws passes on what the laws did in this tick.
@@ -125,7 +139,7 @@ func (m *match) rulebook() *pb.Rulebook {
 		}
 	}
 	for _, r := range m.world.Rulings() {
-		book.Laws = append(book.Laws, &pb.Law{Id: r.ID, Icon: r.Icon, Name: r.Name, Text: r.Text, Author: r.Author, AuthorId: uint32(r.AuthorID), SecondsLeft: m.world.SecondsLeft(r)})
+		book.Laws = append(book.Laws, &pb.Law{Id: r.ID, Icon: r.Icon, Name: r.Name, Text: r.Text, Clauses: r.Clauses, Author: r.Author, AuthorId: uint32(r.AuthorID), SecondsLeft: m.world.SecondsLeft(r)})
 	}
 	for kind, look := range &b.GunLooks {
 		if look != (law.GunLook{}) {

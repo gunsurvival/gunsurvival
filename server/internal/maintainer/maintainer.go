@@ -15,7 +15,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/den-agent/den/agent"
 	"github.com/den-agent/den/api"
@@ -146,7 +145,7 @@ type mergeInput struct {
 	File    client.File `json:"file"              jsonschema:"the law, such as /workspace/law.star"`
 	Instead uint32      `json:"instead,omitempty" jsonschema:"as in test"`
 	Comment string      `json:"comment"           jsonschema:"one short sentence to the author, in their language"`
-	Ideas   string      `json:"ideas"             jsonschema:"three wishes that others could make next, split by |. Each begins with an emoji and a space"`
+	Ideas   string      `json:"ideas"             jsonschema:"three wishes that others could make next, split by |"`
 }
 
 type closeInput struct {
@@ -193,15 +192,12 @@ func (v *review) lawTools() *client.Source {
 }
 
 // ideasOf leaves out what is not one.
-func ideasOf(text string) []pull.Idea {
-	const most, longest = 4, 60
-	const firstSymbol = '\u2000' // letters of all alphabets that players here write in come before
-	var all []pull.Idea
+func ideasOf(text string) []string {
+	const most, longest = 3, 80
+	var all []string
 	for line := range strings.SplitSeq(text, "|") {
-		icon, wish, _ := strings.Cut(strings.TrimSpace(line), " ")
-		symbol, _ := utf8.DecodeRuneInString(icon)
-		if wish = law.CleanText(wish, longest); wish != "" && symbol >= firstSymbol && law.IsLook(icon) && len(all) < most {
-			all = append(all, pull.Idea{Icon: icon, Text: wish})
+		if wish := law.CleanText(line, longest); wish != "" && len(all) < most {
+			all = append(all, wish)
 		}
 	}
 	return all

@@ -132,6 +132,8 @@ message Law {
   string icon = 6;
   // How much longer it is in force, in seconds.
   uint32 seconds_left = 7;
+  // The details, if there are any.
+  repeated string clauses = 8;
 }
 
 message GunLook {
@@ -176,13 +178,6 @@ message Talk {
   double seconds = 4;
 }
 
-// A wish that somebody only has to agree with.
-message Idea {
-  // A look.
-  string icon = 1;
-  string text = 2;
-}
-
 // How it goes with a law that somebody asked for, after every change.
 message PullRequest {
   uint32 id = 1;
@@ -196,7 +191,7 @@ message PullRequest {
   // The law, once it is merged.
   string law = 7;
   // What others could wish for next, from the maintainer.
-  repeated Idea ideas = 8;
+  repeated string ideas = 8;
 
   enum State {
     STATE_UNSPECIFIED = 0;
@@ -207,5 +202,7 @@ message PullRequest {
     STATE_CLOSED = 4;
     // The law failed while it was in force, and was taken back.
     STATE_REVERTED = 5;
+    // The world stands still already, and the law comes in a moment.
+    STATE_ENACTING = 6;
   }
 }

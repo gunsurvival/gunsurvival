@@ -22,6 +22,8 @@ func main() {
 	addr := flag.String("addr", ":8787", "listen address: TCP for the page and WebSocket, UDP for WebTransport")
 	static := flag.String("static", "", "directory with the built client (empty: do not serve it)")
 	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements")
+	lawCost := flag.Int("law-cost", 100, "points that a new law costs: 5 for a player, 1 for a creature")
+	points := flag.Int("points", 0, "points that everybody begins with, to try laws out")
 	isTrial := flag.Bool("trial", false, "only play the law that comes on stdin, and report: the server runs itself like this")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -32,13 +34,13 @@ func main() {
 		}
 		return
 	}
-	if err := run(log, *addr, *static, uint32(*seed)); err != nil { //nolint:gosec // any number will do
+	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points}); err != nil { //nolint:gosec // any number will do
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger, addr, static string, seed uint32) error {
+func run(log *slog.Logger, addr, static string, c match.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -47,7 +49,8 @@ func run(log *slog.Logger, addr, static string, seed uint32) error {
 	if err != nil {
 		return err
 	}
-	r := match.NewRoom(seed, who)
+	c.Maintainer = who
+	r := match.NewRoom(c)
 	quic, err := wt.Listen(ctx, addr, nil, r, log)
 	if err != nil {
 		return fmt.Errorf("start WebTransport: %w", err)
@@ -71,7 +74,7 @@ func run(log *slog.Logger, addr, static string, seed uint32) error {
 		}
 	}()
 	go r.Run(ctx)
-	log.Info("listening", "addr", addr, "seed", seed)
+	log.Info("listening", "addr", addr, "seed", c.Seed)
 
 	select {
 	case err := <-failed:

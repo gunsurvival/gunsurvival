@@ -27,7 +27,7 @@ func (h *host) Broadcast(data []byte) {
 func TestPlayersComeInByNameAndMoveOnTheirOwn(t *testing.T) {
 	t.Parallel()
 	h := &host{}
-	m := newMatch(h, game.NewWorld(5), nil)
+	m := newMatch(h, game.NewWorld(5), Config{})
 	for _, id := range []netcode.PlayerID{1, 2} {
 		welcome, err := m.Join(id)
 		if err != nil {

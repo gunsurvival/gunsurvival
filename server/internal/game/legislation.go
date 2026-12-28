@@ -22,9 +22,9 @@ import (
 
 const (
 	// MaxLaws are in force at once. One more, and the oldest is garbage.
-	MaxLaws = 4
+	MaxLaws = 3
 	// lawLasts is how long. Then the game is as before, and there is room for a new idea.
-	lawLasts = 5 * 60 * rules.TickRate
+	lawLasts = 20 * 60 * rules.TickRate
 
 	callSteps    = 40_000  // of one call into a law
 	tickSteps    = 120_000 // of all calls into one law in a tick

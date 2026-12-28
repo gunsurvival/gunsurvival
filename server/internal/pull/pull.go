@@ -19,6 +19,7 @@ const (
 	Merged
 	Closed
 	Reverted
+	Enacting // the game is about to announce it
 )
 
 const (
@@ -41,7 +42,7 @@ type Request struct {
 	// Law is the name of the law that came of it.
 	Law string
 	// Ideas are what others could ask for next.
-	Ideas []Idea
+	Ideas []string
 	// Cost is what the author paid, and gets back if nothing comes of it.
 	Cost int
 	// Failure is why a law of this request has to be repaired. nil for a new one.
@@ -49,9 +50,6 @@ type Request struct {
 
 	fixes int
 }
-
-// Idea is a wish that somebody only has to agree with.
-type Idea struct{ Icon, Text string }
 
 // Failure is a law whose code failed in the game.
 type Failure struct{ Source, Reason string }
@@ -76,7 +74,7 @@ type Verdict struct {
 	Instead uint32
 	// Comment is for the author.
 	Comment string
-	Ideas   []Idea
+	Ideas   []string
 }
 
 // Maintainer writes laws. It may take minutes, and stops when the context ends.
@@ -87,8 +85,8 @@ type Maintainer interface {
 // Game is where laws come into force. Its methods run where the Desk runs.
 type Game interface {
 	Situation() Situation
-	// Enact returns the name of the law.
-	Enact(r *Request, v Verdict) (name string, err error)
+	// Enact puts a law in force, now or a little later, and then calls done with its name.
+	Enact(r *Request, v Verdict, done func(name string, err error))
 	Refund(r *Request)
 	// Tell everybody how it goes with a request.
 	Tell(r *Request)
@@ -182,16 +180,23 @@ func (d *Desk) next() {
 }
 
 func (d *Desk) finish(r *Request, v Verdict) {
-	d.working = nil
 	r.State, r.Comment = Closed, v.Comment
-	if v.Source != "" {
-		name, err := d.game.Enact(r, v)
+	if v.Source == "" {
+		d.close(r)
+		return
+	}
+	d.game.Enact(r, v, func(name string, err error) {
 		if err != nil {
-			r.Comment = "Merge conflict. Somebody changed the laws in the meantime."
+			r.State, r.Comment = Closed, "Merge conflict. Somebody changed the laws in the meantime."
 		} else {
 			r.State, r.Law, r.Ideas = Merged, name, v.Ideas
 		}
-	}
+		d.close(r)
+	})
+}
+
+func (d *Desk) close(r *Request) {
+	d.working = nil
 	if r.State == Closed {
 		d.game.Refund(r)
 		if r.Failure != nil {

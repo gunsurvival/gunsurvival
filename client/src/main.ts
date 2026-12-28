@@ -87,7 +87,7 @@ try {
         },
         onPullRequest(request) {
           screen.follow(request);
-          if (request.state === PullRequestState.Merged) audio.alarm();
+          if (request.state === PullRequestState.Enacting) audio.decree();
         },
         onObituary(obituary) {
           screen.announce(obituary);

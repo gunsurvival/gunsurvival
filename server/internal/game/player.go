@@ -93,7 +93,7 @@ func (w *World) spawn(e ecs.Entity) {
 // vector is capped at length 1. The player saw the world as it was behind ticks ago.
 func (w *World) Apply(id PlayerID, in Input, behind int) {
 	s := w.seat(id)
-	if !w.alive(s) || !finite(in.MoveX) || !finite(in.MoveY) || !finite(in.Aim) {
+	if w.halted > 0 || !w.alive(s) || !finite(in.MoveX) || !finite(in.MoveY) || !finite(in.Aim) {
 		return
 	}
 	at, hands, p := w.place.Get(s.entity), w.hands.Get(s.entity), w.player.Get(s.entity)

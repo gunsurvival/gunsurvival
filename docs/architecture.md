@@ -28,7 +28,7 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 | `internal/trial` | Plays a law with bots before it counts | `game`, `law`, `rules` |
 | `internal/pull` | The queue of wishes, from open to merged or closed | The standard library |
 | `internal/maintainer` | The agent that turns a wish into a law. Nothing else talks to [den](https://github.com/den-agent/den) | `game`, `law`, `pictures`, `pull`, `trial`, den |
-| `internal/pictures` | Fetches, finds and draws pictures for laws, and serves them | The standard library, `x/image`, `x/net/html` |
+| `internal/pictures` | Fetches, finds, paints and draws pictures for laws, and serves them | The standard library, `x/image`, `x/net/html`, oksvg |
 | `internal/rules` | What both sides must compute alike: the map, walking, guns, the flight of bullets | `math`, `math/rand/v2` |
 
 | Client folder | Job | May import |
@@ -94,7 +94,8 @@ Rules for this package:
 
 ## Laws
 
-Players spend points to change the rules for everybody. A wish becomes a pull request (`pull`), the agent
+Players spend a hundred points, a long evening of kills, to change the rules for everybody. So a match sees two
+or three laws, and each is made with care. A wish becomes a pull request (`pull`), the agent
 (`maintainer`) writes a law for it, the law is played on trial, and only then does it count.
 
 A law is one file in [Starlark](https://github.com/google/starlark-go), a Python that can reach nothing but what
@@ -115,14 +116,17 @@ What keeps it playable, whatever a wish says:
   and what became different. It runs in a child process with a memory limit, because Starlark counts steps only.
 - A law that fails three times is thrown out, and goes back to the agent with the error. After two repairs it is
   gone for good.
-- A law lasts five minutes, and a fifth one replaces the oldest. A bad idea is over soon, so nobody has to vote
-  or pay to get rid of it.
+- A law lasts twenty minutes, and a fourth one replaces the oldest. Nobody has to vote or pay to get rid of one.
 - Whoever corrects a law of their own gets it replaced, instead of a second one that argues with the first.
-- The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address,
+- The agent draws what its law is about as SVG, which `pictures` paints. It runs in den's sandbox without a
+  network. `pictures` fetches for it, never from a private address,
   and every picture is decoded and written again before anybody gets it.
 
+When a law comes into force, `World.Halt` stops the whole world for twelve seconds, and `ui/decree.ts` closes ink
+over the screen. A second later the law is enacted, so nobody sees the world change, and it is written on the ink.
+
 With each law the agent also writes down what others could ask for next. The client mixes these with its own
-ideas (`ui/ideas.ts`) into the three chips above the text box, different ones for each player.
+ideas (`ui/ideas.ts`), different ones for each player. They only fill the text box: a wish is signed by hand.
 
 The reference that the agent reads is made from the same tables that check and run a law (`law.Reference`,
 `game.ScriptReference`), so it cannot be out of date.
