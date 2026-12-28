@@ -2,15 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Gun Survival</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/src/style.css" />
+    <meta name="description" content="A shooter in the forest, in your browser. Trust no crate." />
+    <link rel="icon" href="/src/assets/sprites/bandit.png" />
+    <style>
+      html {
+        background: #10231c;
+      }
+    </style>
   </head>
   <body>
-    <p id="status" role="status">Connecting…</p>
-    <!-- AGPL section 13: players must be able to get the source. -->
-    <a id="source" href="https://github.com/gunsurvival/gunsurvival">Source (AGPL-3.0)</a>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

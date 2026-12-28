@@ -58,11 +58,11 @@ export class PlayerView implements EntityView<PlayerLook> {
       .fill(0xffffff)
       .stroke({ width: 3, color: OUTLINE });
     this.arm.addChild(this.gun, hand);
-    this.face = new Sprite({ texture: isSelf ? textures.self : textures.enemy, anchor: 0.5 });
+    this.face = new Sprite({ texture: isSelf ? textures.bandit : textures.cop, anchor: 0.5 });
     this.face.setSize(RADIUS * 2);
     this.body.addChild(this.arm, this.face);
 
-    this.box = new Sprite({ texture: textures.box, anchor: 0.5 });
+    this.box = new Sprite({ texture: textures.crate, anchor: 0.5 });
     this.box.setSize(CRATE_RADIUS * 2);
     this.crown.y = -RADIUS - 4;
 

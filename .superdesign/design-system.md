@@ -1,0 +1,39 @@
+# Gun Survival: design system
+
+The code is `client/src/ui/ui.css`; the mock-ups in `tools/build.py` use that same file, so the canvas and the game
+cannot drift apart. Words live in `client/src/ui/words.ts`.
+
+## Idea
+
+The interface is made of what lies around in the world: crate wood, the bandit's plaid scarf, cream paper labels. All
+of it has the thick dark outline and flat colours of the sprites. The tone is deadpan: the game never takes a death
+seriously and never explains a joke.
+
+## Tokens
+
+| Token | Value | For |
+|---|---|---|
+| ink | `#20262b` | every outline, 4px, and the 5px "stand" below things |
+| cream | `#fff4dd` | text on dark, labels, inputs |
+| plaid (red `#dd3b2a` + peach `#ffa877`) | | the one thing that matters on a screen: Play, Back in |
+| leaf | `#58c472` | health, hidden |
+| gold | `#ffd23f` | crown, names in the feed, keyboard focus |
+| wood `#b8621f` / `#7c3b12` | | the gun in hand |
+| forest `#1d3b2f` / `#10231c` | | ground, panels at 82 % |
+
+- **Type.** Bungee for shouting (logo, numbers, WASTED), Baloo 2 for everything else. Both have Vietnamese letters,
+  because players type their names. Text straight on the world has a 6px ink stroke.
+- **Shape.** 14px corners, no soft shadows, no gradients except the hard shine on the health bar.
+- **Movement.** Things drop in with a little overshoot (220 ms); WASTED slams. Nothing moves with
+  `prefers-reduced-motion`.
+
+## Screens
+
+- **Menu.** One screen over the live match: logo, a random line, name, Play, keys. The bandit in the logo looks at the
+  cursor. Now and then the Play button tries to run away, once; Enter always works.
+- **HUD.** The middle belongs to the fight. Who leads is top left, deaths top right, health bottom middle, guns bottom
+  right, as in other shooters of this kind, so nobody has to learn it. Moods (hidden, painted, crowned) are above the
+  health because they change what is safe to do.
+- **Death.** The camera stays with the killer, so the screen only darkens at the edges. WASTED, one line that says
+  what happened, and the seconds until coming back.
+- **No server.** A joke, the truth, and one button.

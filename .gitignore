@@ -6,6 +6,7 @@
 !/.github/
 !/.gitignore
 !/.golangci.yml
+!/.superdesign/
 !/AGENTS.md
 !/LICENSE
 !/Makefile
@@ -35,6 +36,8 @@
 !/server/go.mod
 !/server/go.sum
 !/server/internal/
+
+/.superdesign/mockups/
 
 /netcode/bin/
 

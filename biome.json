@@ -132,8 +132,48 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./*", "!./**", "!pixi.js", "!../game/*"],
-                    "message": "src/render may import only pixi.js and src/game. See docs/architecture.md."
+                    "group": ["**", "!./*", "!./**", "!pixi.js", "!../game/*", "!../assets/*"],
+                    "message": "src/render may import only pixi.js, src/game and src/assets. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/assets/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./**", "!../game/entities"],
+                    "message": "src/assets only says where files are. See docs/architecture.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/ui/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./*", "!../game/*", "!../assets/*", "!@fontsource/**"],
+                    "message": "src/ui may import only src/game and src/assets, and never pixi.js. See docs/architecture.md."
                   }
                 ]
               }

@@ -27,10 +27,10 @@ export class BeastView implements EntityView<Beast> {
   private flash = 0;
 
   constructor(
-    { clown, spider, wolf, box }: Textures,
+    { clown, spider, wolf, crate }: Textures,
     private readonly kind: number,
   ) {
-    const texture = { [BeastKind.Wolf]: wolf, [BeastKind.Spider]: spider, [BeastKind.Clown]: clown }[kind] ?? box;
+    const texture = { [BeastKind.Wolf]: wolf, [BeastKind.Spider]: spider, [BeastKind.Clown]: clown }[kind] ?? crate;
     this.body = new Sprite({ texture, anchor: 0.5 });
     const size = SIZE[kind] ?? 80;
     this.body.scale.set(size / Math.max(texture.width, texture.height));

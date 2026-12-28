@@ -1,0 +1,39 @@
+import type { Self } from "../game/entities";
+import { MAX_HEALTH } from "../game/rules";
+import { el, setClass, setHidden, setStyle, setText } from "./dom";
+
+const LOW = 30;
+
+type Mood = { style: string; text: string; when(self: Self): boolean };
+
+// What changes how safe the player is.
+const moods: Mood[] = [
+  { style: "safe", text: "Nothing can hurt you. Yet", when: (s) => s.protected === 1 },
+  { style: "hidden-mood", text: "Nobody sees you", when: (s) => s.hidden === 1 && s.boxed === 0 },
+  { style: "hidden-mood", text: "You are a crate now", when: (s) => s.hidden === 1 && s.boxed === 1 },
+  { style: "boxed", text: "Stand still, crates do not walk", when: (s) => s.hidden === 0 && s.boxed === 1 },
+  { style: "painted", text: "Painted. No bush will hide you", when: (s) => s.painted === 1 },
+  { style: "crowned", text: "Crowned. The wolves can smell it", when: (s) => s.crowned === 1 },
+];
+
+/** Health, and the state the player is in. */
+export class Life {
+  private readonly moods = moods.map((mood) => ({
+    when: mood.when,
+    element: el(`span.mood.${mood.style}`, { hidden: true }, mood.text),
+  }));
+  private readonly lost = el("i.lost");
+  private readonly left = el("i.left");
+  private readonly number = el("span.number.outlined");
+  private readonly bar = el("div.health", {}, this.lost, this.left, this.number);
+  readonly root = el("div.life", {}, el("div.moods", {}, ...this.moods.map(({ element }) => element)), this.bar);
+
+  show(self: Self) {
+    const scale = `scaleX(${self.health / MAX_HEALTH})`;
+    setStyle(this.left, "transform", scale);
+    setStyle(this.lost, "transform", scale);
+    setText(this.number, String(self.health));
+    setClass(this.bar, "low", self.health <= LOW);
+    for (const { element, when } of this.moods) setHidden(element, !when(self));
+  }
+}

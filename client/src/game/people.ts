@@ -1,0 +1,27 @@
+/** One line of the list of who plays. */
+export type Person = { id: number; name: string; kills: number; streak: number };
+
+export type Roster = { entries: Person[]; leader: number };
+
+/** Somebody died. The numbers are those of proto/gunsurvival/v1/game.proto. */
+export type Obituary = { victim: number; killer: number; cause: number; gun: number; dethroned: boolean };
+
+export const Cause = { Bullet: 1, Ricochet: 2, Blast: 3, Wolf: 4, Spider: 5, Clown: 6 } as const;
+
+/** Everybody who plays, and the names of those who left: their graves are still there. */
+export class People {
+  /** Best first. */
+  ranking: Person[] = [];
+  leader = 0;
+  private readonly names = new Map<number, string>();
+
+  update({ entries, leader }: Roster) {
+    this.leader = leader;
+    this.ranking = entries.toSorted((a, b) => b.kills - a.kills || a.id - b.id);
+    for (const { id, name } of entries) this.names.set(id, name);
+  }
+
+  nameOf(id: number): string {
+    return this.names.get(id) ?? "Somebody";
+  }
+}

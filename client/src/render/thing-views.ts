@@ -10,8 +10,8 @@ export class CrateView implements EntityView<Crate> {
   readonly root: Sprite;
   private shake = 0;
 
-  constructor({ box }: Textures) {
-    this.root = new Sprite({ texture: box, anchor: 0.5 });
+  constructor({ crate }: Textures) {
+    this.root = new Sprite({ texture: crate, anchor: 0.5 });
     this.root.setSize(CRATE_RADIUS * 2);
   }
 
@@ -56,7 +56,7 @@ export class ItemView implements EntityView<Item> {
   constructor(textures: Textures, { kind, gun }: Item) {
     const glow = new Graphics().circle(0, 0, 34).fill({ color: 0xffffff, alpha: 0.12 });
     if (kind === ItemKind.Medkit) this.picture.addChild(medkit());
-    else if (kind === ItemKind.Box) this.picture.addChild(sized(new Sprite(textures.boxEmpty), 56));
+    else if (kind === ItemKind.Box) this.picture.addChild(sized(new Sprite(textures.crateEmpty), 56));
     else if (kind === ItemKind.Gun && textures.guns[gun])
       this.picture.addChild(sized(new Sprite(textures.guns[gun]), 78));
     else this.picture.addChild(ammo());

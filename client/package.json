@@ -9,8 +9,10 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@gunsurvival/netcode": "workspace:*",
     "@bufbuild/protobuf": "^2.17.0",
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/bungee": "^6.0.1",
+    "@gunsurvival/netcode": "workspace:*",
     "pixi.js": "^8.24.0"
   },
   "devDependencies": {

@@ -14,6 +14,8 @@
       "name": "@gunsurvival/client",
       "dependencies": {
         "@bufbuild/protobuf": "^2.17.0",
+        "@fontsource/baloo-2": "^6.0.1",
+        "@fontsource/bungee": "^6.0.1",
         "@gunsurvival/netcode": "workspace:*",
         "pixi.js": "^8.24.0",
       },
@@ -72,6 +74,10 @@
     "@bufbuild/protoc-gen-es": ["@bufbuild/protoc-gen-es@2.17.0", "", { "dependencies": { "@bufbuild/protobuf": "2.17.0", "@bufbuild/protoplugin": "2.17.0" }, "bin": { "protoc-gen-es": "bin/protoc-gen-es" } }, "sha512-Uk8Hx145z76lDOEPhWChy53jtKITUnqG0vASuOiRybbZbBbx4oho9JDqt8QZsHemeTCNl6q4yy4Qpc2iV5outQ=="],
 
     "@bufbuild/protoplugin": ["@bufbuild/protoplugin@2.17.0", "", { "dependencies": { "@bufbuild/protobuf": "2.17.0", "@typescript/vfs": "^1.6.2", "typescript": "5.4.5" } }, "sha512-4ExU8AGygKkwIx3U8D5kyBOn9rcCM1qnj4wCP95RbP1CRe73QvVGHQ/lOp6IQiyvQMh9BGrYGht+ZDa8gwC2fg=="],
+
+    "@fontsource/baloo-2": ["@fontsource/baloo-2@6.0.1", "", {}, "sha512-7bKpx/KmVePvf/BvLABfnaHpwQRz1EdBSsBf6Pln2wtrmMd80jlVoRvZ9sa85Dk+6WHewZ7/8Xmbprv4m8om1A=="],
+
+    "@fontsource/bungee": ["@fontsource/bungee@6.0.1", "", {}, "sha512-zjZJaYovW8vx+uT7Xh+dJtTh4bpoldOFKQsvsTFJGnY6TWZ5BV9F2U0VHCll1HtoJxtIcExFft/kLFUucKd5uA=="],
 
     "@gunsurvival/client": ["@gunsurvival/client@workspace:client"],
 

@@ -1,0 +1,87 @@
+"""Writes the mock-ups to .superdesign/mockups/, from the game's own CSS and pictures."""
+import base64, pathlib, re
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SPRITES = ROOT / "client/src/assets/sprites"
+OUT = ROOT / ".superdesign/mockups"
+
+def data(path, mime):
+    return f"data:image/{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+
+def sprite(name):
+    return data(SPRITES / f"{name}.png", "png")
+
+CSS = re.sub(r'@import "@fontsource.*\n', "", (ROOT / "client/src/ui/ui.css").read_text())
+MATCH = data(ROOT / ".superdesign/assets/match.webp", "webp")
+FONTS = "https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@700;800&display=swap"
+CROWN = '<svg viewBox="0 0 34 26" aria-hidden="true"><path d="M4 23 2 5l9 7 6-10 6 10 9-7-2 18z" fill="#ffd23f" stroke="#20262b" stroke-width="3" stroke-linejoin="round"/></svg>'
+
+def page(name, title, body, width=1440, height=810):
+    (OUT / f"{name}.html").write_text(f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<link rel="stylesheet" href="{FONTS}">
+<style>{CSS}
+.stage {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; background: url({MATCH}) center / cover; }}
+.stage .ui {{ position: absolute; }}
+</style>
+</head>
+<body>
+<div class="stage"><div class="ui">{body}</div></div>
+</body>
+</html>
+""")
+
+def feed(*lines):
+    items = "".join(f'<li class="panel{" mine" if mine else ""}">{text}</li>' for text, mine in lines)
+    return f'<ol class="feed">{items}</ol>'
+
+BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
+<li>{CROWN}<span class="who">Uncle Ricochet</span><span>14</span></li>
+<li><span>2</span><span class="who">Khoai Lang</span><span>11</span></li>
+<li class="me"><span>3</span><span class="who">Bean</span><span>9</span></li>
+<li><span>4</span><span class="who">Definitely Crate</span><span>6</span></li>
+<li><span>5</span><span class="who">Bush Wookiee</span><span>2</span></li>
+</ol></section>"""
+
+FEED = feed(
+    ("<b>Khoai Lang</b> turned <b>Wolf Snack</b> into confetti", False),
+    ("<b>Reload Enjoyer</b> lost a duel against a rock", False),
+    ("<b>Bean</b> deleted <b>Bush Wookiee</b> from far away", True),
+)
+
+def keys(*pairs):
+    return "".join("<li>" + "".join(f'<kbd class="key">{k}</kbd>' for k in ks) + f"{what}</li>" for ks, what in pairs)
+
+page("menu", "Menu", f"""<main class="menu">
+<h1 class="logo"><img src="{sprite('bandit')}" alt="" style="rotate:24deg"><span><span>Gun</span><span class="second">Survival</span></span></h1>
+<p class="splash outlined">Some crates have legs. Do not ask.</p>
+<form class="enter"><input aria-label="Your name" placeholder="Name, or don't" value="Bean"><button class="button" type="button"><span>Play</span></button></form>
+<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("T","regret"))}</ul>
+<div class="corner left outlined"><span>7 idiots in there right now</span></div>
+<div class="corner right outlined"><button type="button">Sound: on</button><a id="source" href="https://github.com/gunsurvival/gunsurvival">Source (AGPL-3.0)</a></div>
+</main>""")
+
+def slot(key, gun, ammo, spare, classes="", reloading=""):
+    return f"""<div class="slot {classes}"><span class="slot-key">{key}</span>{reloading}<img src="{sprite(gun)}" alt=""><span class="ammo">{ammo} <small>{spare}</small></span></div>"""
+
+GUNS = f'<div class="guns">{slot(1, "revolver", 6, "∞")}{slot(2, "shotgun", 3, "/ 10", "held")}</div>'
+
+page("hud", "In the game", f"""{BOARD}{FEED}
+<div class="panel prompt" style="padding:6px 14px"><kbd class="key">E</kbd> Wear the box</div>
+<div class="life"><div class="moods"><span class="mood hidden-mood">Nobody sees you</span></div>
+<div class="health"><i class="lost" style="transform:scaleX(.82)"></i><i class="left" style="transform:scaleX(.64)"></i><span class="number outlined">64</span></div></div>
+{GUNS}""")
+
+page("death", "Dead", f"""{BOARD}{feed(("<b>Khoai Lang</b> mailed <b>Bean</b> a rocket", True))}
+<div class="death"><div class="wasted"><span>Wasted</span></div>
+<p class="verdict outlined">Khoai Lang mailed Bean a rocket</p>
+<p class="back outlined">Your guns are in your grave. Back in <strong>2</strong></p></div>""")
+
+page("no-server", "No server", """<div class="lost-connection"><h2 class="outlined">The server rage-quit</h2>
+<p class="outlined">It happens to the best of us.</p><button class="button" type="button"><span>Try again</span></button></div>""")
