@@ -17,7 +17,7 @@ const FIRST_PORT = 8790;
 const WARM_UP_MS = 3000;
 const MEASURE_MS = 20_000;
 const FRAME_MS = 1000 / 60;
-const LAP_MS = 8000;
+const LAP_MS = 5000; // a circle that stays in view: viewY in server/internal/game/view.go
 const WALK_SPEED = 300; // PlayerSpeed in server/internal/rules
 const BULLET_SPEED = 1500; // of the revolver, in the same place
 const HITS_TO_KILL = 4;
@@ -128,6 +128,7 @@ async function measure(name: string, profile: NetworkProfile, kind: LinkKind, po
     stderr: "ignore",
   });
   await Bun.sleep(300);
+  if (server.exitCode !== null) throw new Error(`The server does not start. Is port ${port} taken?`);
   const url = new URL(`ws://localhost:${port}/ws`);
   const [walker, watcher] = await Promise.all([
     join(url, profile, kind, circling),
