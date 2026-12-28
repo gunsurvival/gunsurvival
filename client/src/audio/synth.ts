@@ -6,7 +6,7 @@ type Tone = { wave: OscillatorType; from: number; to: number; wobble?: { hertz: 
 /** One layer of a sound. Times are in milliseconds. */
 export type Layer = (Noise | Tone) & { ms: number; gain: number; at?: number; attack?: number };
 
-const SILENCE = 0.0001; // an exponential ramp cannot reach 0
+const SILENCE = 0.001; // an exponential ramp cannot reach 0
 
 /** Makes every sound from scratch, so that there is nothing to download. */
 export class Synth {

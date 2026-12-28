@@ -1,7 +1,7 @@
 import type { Point, Predicted } from "./rules";
 
-// What the server sends, by the names in server/internal/match/fields.go. The numbers of guns,
-// items, creatures and happenings are those of server/internal/{rules,game}. Flags are 0 or 1.
+// What the server sends, by the names in server/internal/match/fields.go. Flags are 0 or 1.
+// The numbers of guns, items, creatures and so on are the server's: vocabulary.test.ts.
 
 /** Only the player themselves gets this. */
 export type Self = Predicted & {
@@ -13,6 +13,9 @@ export type Self = Predicted & {
   hidden: number;
   /** Ticks until coming back, while dead. */
   respawn: number;
+  runtime: number;
+  /** Ticks until its power works again. */
+  cooldown: number;
 };
 
 export type Player = Point & {
@@ -24,6 +27,9 @@ export type Player = Point & {
   boxed: number;
   painted: number;
   crowned: number;
+  runtime: number;
+  /** The player whose name it has: not everybody is who they seem. */
+  looks: number;
 };
 
 /** A bullet: where and when it began, never where it is. */
@@ -41,7 +47,7 @@ export type BulletRecord = Point & {
 
 export type Crate = Point & { id: number };
 export type Grave = Point & { id: number; owner: number; epitaph: number };
-export type Item = Point & { id: number; kind: number; gun: number };
+export type Item = Point & { id: number; kind: number /** Which gun or runtime. */; which: number };
 export type Beast = Point & { id: number; kind: number; aim: number; health: number };
 export type Happening = Point & { id: number; what: number };
 
@@ -70,9 +76,34 @@ export const Gun = {
   PaintGun: 8,
 } as const;
 
-export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3 } as const;
+export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4 } as const;
 
-export const BeastKind = { Wolf: 0, Spider: 1, Clown: 2, Runaway: 3 } as const;
+/** Programming languages, as things to have. */
+export const Runtime = { None: 0, Go: 1, Java: 2, Node: 3, Python: 4, Rust: 5, PHP: 6 } as const;
+
+export const BeastKind = {
+  ...{ Wolf: 0, Spider: 1, Clown: 2, Runaway: 3 },
+  // Programming languages, as animals.
+  ...{ Gopher: 4, Goroutine: 5, Cup: 6, Package: 7, Crab: 8, Snake: 9, Elephant: 10 },
+} as const;
+
+/** What bullets hit. */
+export const beastRadius: Record<number, number> = {
+  [BeastKind.Wolf]: 34,
+  [BeastKind.Spider]: 24,
+  [BeastKind.Clown]: 40,
+  [BeastKind.Runaway]: 42,
+  [BeastKind.Gopher]: 36,
+  [BeastKind.Goroutine]: 22,
+  [BeastKind.Cup]: 44,
+  [BeastKind.Package]: 44,
+  [BeastKind.Crab]: 38,
+  [BeastKind.Snake]: 30,
+  [BeastKind.Elephant]: 52,
+};
+
+/** What happens to everybody at once. */
+export const Mischief = { NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 } as const;
 
 export const What = {
   Explosion: 0,
@@ -87,4 +118,8 @@ export const What = {
   Honk: 9,
   Death: 10,
   Squeal: 11,
+  Incoming: 12,
+  Poof: 13,
+  Reborn: 14,
+  Borrowed: 15,
 } as const;

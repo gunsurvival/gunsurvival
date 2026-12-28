@@ -31,18 +31,26 @@ const (
 	Cause_CAUSE_WOLF        Cause = 4
 	Cause_CAUSE_SPIDER      Cause = 5
 	Cause_CAUSE_CLOWN       Cause = 6
+	Cause_CAUSE_CRAB        Cause = 7
+	Cause_CAUSE_PYTHON      Cause = 8
+	Cause_CAUSE_ELEPHANT    Cause = 9
+	Cause_CAUSE_SKY         Cause = 10
 )
 
 // Enum value maps for Cause.
 var (
 	Cause_name = map[int32]string{
-		0: "CAUSE_UNSPECIFIED",
-		1: "CAUSE_BULLET",
-		2: "CAUSE_RICOCHET",
-		3: "CAUSE_BLAST",
-		4: "CAUSE_WOLF",
-		5: "CAUSE_SPIDER",
-		6: "CAUSE_CLOWN",
+		0:  "CAUSE_UNSPECIFIED",
+		1:  "CAUSE_BULLET",
+		2:  "CAUSE_RICOCHET",
+		3:  "CAUSE_BLAST",
+		4:  "CAUSE_WOLF",
+		5:  "CAUSE_SPIDER",
+		6:  "CAUSE_CLOWN",
+		7:  "CAUSE_CRAB",
+		8:  "CAUSE_PYTHON",
+		9:  "CAUSE_ELEPHANT",
+		10: "CAUSE_SKY",
 	}
 	Cause_value = map[string]int32{
 		"CAUSE_UNSPECIFIED": 0,
@@ -52,6 +60,10 @@ var (
 		"CAUSE_WOLF":        4,
 		"CAUSE_SPIDER":      5,
 		"CAUSE_CLOWN":       6,
+		"CAUSE_CRAB":        7,
+		"CAUSE_PYTHON":      8,
+		"CAUSE_ELEPHANT":    9,
+		"CAUSE_SKY":         10,
 	}
 )
 
@@ -91,6 +103,7 @@ type ServerMessage struct {
 	//	*ServerMessage_Welcome
 	//	*ServerMessage_Roster
 	//	*ServerMessage_Obituary
+	//	*ServerMessage_Mischief
 	Payload       isServerMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -160,6 +173,15 @@ func (x *ServerMessage) GetObituary() *Obituary {
 	return nil
 }
 
+func (x *ServerMessage) GetMischief() *Mischief {
+	if x != nil {
+		if x, ok := x.Payload.(*ServerMessage_Mischief); ok {
+			return x.Mischief
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Payload interface {
 	isServerMessage_Payload()
 }
@@ -176,11 +198,17 @@ type ServerMessage_Obituary struct {
 	Obituary *Obituary `protobuf:"bytes,3,opt,name=obituary,proto3,oneof"`
 }
 
+type ServerMessage_Mischief struct {
+	Mischief *Mischief `protobuf:"bytes,4,opt,name=mischief,proto3,oneof"`
+}
+
 func (*ServerMessage_Welcome) isServerMessage_Payload() {}
 
 func (*ServerMessage_Roster) isServerMessage_Payload() {}
 
 func (*ServerMessage_Obituary) isServerMessage_Payload() {}
+
+func (*ServerMessage_Mischief) isServerMessage_Payload() {}
 
 type ClientMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -542,15 +570,62 @@ func (x *Obituary) GetDethroned() bool {
 	return false
 }
 
+// In a few seconds, something will happen to everybody.
+type Mischief struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Mischief in server/internal/game.
+	Kind          uint32 `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Mischief) Reset() {
+	*x = Mischief{}
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Mischief) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Mischief) ProtoMessage() {}
+
+func (x *Mischief) ProtoReflect() protoreflect.Message {
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Mischief.ProtoReflect.Descriptor instead.
+func (*Mischief) Descriptor() ([]byte, []int) {
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Mischief) GetKind() uint32 {
+	if x != nil {
+		return x.Kind
+	}
+	return 0
+}
+
 var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
 
 const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\n" +
-	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"\xb9\x01\n" +
+	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"\xf1\x01\n" +
 	"\rServerMessage\x123\n" +
 	"\awelcome\x18\x01 \x01(\v2\x17.gunsurvival.v1.WelcomeH\x00R\awelcome\x120\n" +
 	"\x06roster\x18\x02 \x01(\v2\x16.gunsurvival.v1.RosterH\x00R\x06roster\x126\n" +
-	"\bobituary\x18\x03 \x01(\v2\x18.gunsurvival.v1.ObituaryH\x00R\bobituaryB\t\n" +
+	"\bobituary\x18\x03 \x01(\v2\x18.gunsurvival.v1.ObituaryH\x00R\bobituary\x126\n" +
+	"\bmischief\x18\x04 \x01(\v2\x18.gunsurvival.v1.MischiefH\x00R\bmischiefB\t\n" +
 	"\apayload\"F\n" +
 	"\rClientMessage\x12*\n" +
 	"\x04play\x18\x01 \x01(\v2\x14.gunsurvival.v1.PlayH\x00R\x04playB\t\n" +
@@ -572,7 +647,9 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x06killer\x18\x02 \x01(\rR\x06killer\x12+\n" +
 	"\x05cause\x18\x03 \x01(\x0e2\x15.gunsurvival.v1.CauseR\x05cause\x12\x10\n" +
 	"\x03gun\x18\x04 \x01(\rR\x03gun\x12\x1c\n" +
-	"\tdethroned\x18\x05 \x01(\bR\tdethroned*\x88\x01\n" +
+	"\tdethroned\x18\x05 \x01(\bR\tdethroned\"\x1e\n" +
+	"\bMischief\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\rR\x04kind*\xcd\x01\n" +
 	"\x05Cause\x12\x15\n" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fCAUSE_BULLET\x10\x01\x12\x12\n" +
@@ -581,7 +658,13 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\n" +
 	"CAUSE_WOLF\x10\x04\x12\x10\n" +
 	"\fCAUSE_SPIDER\x10\x05\x12\x0f\n" +
-	"\vCAUSE_CLOWN\x10\x06BLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
+	"\vCAUSE_CLOWN\x10\x06\x12\x0e\n" +
+	"\n" +
+	"CAUSE_CRAB\x10\a\x12\x10\n" +
+	"\fCAUSE_PYTHON\x10\b\x12\x12\n" +
+	"\x0eCAUSE_ELEPHANT\x10\t\x12\r\n" +
+	"\tCAUSE_SKY\x10\n" +
+	"BLZJgithub.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1;gunsurvivalv1b\x06proto3"
 
 var (
 	file_gunsurvival_v1_game_proto_rawDescOnce sync.Once
@@ -596,7 +679,7 @@ func file_gunsurvival_v1_game_proto_rawDescGZIP() []byte {
 }
 
 var file_gunsurvival_v1_game_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_gunsurvival_v1_game_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_gunsurvival_v1_game_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_gunsurvival_v1_game_proto_goTypes = []any{
 	(Cause)(0),            // 0: gunsurvival.v1.Cause
 	(*ServerMessage)(nil), // 1: gunsurvival.v1.ServerMessage
@@ -606,19 +689,21 @@ var file_gunsurvival_v1_game_proto_goTypes = []any{
 	(*Roster)(nil),        // 5: gunsurvival.v1.Roster
 	(*RosterEntry)(nil),   // 6: gunsurvival.v1.RosterEntry
 	(*Obituary)(nil),      // 7: gunsurvival.v1.Obituary
+	(*Mischief)(nil),      // 8: gunsurvival.v1.Mischief
 }
 var file_gunsurvival_v1_game_proto_depIdxs = []int32{
 	4, // 0: gunsurvival.v1.ServerMessage.welcome:type_name -> gunsurvival.v1.Welcome
 	5, // 1: gunsurvival.v1.ServerMessage.roster:type_name -> gunsurvival.v1.Roster
 	7, // 2: gunsurvival.v1.ServerMessage.obituary:type_name -> gunsurvival.v1.Obituary
-	3, // 3: gunsurvival.v1.ClientMessage.play:type_name -> gunsurvival.v1.Play
-	6, // 4: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
-	0, // 5: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	8, // 3: gunsurvival.v1.ServerMessage.mischief:type_name -> gunsurvival.v1.Mischief
+	3, // 4: gunsurvival.v1.ClientMessage.play:type_name -> gunsurvival.v1.Play
+	6, // 5: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
+	0, // 6: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_gunsurvival_v1_game_proto_init() }
@@ -630,6 +715,7 @@ func file_gunsurvival_v1_game_proto_init() {
 		(*ServerMessage_Welcome)(nil),
 		(*ServerMessage_Roster)(nil),
 		(*ServerMessage_Obituary)(nil),
+		(*ServerMessage_Mischief)(nil),
 	}
 	file_gunsurvival_v1_game_proto_msgTypes[1].OneofWrappers = []any{
 		(*ClientMessage_Play)(nil),
@@ -640,7 +726,7 @@ func file_gunsurvival_v1_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_gunsurvival_v1_game_proto_rawDesc), len(file_gunsurvival_v1_game_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

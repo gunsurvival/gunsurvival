@@ -14,7 +14,7 @@ const (
 	graveLifetime = 60 * rules.TickRate
 	hauntedShare  = 0.3 // of graves have spiders in them
 	// Epitaphs is how many inscriptions clients know.
-	Epitaphs = 24
+	Epitaphs = 32
 )
 
 // Grave keeps what its owner carried, until somebody shoots it.

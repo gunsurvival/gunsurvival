@@ -34,6 +34,7 @@ type Input struct {
 
 	Use   bool // pick up or put on what lies here
 	Taunt bool
+	Power bool // of the runtime
 }
 
 // Player is what makes an entity somebody's own, besides their hands.
@@ -47,6 +48,9 @@ type Player struct {
 	painted int
 	taunted int
 	using   bool
+
+	runtime  Runtime
+	cooldown int // until its power works again
 }
 
 func (w *World) newPlayer(s *Seat) ecs.Entity {
@@ -59,18 +63,13 @@ func (w *World) newPlayer(s *Seat) ecs.Entity {
 }
 
 func (w *World) spawn(e ecs.Entity) {
-	at := w.freePlace(rules.PlayerRadius)
-	*w.place.Get(e) = at
+	w.moveTo(e, w.freePlace(rules.PlayerRadius))
 	hands := rules.NewHands()
 	hands.Protected = true
 	*w.hands.Get(e) = hands
 	w.health.Get(e).Now = rules.MaxHealth
 	p := w.player.Get(e)
 	*p = Player{seat: p.seat, timer: protectTicks}
-	trail := w.trail.Get(e)
-	for i := range trail {
-		trail[i] = at
-	}
 }
 
 // Apply plays what the player did in one tick. A player moves only through inputs,
@@ -105,6 +104,10 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 		p.noise = shotNoise
 		w.happen(Taunt, *at)
 	}
+	if in.Power && !hands.Boxed {
+		w.usePower(s)
+		w.flush()
+	}
 	if fired > 0 {
 		p.noise = shotNoise
 		gun := hands.Held().Gun
@@ -124,7 +127,8 @@ func (w *World) stepPlayers() {
 		p.noise = max(0, p.noise-1)
 		p.painted = max(0, p.painted-1)
 		p.taunted = max(0, p.taunted-1)
-		if w.alive(s) && p.still == 0 && w.tick%rustleEvery == 0 {
+		p.cooldown = max(0, p.cooldown-1)
+		if w.alive(s) && p.still == 0 && p.runtime != Python && w.tick%rustleEvery == 0 {
 			if at := *w.place.Get(s.entity); w.Map.InBush(at) {
 				w.happen(Rustle, at)
 			}
@@ -163,7 +167,8 @@ func (w *World) playerDied(self ecs.Entity, by Blame) {
 // hidden players are in a bush and gave nobody a reason to look.
 func (w *World) hidden(s *Seat) bool {
 	p := w.player.Get(s.entity)
-	return p.still >= stillTicks && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
+	still := p.still >= stillTicks || p.runtime == Python
+	return still && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
 }
 
 // disguised players look like a crate to everyone, until they move.

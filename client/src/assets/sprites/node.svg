@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A package with too many dependencies</title>
+<path d="M44 52 34 16l30-6 10 36z" fill="#c98a4b"/><path d="M84 44l4-34 34 4-4 34z" fill="#e0a868"/><path d="M128 48l16-32 28 14-14 34z" fill="#b8743a"/>
+<path d="M36 22l28-6M88 20l32 4M141 26l24 12" stroke-width="5"/>
+<path d="M100 36l70 34c4 26 4 60 0 84l-70 36-70-36c-4-24-4-58 0-84z" fill="#6cc24a"/>
+<path d="M44 78l54-26" stroke="#b5ec98" stroke-width="9"/>
+<path d="M30 70l70 34 70-34" stroke="#3f8a2c" stroke-width="6"/>
+<circle cx="68" cy="112" r="21" fill="#fff"/><circle cx="134" cy="108" r="25" fill="#fff"/>
+<circle cx="60" cy="106" r="7" fill="#20262b" stroke="none"/><circle cx="146" cy="116" r="8" fill="#20262b" stroke="none"/>
+<path d="M66 152c8-8 14 6 22-2s14 6 22-2 16 4 24-4" stroke-width="7"/>
+</svg>

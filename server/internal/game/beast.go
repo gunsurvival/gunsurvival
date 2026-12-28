@@ -16,6 +16,16 @@ const (
 	Spider
 	Clown
 	Runaway // a crate with legs
+
+	// Those in languages.go.
+
+	Gopher    // Go
+	Goroutine // what a gopher becomes
+	Cup       // Java
+	Package   // Node
+	Crab      // Rust
+	Snake     // Python
+	Elephant  // PHP
 	beastKinds
 )
 
@@ -26,6 +36,9 @@ type beastStats struct {
 	sight  float64
 	think  func(w *World, self ecs.Entity)
 	died   func(w *World, self ecs.Entity, by Blame)
+	shot   func(w *World, self ecs.Entity, by Blame) // nil if it does not mind
+
+	runtime Runtime // that it leaves behind
 }
 
 // statsOf is a function because the minds in it refer back to it.
@@ -35,8 +48,19 @@ func statsOf(kind BeastKind) beastStats {
 		Spider:  {radius: 24, health: 20, speed: 285, sight: 600, think: (*World).spiderThinks, died: (*World).beastGone},
 		Clown:   {radius: 40, health: 110, speed: 170, sight: 620, think: (*World).clownThinks, died: (*World).clownDied},
 		Runaway: {radius: rules.CrateRadius, health: 75, speed: 315, sight: 700, think: (*World).runawayThinks, died: (*World).runawayDied},
+
+		Gopher:    {radius: 36, health: 40, speed: 190, sight: 380, think: (*World).runawayThinks, died: (*World).languageDied, shot: (*World).gopherShot},
+		Goroutine: {radius: 22, health: 20, speed: 330, sight: 700, think: (*World).runawayThinks, died: (*World).languageDied},
+		Cup:       {radius: 44, health: 170, speed: 125, think: (*World).javaThinks, died: (*World).languageDied, runtime: Java},
+		Package:   {radius: 44, health: 120, speed: 150, think: (*World).nodeThinks, died: (*World).languageDied, runtime: Node},
+		Crab:      {radius: 38, health: 80, speed: 270, sight: 560, think: (*World).crabThinks, died: (*World).languageDied, runtime: Rust},
+		Snake:     {radius: 30, health: 90, speed: 225, sight: 480, think: (*World).pythonThinks, died: (*World).languageDied, runtime: Python},
+		Elephant:  {radius: 52, health: 130, speed: 165, sight: 420, think: (*World).elephantThinks, died: (*World).elephantDied, runtime: PHP},
 	}[kind]
 }
+
+// Radius is also what clients let bullets hit.
+func (k BeastKind) Radius() float64 { return statsOf(k).radius }
 
 const (
 	wolves       = 5
@@ -63,19 +87,32 @@ type Beast struct {
 	bored  int         // until it wants to go somewhere else
 	goal   rules.Place // when it has nobody to chase
 	noises int
+	loot   []Item // that it took, and gives back when it dies
+	reborn bool
 }
 
-func (w *World) newBeast(kind BeastKind, at rules.Place) {
+// newBeast adds a creature that stays until somebody kills it.
+func (w *World) newBeast(kind BeastKind, at rules.Place) { w.spawnBeast(&Beast{Kind: kind}, at, 0) }
+
+// spawnBeast adds a creature that leaves again after some ticks, if that is not 0.
+func (w *World) spawnBeast(b *Beast, at rules.Place, lifetime int) {
+	b.goal = at
 	w.later(func() {
-		stats := statsOf(kind)
+		stats := statsOf(b.Kind)
 		trail := Trail{}
 		for i := range trail {
 			trail[i] = at
 		}
 		e := ecs.NewMap6[Thing, rules.Place, Body, Health, Trail, Beast](w.ecs).NewEntity(
-			w.newThing(), &at, &Body{stats.radius}, &Health{stats.health, stats.health}, &trail, &Beast{Kind: kind, goal: at})
+			w.newThing(), &at, &Body{stats.radius}, &Health{stats.health, stats.health}, &trail, b)
 		w.mind.Add(e, &Mind{stats.think})
 		w.onDeath.Add(e, &OnDeath{stats.died})
+		if stats.shot != nil {
+			w.onShot.Add(e, &OnShot{stats.shot})
+		}
+		if lifetime > 0 {
+			w.lifetime.Add(e, &Lifetime{lifetime})
+		}
 	})
 }
 
@@ -234,7 +271,7 @@ func (w *World) newRunaway(at rules.Place) {
 
 func (w *World) runawayThinks(self ecs.Entity) {
 	at := *w.place.Get(self)
-	if hunter, _ := w.prey(at, statsOf(Runaway).sight); hunter != nil {
+	if hunter, _ := w.prey(at, statsOf(w.beast.Get(self).Kind).sight); hunter != nil {
 		w.walk(self, *w.place.Get(hunter.entity), -1)
 		return
 	}
@@ -279,6 +316,12 @@ func (w *World) populate(first bool) {
 	}
 	for range missing {
 		w.newBeast(Wolf, w.freePlace(60))
+	}
+	for range languages {
+		w.addLanguage(&living)
+		if !first {
+			break
+		}
 	}
 	if living[Clown] == 0 {
 		w.newBeast(Clown, w.freePlace(60))

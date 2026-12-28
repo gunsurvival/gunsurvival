@@ -17,6 +17,9 @@ const app = new Application();
 const [textures, rulesModule] = await Promise.all([
   loadTextures(),
   WebAssembly.compileStreaming(fetch(rulesUrl)),
+  // Pixi draws names with them, and does not wait.
+  document.fonts.load("700 18px 'Baloo 2'"),
+  document.fonts.load("24px Bungee"),
   app.init({
     resizeTo: window,
     background: "#10231c",
@@ -62,6 +65,10 @@ try {
         onRoster(roster) {
           people.update(roster);
           screen.showPeople();
+        },
+        onMischief({ kind }) {
+          screen.warn(kind);
+          audio.alarm();
         },
         onObituary(obituary) {
           screen.announce(obituary);

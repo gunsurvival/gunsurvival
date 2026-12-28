@@ -67,6 +67,7 @@ func (w *World) Leave(id PlayerID) {
 	w.seats = slices.Delete(w.seats, i, i+1)
 	if s.entity != (ecs.Entity{}) {
 		w.remove(s.entity)
+		s.entity = ecs.Entity{} // a decoy may still ask
 	}
 	w.flush()
 	w.crown()

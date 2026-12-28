@@ -34,7 +34,7 @@ export class GraveView implements EntityView<Grave> {
     const text = new Text({
       text: inscription,
       style: {
-        ...{ fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: "600", fill: 0xe8f0ec, align: "center" },
+        ...{ fontFamily: "Baloo 2, sans-serif", fontSize: 15, fontWeight: "600", fill: 0xe8f0ec, align: "center" },
         stroke: { color: OUTLINE, width: 4, join: "round" },
       },
       anchor: { x: 0.5, y: 0 },
@@ -53,12 +53,14 @@ export class ItemView implements EntityView<Item> {
   private readonly picture = new Container();
   private age = Math.random() * 1000;
 
-  constructor(textures: Textures, { kind, gun }: Item) {
+  constructor(textures: Textures, { kind, which }: Item) {
     const glow = new Graphics().circle(0, 0, 34).fill({ color: 0xffffff, alpha: 0.12 });
     if (kind === ItemKind.Medkit) this.picture.addChild(medkit());
     else if (kind === ItemKind.Box) this.picture.addChild(sized(new Sprite(textures.crateEmpty), 56));
-    else if (kind === ItemKind.Gun && textures.guns[gun])
-      this.picture.addChild(sized(new Sprite(textures.guns[gun]), 78));
+    else if (kind === ItemKind.Gun && textures.guns[which])
+      this.picture.addChild(sized(new Sprite(textures.guns[which]), 78));
+    else if (kind === ItemKind.Runtime && textures.runtimes[which])
+      this.picture.addChild(chip(), sized(new Sprite(textures.runtimes[which]), 46));
     else this.picture.addChild(ammo());
     this.root.addChild(glow, this.picture);
   }
@@ -75,6 +77,18 @@ function sized(sprite: Sprite, size: number): Sprite {
   sprite.anchor.set(0.5);
   sprite.scale.set(size / Math.max(sprite.texture.width, sprite.texture.height));
   return sprite;
+}
+
+/** What a runtime comes on. */
+function chip(): Graphics {
+  const context = new Graphics();
+  for (const at of [-16, 0, 16]) context.rect(at - 4, -39, 8, 78).rect(-39, at - 4, 78, 8);
+  return context
+    .fill(0xffd23f)
+    .stroke({ width: 3, color: OUTLINE })
+    .roundRect(-31, -31, 62, 62, 9)
+    .fill(0x2f5a49)
+    .stroke({ width: 4, color: OUTLINE });
 }
 
 function medkit(): Graphics {

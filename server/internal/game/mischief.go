@@ -1,0 +1,182 @@
+package game
+
+import (
+	"math"
+
+	"github.com/mlange-42/ark/ecs"
+
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
+)
+
+// Mischief is what the world does to everybody at once, every now and then.
+type Mischief int
+
+const (
+	NoMischief    Mischief = iota
+	NpmInstall             // crates with legs, everywhere
+	StandUp                // the clown brought its team
+	OnCall                 // more wolves than usual, and they want something
+	FridayDeploy           // look up
+	Docker                 // everybody is in a container
+	MergeConflict          // everybody is where somebody else was
+	mischiefs
+)
+
+const (
+	mischiefEvery = 70 * rules.TickRate // at least, and up to half as long again
+	// Everybody is told this long before it starts.
+	mischiefWarning = 3 * rules.TickRate
+
+	rainTicks     = 9 * rules.TickRate
+	rainEvery     = 14
+	fallTicks     = 75 // how long a rocket can be seen coming
+	rainAround    = 420
+	rainDamage    = 60
+	rainRadius    = 150
+	guestLifetime = 45 * rules.TickRate
+)
+
+// schedule says what comes when. Only one thing at a time.
+type schedule struct {
+	at   uint32 // the tick in which it starts, 0 for not planned yet
+	next Mischief
+	last Mischief
+	rain int // ticks left
+}
+
+// mischief is a system.
+func (w *World) mischief() {
+	s := &w.schedule
+	if s.rain > 0 {
+		s.rain--
+		if s.rain%rainEvery == 0 {
+			w.dropRocket()
+		}
+	}
+	playing := w.someoneAlive() != nil
+	switch {
+	case len(w.Map.Spots) == 0: // the empty map stays empty
+	case s.at == 0 || !playing && w.tick >= s.at-mischiefWarning:
+		s.at = w.tick + mischiefEvery + uint32(w.rng.IntN(mischiefEvery/2)) //nolint:gosec // small
+	case w.tick == s.at-mischiefWarning:
+		for s.next = s.last; s.next == s.last; {
+			s.next = 1 + Mischief(w.rng.IntN(int(mischiefs)-1))
+		}
+		w.warning = s.next
+	case w.tick == s.at:
+		w.start(s.next)
+		s.last, s.at = s.next, 0
+	default:
+	}
+}
+
+// TakeWarning returns what is about to happen, once.
+func (w *World) TakeWarning() Mischief {
+	warning := w.warning
+	w.warning = NoMischief
+	return warning
+}
+
+func (w *World) start(m Mischief) {
+	switch m {
+	case NpmInstall:
+		w.invite(Runaway, 10)
+	case StandUp:
+		w.invite(Clown, 4)
+	case OnCall:
+		w.invite(Wolf, 7)
+	case FridayDeploy:
+		w.schedule.rain = rainTicks
+	case Docker:
+		for _, s := range w.seats {
+			if w.alive(s) {
+				w.hands.Get(s.entity).Boxed = true
+				w.happen(Pickup, *w.place.Get(s.entity))
+			}
+		}
+	case MergeConflict:
+		w.swapPlaces()
+	case NoMischief, mischiefs:
+	default:
+	}
+}
+
+// invite lets creatures appear around the players. They leave again after a while.
+func (w *World) invite(kind BeastKind, count int) {
+	for range count {
+		s := w.someoneAlive()
+		if s == nil {
+			return
+		}
+		w.spawnBeast(&Beast{Kind: kind}, w.around(*w.place.Get(s.entity), 550, 900, 60), guestLifetime)
+	}
+}
+
+// swapPlaces moves every living player to where another one is.
+func (w *World) swapPlaces() {
+	var living []*Seat
+	for _, s := range w.seats {
+		if w.alive(s) {
+			living = append(living, s)
+		}
+	}
+	w.rng.Shuffle(len(living), func(i, j int) { living[i], living[j] = living[j], living[i] })
+	places := make([]rules.Place, len(living))
+	for i, s := range living {
+		places[i] = *w.place.Get(s.entity)
+	}
+	for i, s := range living {
+		to := places[(i+1)%len(places)]
+		w.happen(Splat, places[i])
+		w.moveTo(s.entity, to)
+	}
+}
+
+// moveTo puts somebody elsewhere. Bullets that look into the past find them there too.
+func (w *World) moveTo(e ecs.Entity, at rules.Place) {
+	*w.place.Get(e) = at
+	trail := w.trail.Get(e)
+	for i := range trail {
+		trail[i] = at
+	}
+}
+
+// Falling is a rocket on its way down. It goes off when its lifetime is over.
+type Falling struct{}
+
+func (w *World) dropRocket() {
+	s := w.someoneAlive()
+	if s == nil {
+		return
+	}
+	at := w.around(*w.place.Get(s.entity), 0, rainAround, 0)
+	w.happen(Incoming, at)
+	w.later(func() {
+		ecs.NewMap4[rules.Place, Falling, Lifetime, OnExpiry](w.ecs).
+			NewEntity(&at, &Falling{}, &Lifetime{fallTicks}, &OnExpiry{(*World).rocketLanded})
+	})
+}
+
+func (w *World) rocketLanded(self ecs.Entity) {
+	w.explode(*w.place.Get(self), rainRadius, rainDamage, Blame{Cause: BySky})
+}
+
+func (w *World) someoneAlive() *Seat {
+	var living []*Seat
+	for _, s := range w.seats {
+		if w.alive(s) {
+			living = append(living, s)
+		}
+	}
+	if len(living) == 0 {
+		return nil
+	}
+	return living[w.rng.IntN(len(living))]
+}
+
+// around is a random place at some distance from another, outside of anything solid.
+func (w *World) around(at rules.Place, nearest, farthest, radius float64) rules.Place {
+	sin, cos := math.Sincos(w.rng.Float64() * 2 * math.Pi)
+	d := nearest + w.rng.Float64()*(farthest-nearest)
+	return w.Map.PushOut(rules.Place{X: at.X + cos*d, Y: at.Y + sin*d}, radius)
+}

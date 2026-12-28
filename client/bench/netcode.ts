@@ -24,7 +24,7 @@ const HITS_TO_KILL = 4;
 
 type Position = { x: number; y: number };
 
-const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0 };
+const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0, power: 0 };
 
 const rulesModule = await WebAssembly.compile(
   await Bun.file(joinPath(import.meta.dir, "../src/game/rules.wasm")).arrayBuffer(),
@@ -74,6 +74,7 @@ async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind:
         onSnapshot: (snapshot) => match.receive(snapshot, performance.now()),
         onRoster() {},
         onObituary() {},
+        onMischief() {},
       };
     },
     () => {},

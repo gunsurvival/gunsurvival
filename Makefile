@@ -67,7 +67,7 @@ bots:
 # Rewrites the test data that both the Go and the TypeScript tests check.
 fixtures:
 	cd netcode && go test . -run Fixture -update
-	cd server && go test ./internal/rules -run Fixture -update
+	cd server && go test ./internal/rules ./internal/match -run Fixture -update
 	UPDATE_FIXTURES=1 bun test format
 
 fmt:

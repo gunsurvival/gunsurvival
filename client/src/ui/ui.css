@@ -424,6 +424,73 @@ canvas {
   }
 }
 
+.runtime {
+  position: absolute;
+  bottom: 20px;
+  left: 16px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 220px;
+  height: 88px;
+  padding: 8px 12px 6px 8px;
+  border: var(--line);
+  border-radius: var(--round);
+  background: #2f5a49;
+  box-shadow: var(--stand);
+  font-size: 14px;
+  line-height: 1.15;
+  animation: drop-in 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  & img {
+    width: 56px;
+    height: 56px;
+    filter: var(--worn-out, none);
+  }
+
+  & strong {
+    display: block;
+    color: var(--gold);
+    font: 400 17px / 1.2 var(--loud);
+  }
+
+  &.tired {
+    --worn-out: grayscale(1) brightness(0.7);
+  }
+
+  & .key {
+    margin-right: 5px;
+  }
+}
+
+.banner {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  padding: 12px 34px 9px;
+  border: 5px solid var(--ink);
+  border-radius: var(--round);
+  background: var(--plaid);
+  box-shadow: var(--stand);
+  text-align: center;
+  translate: -50% 0;
+  rotate: -1.5deg;
+  animation: slam 0.3s cubic-bezier(0.2, 1.7, 0.5, 1);
+
+  & h2 {
+    margin: 0;
+    font: 400 clamp(24px, 4.2vw, 44px) / 1.05 var(--loud);
+  }
+
+  & p {
+    margin: 2px 0 0;
+    font-size: 20px;
+  }
+}
+
 .guns {
   position: absolute;
   right: 16px;
@@ -639,6 +706,20 @@ canvas {
 
   .feed li {
     font-size: 13px;
+  }
+
+  .runtime {
+    height: 58px;
+    padding: 4px;
+
+    & img {
+      width: 42px;
+      height: 42px;
+    }
+
+    & div {
+      display: none;
+    }
   }
 
   .slot {

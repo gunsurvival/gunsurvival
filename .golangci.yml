@@ -228,6 +228,10 @@ linters:
         - pattern: ^rand\.(N|Int.*|Uint.*|Float.*|Perm|Shuffle|NormFloat64|ExpFloat64)$
           pkg: ^math/rand/v2$
           msg: use a *rand.Rand with a seed the caller chose, so a world can be replayed.
+        # Removing one during a query panics, and moves the components of others.
+        - pattern: ^.*\.(RemoveEntity|RemoveEntities|Reset)$
+          pkg: ^github\.com/mlange-42/ark/ecs$
+          msg: use World.remove, which waits until no query runs. See docs/architecture.md.
     funcorder:
       struct-method: false
     gocritic:

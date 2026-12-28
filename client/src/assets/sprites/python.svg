@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 -4 208 208" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>The head of a snake</title>
+<path d="M160 100h28M188 100l10-10M188 100l10 10" stroke-width="13"/><path d="M160 100h28M188 100l10-10M188 100l10 10" stroke="#e5484d" stroke-width="5"/>
+<path d="M8 58h54c58-24 104 4 106 42-2 38-48 66-106 42H8z" fill="#4584b6"/>
+<path d="M8 58h28v84H8z" fill="#ffd43b"/><path d="M52 60c10 26 10 54 0 80l22 6c14-30 14-62 0-92z" fill="#ffd43b" stroke="none"/>
+<path d="M92 54c22-6 40 0 54 14" stroke="#9cc7e6" stroke-width="8"/>
+<circle cx="112" cy="72" r="18" fill="#fff"/><circle cx="112" cy="128" r="18" fill="#fff"/>
+<path d="M96 80a18 18 0 0 1 24-26zM96 120a18 18 0 0 0 24 26z" fill="#35699a" stroke-width="6"/>
+<circle cx="118" cy="75" r="6" fill="#20262b" stroke="none"/><circle cx="118" cy="125" r="6" fill="#20262b" stroke="none"/>
+<circle cx="154" cy="90" r="3" fill="#20262b" stroke="none"/><circle cx="154" cy="110" r="3" fill="#20262b" stroke="none"/>
+</svg>

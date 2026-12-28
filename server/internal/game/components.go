@@ -45,6 +45,11 @@ type OnDeath struct {
 	React func(w *World, self ecs.Entity, by Blame)
 }
 
+// OnExpiry runs when the lifetime is over, before the entity goes.
+type OnExpiry struct {
+	React func(w *World, self ecs.Entity)
+}
+
 // Mind runs in every tick: it makes a creature.
 type Mind struct {
 	Think func(w *World, self ecs.Entity)
@@ -60,6 +65,10 @@ const (
 	ByWolf
 	BySpider
 	ByClown
+	ByCrab
+	ByPython
+	ByElephant
+	BySky
 )
 
 // Blame is who did it, and with what.
@@ -81,6 +90,7 @@ type stores struct {
 	onShot   *ecs.Map[OnShot]
 	onTouch  *ecs.Map[OnTouch]
 	onDeath  *ecs.Map[OnDeath]
+	onExpiry *ecs.Map[OnExpiry]
 	mind     *ecs.Map[Mind]
 
 	player    *ecs.Map[Player]
@@ -90,6 +100,7 @@ type stores struct {
 	item      *ecs.Map[Item]
 	beast     *ecs.Map[Beast]
 	happening *ecs.Map[Happening]
+	decoy     *ecs.Map[Decoy]
 }
 
 func newStores(w *ecs.World) stores {
@@ -97,7 +108,7 @@ func newStores(w *ecs.World) stores {
 		thing: ecs.NewMap[Thing](w), place: ecs.NewMap[rules.Place](w), hands: ecs.NewMap[rules.Hands](w),
 		body: ecs.NewMap[Body](w), health: ecs.NewMap[Health](w), trail: ecs.NewMap[Trail](w),
 		lifetime: ecs.NewMap[Lifetime](w), onShot: ecs.NewMap[OnShot](w), onTouch: ecs.NewMap[OnTouch](w),
-		onDeath: ecs.NewMap[OnDeath](w), mind: ecs.NewMap[Mind](w),
+		onDeath: ecs.NewMap[OnDeath](w), mind: ecs.NewMap[Mind](w), onExpiry: ecs.NewMap[OnExpiry](w), decoy: ecs.NewMap[Decoy](w),
 		player: ecs.NewMap[Player](w), bullet: ecs.NewMap[Bullet](w), crate: ecs.NewMap[Crate](w),
 		grave: ecs.NewMap[Grave](w), item: ecs.NewMap[Item](w), beast: ecs.NewMap[Beast](w),
 		happening: ecs.NewMap[Happening](w),
@@ -117,6 +128,7 @@ type filters struct {
 	items      *ecs.Filter3[Thing, rules.Place, Item]
 	beasts     *ecs.Filter4[Thing, rules.Place, Beast, Health]
 	happenings *ecs.Filter3[Thing, rules.Place, Happening]
+	decoys     *ecs.Filter3[Thing, rules.Place, Decoy]
 }
 
 func newFilters(w *ecs.World) filters {
@@ -126,6 +138,6 @@ func newFilters(w *ecs.World) filters {
 		mortals: ecs.NewFilter1[Lifetime](w), minds: ecs.NewFilter1[Mind](w),
 		crates: ecs.NewFilter3[Thing, rules.Place, Crate](w), graves: ecs.NewFilter3[Thing, rules.Place, Grave](w),
 		items: ecs.NewFilter3[Thing, rules.Place, Item](w), beasts: ecs.NewFilter4[Thing, rules.Place, Beast, Health](w),
-		happenings: ecs.NewFilter3[Thing, rules.Place, Happening](w),
+		happenings: ecs.NewFilter3[Thing, rules.Place, Happening](w), decoys: ecs.NewFilter3[Thing, rules.Place, Decoy](w),
 	}
 }

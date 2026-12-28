@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js";
+import { OUTLINE } from "./palette";
 
 /** Two feet under a crate that should not have any. */
 export class Legs {
@@ -8,10 +9,10 @@ export class Legs {
     const foot = new Graphics()
       .roundRect(-9, -4, 18, 26, 7)
       .fill(0xf0a26b)
-      .stroke({ width: 3, color: 0x20262b })
+      .stroke({ width: 3, color: OUTLINE })
       .roundRect(-12, 14, 24, 12, 6)
       .fill(0xe5484d)
-      .stroke({ width: 3, color: 0x20262b });
+      .stroke({ width: 3, color: OUTLINE });
     foot.x = side * 20;
     return foot;
   });

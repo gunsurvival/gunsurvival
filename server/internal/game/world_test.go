@@ -27,13 +27,7 @@ func newDuel(distance float64) *World {
 	return w
 }
 
-func (w *World) put(id PlayerID, at rules.Place) {
-	e := w.seat(id).entity
-	*w.place.Get(e) = at
-	for i := range w.trail.Get(e) {
-		w.trail.Get(e)[i] = at
-	}
-}
+func (w *World) put(id PlayerID, at rules.Place) { w.moveTo(w.seat(id).entity, at) }
 
 func (w *World) at(id PlayerID) rules.Place { return *w.place.Get(w.seat(id).entity) }
 func (w *World) healthOf(id PlayerID) int   { return w.health.Get(w.seat(id).entity).Now }
@@ -238,7 +232,7 @@ func TestDeathDropsGunsIntoAGrave(t *testing.T) {
 			gun = &item
 		}
 	}
-	if gun == nil || gun.Gun != rules.AWP {
+	if gun == nil || gun.Held.Gun != rules.AWP {
 		t.Fatal("no AWP in the grave")
 	}
 	w.put(shooter, gun.Place)
@@ -310,7 +304,7 @@ func TestAWildCrowd(t *testing.T) {
 				angle := w.rng.Float64() * 7
 				inputs[id] = Input{
 					MoveX: math.Cos(angle), MoveY: math.Sin(angle), Aim: w.rng.Float64() * 7, Shoot: w.chance(0.7), Swap: w.chance(0.2),
-					Use: w.chance(0.5), Taunt: w.chance(0.1),
+					Use: w.chance(0.5), Taunt: w.chance(0.1), Power: w.chance(0.3),
 				}
 			}
 			w.Apply(id, inputs[id], int(id))
@@ -320,7 +314,9 @@ func TestAWildCrowd(t *testing.T) {
 			for id := PlayerID(1); id <= 16; id++ {
 				gun := rules.GunKind(1 + w.rng.IntN(int(rules.PaintGun)))
 				w.handsOf(id).Slots[1] = rules.Held{Gun: gun, Loaded: 1, Spare: 20}
+				w.install(w.seat(id).entity, Runtime(1+w.rng.IntN(int(PHP))), w.at(id))
 			}
+			w.start(1 + Mischief(tick/300)%(mischiefs-1))
 			w.Leave(3)
 			w.Join(3)
 			w.Play(3, "again")
@@ -335,7 +331,7 @@ func TestAWildCrowd(t *testing.T) {
 			}
 		}
 	}
-	for _, what := range []What{Explosion, Rustle, Taunt, CrateHit, CrateBroke, Pickup, Bite, Splat, Honk, Death, Squeal} {
+	for _, what := range []What{Explosion, Rustle, Taunt, CrateHit, CrateBroke, Pickup, Bite, Splat, Honk, Death, Squeal, Incoming, Poof, Reborn, Borrowed} {
 		if !kinds[what] {
 			t.Errorf("happening %d never happened", what)
 		}

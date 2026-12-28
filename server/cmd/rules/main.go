@@ -58,7 +58,7 @@ func step() int32 {
 	at := rules.Place{X: buffer[0], Y: buffer[1]}
 	h := rules.Hands{
 		Aim: buffer[2], Slot: int(buffer[3]) & 1, Wait: int(buffer[4]),
-		Reloading: buffer[5] != 0, Shots: int(buffer[6]), Protected: buffer[7] != 0, Boxed: buffer[8] != 0,
+		Reloading: buffer[5] != 0, Shots: int(buffer[6]), Protected: buffer[7] != 0, Boxed: buffer[8] != 0, Fast: buffer[15] != 0,
 	}
 	for i := range h.Slots {
 		from := buffer[9+3*i:]

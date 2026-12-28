@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A crab with opinions about memory</title>
+<g stroke-width="10"><path d="M46 138l-26 14-4 20M58 154l-18 18v18M154 138l26 14 4 20M142 154l18 18v18"/></g>
+<path d="M40 104C16 100 6 84 12 66M160 104c24-4 34-20 28-38" stroke-width="22"/><path d="M40 104C16 100 6 84 12 66M160 104c24-4 34-20 28-38" stroke="#d9572a" stroke-width="9"/>
+<path d="M12 72C-6 46 8 14 34 12L26 38l26-12c8 24-12 50-40 46z" fill="#ef6c35"/><path d="M188 72c18-26 4-58-22-60l8 26-26-12c-8 24 12 50 40 46z" fill="#ef6c35"/>
+<path d="M74 84V58M126 84V54" stroke-width="14"/>
+<path d="M30 132l-10-16 20-2-2-20 20 6 6-20 18 12 18-16 18 16 18-12 6 20 20-6-2 20 20 2-10 16c0 34-34 46-70 46s-70-12-70-46z" fill="#ef6c35"/>
+<path d="M56 116c12-12 26-16 42-17" stroke="#ffb48a" stroke-width="9"/>
+<circle cx="74" cy="50" r="19" fill="#fff"/><circle cx="126" cy="46" r="19" fill="#fff"/>
+<path d="M55 47a19 19 0 0 1 38-1zM107 43a19 19 0 0 1 38-1z" fill="#ef6c35" stroke-width="7"/>
+<circle cx="80" cy="56" r="6" fill="#20262b" stroke="none"/><circle cx="121" cy="52" r="6" fill="#20262b" stroke="none"/>
+<path d="M68 142c20 16 48 14 68-8M136 134l8 8" stroke-width="7"/>
+</svg>

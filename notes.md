@@ -17,6 +17,10 @@
 
 - Giữ Pixi (đã là WebGL/WebGPU). Chỉ đổi bộ vẽ nếu đo trên điện thoại yếu mà phần vẽ không giữ được 60 FPS.
 
+- **Khu rừng là một server production.** Đây là cái làm game khác các game bắn súng .io khác: ngôn ngữ lập trình là thú hoang, sự cố vận hành là sự kiện của map. Ý tưởng mới nên hỏi trước: nó có hợp thế giới này không?
+- Người chơi thấy mình là tên cướp, thấy mọi người khác là cảnh sát.
+- Đạn, súng cầm tay vẽ bằng code (nhìn từ trên xuống). HUD và đồ rơi dùng ảnh súng nhìn ngang.
+
 ## Vòng chơi
 
 Vào ngay → súng lục yếu → phá thùng, săn quái lấy súng xịn → đụng người → chết rơi đồ → hồi sinh sau 3 giây.
@@ -29,39 +33,60 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - [x] 2. Tách lớp transport, thêm WebTransport
 - [x] 3. Gửi lặp input, bộ đệm tự co giãn, sửa sai mượt
 - [x] 4. Snapshot theo bit + delta
-- [ ] 5. Dự đoán bắn và bù trễ (làm cùng gameplay bắn)
+- [x] 5. Dự đoán bắn và bù trễ (làm cùng gameplay bắn)
 - [ ] 6. Mất kết nối rồi vào lại đúng chỗ cũ (cần nhất cho game theo lượt và điện thoại)
-- [ ] 7. Snapshot riêng cho từng người (cần cho trốn bụi)
+- [x] 7. Snapshot riêng cho từng người (cần cho trốn bụi)
 
 ## POC
 
-- [ ] 1. Bản đồ, đá, va chạm
-- [ ] 2. Bắn, máu, chết, hồi sinh (bất tử 2 giây)
-- [ ] 3. Design system, menu, HUD, màn hình chết
-- [ ] 4. Revolver, AK47, shotgun, AWP; vật phẩm (súng, đạn, máu); thùng; bia mộ. Tối đa 2 súng
-- [ ] 5. Trốn bụi và tiếng động
-- [ ] 6. Sói
+- [x] 1. Bản đồ, đá, va chạm
+- [x] 2. Bắn, máu, chết, hồi sinh (bất tử 2 giây)
+- [x] 3. Design system, menu, HUD, màn hình chết
+- [x] 4. Revolver, AK47, shotgun, AWP; vật phẩm (súng, đạn, máu); thùng; bia mộ. Tối đa 2 súng
+- [x] 5. Trốn bụi và tiếng động
+- [x] 6. Sói
 
 ## Ý tưởng
 
-### Trong POC
+### Đã có trong game
 
 - **Tiếng động là vũ khí.** Chạy qua bụi thì bụi rung, bắn thì lộ. Server không gửi vị trí người đang trốn, nên hack cũng không nhìn thấy.
-- **Bia mộ giữ đồ.** Chết để lại bia mộ. Ai phá thì lấy đồ, kể cả chính chủ quay lại. Mỗi cái chết tạo ra một điểm tranh chấp.
-- **Đạn nảy khỏi đá** (nếu kịp). Bắn dội góc, đá thành công cụ chứ không chỉ là vật cản.
+- **Bia mộ giữ đồ.** Ai phá thì lấy, kể cả chính chủ. 30% có nhện bên trong. Mộ có khắc chữ.
+- **Đạn nảy khỏi đá**, và có thể quay về giết người bắn.
+- **Thùng mọc chân.** 14% thùng khi bị bắn sẽ chạy mất. Bắt được thì có súng xịn.
+- **Đội thùng.** Đứng yên thì mọi người thấy đúng một cái thùng. Không ai được server báo rằng đó là người.
+- **Vương miện.** Ba mạng trong một đời thì thành kẻ bị truy nã, sói ngửi thấy từ xa.
+- **Hề** sơn mọi người: dính sơn thì không trốn bụi được, để lại vệt chân, màn hình cũng dính.
+- **Ngôn ngữ lập trình.** Hạ con nào thì cài được runtime con đó, mỗi lúc một cái, đội trên đầu cho mọi người thấy:
+  - Go: bắn trúng thì chẻ ba. Runtime: thả phân thân giống hệt mình (phím F).
+  - Java: garbage collector, đi ăn hết đồ rơi. Runtime: cà phê, chạy nhanh hơn 22%.
+  - Node: đi đâu rải thùng tới đó. Runtime: tự đặt thùng (phím F).
+  - Rust: cua mượn súng rồi chạy. Runtime: giảm 35% sát thương.
+  - Python: rắn. Runtime: bò trong bụi vẫn tàng hình.
+  - PHP: giết rồi vẫn chưa chết. Runtime: thoát chết một lần.
+- **Sự cố**, hơn một phút một lần: npm install (thùng có chân), daily stand-up (cả đội là hề), on call (sói), deploy thứ Sáu (mưa rocket), Docker (ai cũng vào thùng), merge conflict (tráo chỗ mọi người).
+- **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
+
+### Chưa làm, đang gợi ý
+
+- **Bot của server khi vắng người.** `make bots` đã có bot dùng thử; đưa vào server thì phòng không bao giờ trống. Cần quyết: có ghi rõ là bot không.
+- **SQL injection:** đặt tên là `'; DROP TABLE players;--` thì có chuyện gì đó xảy ra. Đúng một lần.
+- **Kubernetes:** một con thú to, chết thì tự mọc lại ở chỗ khác. Phải hạ cả ba bản sao.
+- **Bug thật sự:** con bọ bò trên màn hình của một người, che tầm nhìn, chỉ người khác bắn được.
+- **Stack Overflow:** một cái bảng, đứng đọc thì được súng, nhưng đứng im 3 giây giữa bãi trống.
+- **sudo:** vật phẩm hiếm, 5 giây không ai cản được, và cả map thấy bạn ở đâu.
+- **Phản hồi trúng đạn khi ping cao.** Trên 180 ms, máu và tiếng trúng chỉ hiện khi server trả lời; hiện mới có nháy đỏ.
 
 ### Công nghệ
 
-- **Một bản luật game cho cả hai bên.** Viết bằng Go, biên dịch sang WASM bằng TinyGo, thay cho `move` viết hai lần. Thử nhỏ và đo trước khi làm đạn.
+- [x] **Một bản luật game cho cả hai bên.** Viết bằng Go, biên dịch sang WASM bằng TinyGo.
 - **Shader riêng trên Pixi:** bụi rung, tầm nhìn bị đá che, chớp đầu nòng, sơn của clown.
 
 ### Sau POC
 
-- **Sói săn kẻ đầu bảng.** Càng nhiều kill, sói càng tìm bạn và đầu bạn càng có giá. Tự cân bằng kẻ mạnh với người mới.
-- **Súng sơn của clown.** Sát thương thấp, nhưng người dính sơn không trốn bụi được và để lại vệt chân. Khắc chế trò trốn bụi.
-- Nhện, súng khác (Uzi, P90, RPK, RPG, Gatling), nhà có mái.
+- P90, RPK, nhà có mái (ảnh còn trong `assets/sprites`).
 - Hiệu ứng cháy, độc, làm chậm.
-- Tài khoản, chat, chế tạo, đói khát, cảm ứng mobile, âm thanh, battle royale.
+- Tài khoản, chat, chế tạo, đói khát, cảm ứng mobile, battle royale.
 
 ## Giao diện
 

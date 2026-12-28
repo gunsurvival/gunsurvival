@@ -84,6 +84,20 @@ export const happenings: Record<number, Layer[]> = {
     { wave: "sine", from: 900, to: 150, ms: 340, gain: 0.26 },
     { hiss: "highpass", from: 2800, to: 5200, ms: 240, gain: 0.2, at: 40 },
   ],
+  [What.Incoming]: [{ wave: "sine", from: 1900, to: 420, ms: 1200, gain: 0.12, attack: 60 }],
+  [What.Poof]: [
+    { hiss: "bandpass", from: 700, to: 2600, ms: 220, gain: 0.3, attack: 10 },
+    { wave: "sine", from: 420, to: 880, ms: 150, gain: 0.12 },
+  ],
+  [What.Reborn]: [
+    { wave: "sawtooth", from: 190, to: 520, ms: 420, gain: 0.2, attack: 40, wobble: { hertz: 19, depth: 26 } },
+    { wave: "square", from: 520, to: 500, ms: 300, gain: 0.12, at: 380, wobble: { hertz: 12, depth: 20 } },
+  ],
+  [What.Borrowed]: [
+    { hiss: "highpass", from: 3000, to: 5200, ms: 70, gain: 0.25 },
+    { wave: "square", from: 880, to: 440, ms: 90, gain: 0.12, at: 50 },
+    { wave: "square", from: 440, to: 220, ms: 130, gain: 0.12, at: 140 },
+  ],
   [What.Squeal]: [
     { wave: "sawtooth", from: 760, to: 1650, ms: 170, gain: 0.13, wobble: { hertz: 26, depth: 90 } },
     { wave: "sawtooth", from: 1650, to: 620, ms: 260, gain: 0.13, at: 160, wobble: { hertz: 26, depth: 90 } },
@@ -120,6 +134,12 @@ export const wasted: Layer[] = [311, 294, 277, 262].map((note, i, { length }) =>
   attack: 40,
   wobble: { hertz: 6, depth: i === length - 1 ? 13 : 4 },
 }));
+
+/** The dial-up modem of doom. */
+export const alarm: Layer[] = [
+  ...[0, 260, 520].map((at): Layer => ({ wave: "square", from: 740, to: 560, ms: 220, gain: 0.11, at })),
+  { wave: "sawtooth", from: 90, to: 60, ms: 900, gain: 0.2, attack: 60 },
+];
 
 export const dry: Layer[] = [{ hiss: "bandpass", from: 3200, to: 2200, ms: 28, gain: 0.24 }];
 

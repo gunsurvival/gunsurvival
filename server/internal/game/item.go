@@ -15,12 +15,14 @@ const (
 	AmmoItem ItemKind = iota
 	MedkitItem
 	GunItem
-	BoxItem   // an empty crate, to wear
+	BoxItem // an empty crate, to wear
+	RuntimeItem
 	takenItem // about to go: nobody else gets it in this tick
 )
 
 const (
-	itemRadius   = 26
+	// ItemRadius is known to clients, which say what a key would pick up.
+	ItemRadius   = 26
 	itemLifetime = 45 * rules.TickRate
 	medkitHeals  = 45
 	// Several items from one place land this far around it.
@@ -30,6 +32,8 @@ const (
 type Item struct {
 	Kind ItemKind
 	Held rules.Held // of a GunItem
+
+	Runtime Runtime // of a RuntimeItem
 }
 
 // gunItem is a gun with a full magazine and two spare ones.
@@ -41,7 +45,7 @@ func gunItem(gun rules.GunKind) Item {
 func (w *World) dropItem(at rules.Place, item Item) {
 	w.later(func() {
 		ecs.NewMap6[Thing, rules.Place, Body, Item, OnTouch, Lifetime](w.ecs).NewEntity(
-			w.newThing(), &at, &Body{itemRadius}, &item, &OnTouch{(*World).itemTouched}, &Lifetime{itemLifetime})
+			w.newThing(), &at, &Body{ItemRadius}, &item, &OnTouch{(*World).itemTouched}, &Lifetime{itemLifetime})
 	})
 }
 
@@ -52,7 +56,7 @@ func (w *World) dropLoot(at rules.Place, loot []Item) {
 		spot := at
 		if len(loot) > 1 {
 			sin, cos := math.Sincos(turn + 2*math.Pi*float64(i)/float64(len(loot)))
-			spot = w.Map.PushOut(rules.Place{X: at.X + cos*spill, Y: at.Y + sin*spill}, itemRadius)
+			spot = w.Map.PushOut(rules.Place{X: at.X + cos*spill, Y: at.Y + sin*spill}, ItemRadius)
 		}
 		w.dropItem(spot, item)
 	}
@@ -79,6 +83,8 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 		if taken = w.uses(player); taken {
 			hands.Boxed = true
 		}
+	case RuntimeItem:
+		taken = w.install(player, item.Runtime, at)
 	case takenItem:
 		return
 	default:
@@ -147,6 +153,9 @@ func (w *World) lootOf(player ecs.Entity) []Item {
 		if held.Gun != rules.NoGun && !held.Gun.Stats().Endless && held.Loaded+held.Spare > 0 {
 			loot = append(loot, Item{Kind: GunItem, Held: held})
 		}
+	}
+	if r := w.player.Get(player).runtime; r != NoRuntime {
+		loot = append(loot, runtimeItem(r))
 	}
 	if hands.Boxed {
 		loot = append(loot, Item{Kind: BoxItem})

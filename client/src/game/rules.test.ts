@@ -9,9 +9,9 @@ const rules = new Rules(module, fixture.seed);
 
 const start: Predicted = {
   ...{ x: fixture.start[0] ?? 0, y: fixture.start[1] ?? 0, aim: 0, slot: 0, wait: 0, reloading: 0, shots: 0 },
-  ...{ protected: 1, boxed: 0, gun0: 1, loaded0: 6, spare0: 0, gun1: 3, loaded1: 2, spare1: 4 },
+  ...{ protected: 1, boxed: 0, gun0: 1, loaded0: 6, spare0: 0, gun1: 3, loaded1: 2, spare1: 4, fast: 0 },
 };
-const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0 };
+const idle = { moveX: 0, moveY: 0, aim: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0, power: 0 };
 
 function expectClose(got: number[], want: number[]) {
   expect(got.length).toBe(want.length);
@@ -33,8 +33,9 @@ test("walks and shoots like the server", () => {
   rules.setCrates(fixture.crates.map(([x = 0, y = 0]) => ({ x, y })));
   let player = start;
   const angles: number[] = [];
-  fixture.play.forEach(({ ticks, move_x: moveX, move_y: moveY, aim, shoot, reload, swap }, i) => {
+  fixture.play.forEach(({ ticks, move_x: moveX, move_y: moveY, aim, shoot, reload, swap, fast }, i) => {
     const input = { ...idle, moveX, moveY, aim, shoot: Number(shoot), reload: Number(reload), swap: Number(swap) };
+    player = { ...player, fast: Number(fast) };
     for (let tick = 0; tick < ticks; tick++) {
       const after = rules.step(player, input);
       player = after.player;

@@ -2,9 +2,9 @@ import { ItemKind } from "../game/entities";
 import type { Frame } from "../game/match";
 import { PLAYER_RADIUS } from "../game/rules";
 import { el, setHidden, setText } from "./dom";
-import { gunName } from "./words";
+import { gunName, runtimeOf } from "./words";
 
-const REACH = PLAYER_RADIUS + 26; // itemRadius in server/internal/game/item.go
+export const ITEM_RADIUS = 26;
 
 /** Says what the E key would do here. */
 export class Prompt {
@@ -20,12 +20,14 @@ export class Prompt {
 
 function offerOf({ self, item }: Frame): string | undefined {
   if (!self || self.boxed) return undefined;
-  for (const { x, y, kind, gun } of item) {
-    if (Math.hypot(x - self.x, y - self.y) > REACH) continue;
+  for (const { x, y, kind, which } of item) {
+    if (Math.hypot(x - self.x, y - self.y) > PLAYER_RADIUS + ITEM_RADIUS) continue;
     if (kind === ItemKind.Box) return "Wear the box";
     const carried = [self.gun0, self.gun1];
     // Anything else is picked up without asking.
-    if (kind === ItemKind.Gun && !carried.includes(0) && !carried.includes(gun)) return `Swap for ${gunName(gun)}`;
+    if (kind === ItemKind.Gun && !carried.includes(0) && !carried.includes(which)) return `Swap for ${gunName(which)}`;
+    if (kind === ItemKind.Runtime && self.runtime !== 0 && self.runtime !== which)
+      return `Rewrite it in ${runtimeOf(which).name}`;
   }
   return undefined;
 }

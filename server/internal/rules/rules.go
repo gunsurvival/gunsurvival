@@ -16,6 +16,7 @@ const (
 
 	// boxedPace is how fast somebody walks with a crate over their head.
 	boxedPace = 0.6
+	fastPace  = 1.22
 	// unboxTicks is how long throwing off the crate takes. The gun is busy meanwhile.
 	unboxTicks = 15
 )
@@ -61,6 +62,8 @@ type Hands struct {
 	Protected bool
 	// Boxed players wear an empty crate.
 	Boxed bool
+	// Fast players had coffee.
+	Fast bool
 }
 
 // NewHands hold a full revolver.
@@ -71,12 +74,26 @@ func NewHands() Hands {
 // Held is the gun in use.
 func (h *Hands) Held() *Held { return &h.Slots[h.Slot] }
 
+// TakeAway removes the gun in use. Nobody is ever left without any.
+func (h *Hands) TakeAway() {
+	h.Slots[h.Slot] = Held{}
+	h.Slot = 1 - h.Slot
+	h.Reloading = false
+	h.Wait = swapTicks
+	if h.Slots[h.Slot].Gun == NoGun {
+		h.Slots[h.Slot] = NewHands().Slots[0]
+	}
+}
+
 // Step plays one tick of a living player's input. It returns how many bullets left the
 // gun; [Hands.PelletAngle] tells where to.
 func Step(at *Place, h *Hands, in Input, m *Map) (fired int) {
 	distance := float64(PlayerSpeed) / TickRate * h.Held().Gun.Stats().Pace
 	if h.Boxed {
 		distance *= boxedPace
+	}
+	if h.Fast {
+		distance *= fastPace
 	}
 	length := max(1, math.Hypot(in.MoveX, in.MoveY))
 	*at = m.PushOut(Place{at.X + in.MoveX/length*distance, at.Y + in.MoveY/length*distance}, PlayerRadius)

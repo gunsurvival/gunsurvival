@@ -11,6 +11,7 @@
 package game
 
 import (
+	"math"
 	"math/rand/v2"
 
 	"github.com/mlange-42/ark/ecs"
@@ -36,6 +37,8 @@ type World struct {
 	news   []News
 
 	rosterChanged bool
+	schedule      schedule
+	warning       Mischief // to tell everybody
 }
 
 // NewWorld has the map of that seed. See [rules.NewMap] for seed 0.
@@ -62,6 +65,7 @@ func (w *World) Step() {
 		w.remember,
 		w.stepBullets,
 		w.age,
+		w.mischief,
 		func() { w.populate(false) },
 	} {
 		system()
@@ -88,7 +92,7 @@ func (w *World) flush() {
 func (w *World) remove(e ecs.Entity) {
 	w.later(func() {
 		if w.ecs.Alive(e) {
-			w.ecs.RemoveEntity(e)
+			w.ecs.RemoveEntity(e) //nolint:forbidigo // this is where it waits
 		}
 	})
 }
@@ -141,7 +145,13 @@ func (w *World) age() {
 		life := q.Get()
 		life.Ticks--
 		if life.Ticks <= 0 {
-			w.remove(q.Entity())
+			e := q.Entity()
+			w.later(func() {
+				if expiry := w.onExpiry.Get(e); expiry != nil {
+					expiry.React(w, e)
+				}
+				w.remove(e)
+			})
 		}
 	}
 }
@@ -161,10 +171,14 @@ func (w *World) hurt(target ecs.Entity, damage int, by Blame) {
 			w.happen(CrateBroke, *w.place.Get(target))
 			return
 		}
-		w.player.Get(target).noise = hurtNoise
+		p := w.player.Get(target)
+		p.noise = hurtNoise
+		if p.runtime == Rust {
+			damage = int(math.Ceil(float64(damage) * rustTakes))
+		}
 	}
 	health.Now = max(0, health.Now-damage)
-	if health.Now > 0 {
+	if health.Now > 0 || w.survives(target) {
 		return
 	}
 	if death := w.onDeath.Get(target); death != nil {

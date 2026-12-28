@@ -1,5 +1,5 @@
 import { Assets, type Texture } from "pixi.js";
-import { guns, litter, pictures } from "../assets/pictures";
+import { beasts, guns, litter, pictures, runtimes } from "../assets/pictures";
 
 export type Textures = Awaited<ReturnType<typeof loadTextures>>;
 
@@ -9,10 +9,12 @@ export async function loadTextures() {
     Object.fromEntries(
       await Promise.all(Object.entries<string>(urls).map(async ([key, url]) => [key, await load(url)])),
     ) as Record<Key, Texture>;
-  const [named, gunTextures, litterTextures] = await Promise.all([
+  const [named, gunTextures, beastTextures, runtimeTextures, litterTextures] = await Promise.all([
     all(pictures),
     all(guns),
+    all(beasts),
+    all(runtimes),
     Promise.all(litter.map(load)),
   ]);
-  return { ...named, guns: gunTextures, litter: litterTextures };
+  return { ...named, guns: gunTextures, beasts: beastTextures, runtimes: runtimeTextures, litter: litterTextures };
 }

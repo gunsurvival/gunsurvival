@@ -19,7 +19,9 @@ const (
 	maxID = 1<<24 - 1
 
 	maxCount = 255 // of ammo, or ticks
-	maxKind  = 15  // guns, items, creatures and happenings each have fewer
+	maxKind  = 15  // guns, items, creatures and runtimes each have fewer
+
+	maxCooldown = 600 // ticks
 )
 
 // The kinds of entities, by their place in realtime.Entities.
@@ -55,6 +57,7 @@ func realtime(size float64) netcode.Realtime {
 			netcode.Flag("swap"),
 			netcode.Flag("use"),
 			netcode.Flag("taunt"),
+			netcode.Flag("power"),
 		},
 		Entities: []netcode.Kind{
 			// Only the player themselves gets this.
@@ -68,11 +71,14 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Flag("boxed"),
 				netcode.Count("gun0", maxKind), netcode.Count("loaded0", maxCount), netcode.Count("spare0", maxCount),
 				netcode.Count("gun1", maxKind), netcode.Count("loaded1", maxCount), netcode.Count("spare1", maxCount),
+				netcode.Flag("fast"),
 				netcode.Count("health", rules.MaxHealth),
 				netcode.Flag("painted"),
 				netcode.Flag("crowned"),
 				netcode.Flag("hidden"),
 				netcode.Count("respawn", maxCount),
+				netcode.Count("runtime", maxKind),
+				netcode.Count("cooldown", maxCooldown),
 			)},
 			// Where the camera looks while the player does not live.
 			focusKind: {Name: "focus", Fields: place()},
@@ -84,6 +90,8 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Flag("boxed"),
 				netcode.Flag("painted"),
 				netcode.Flag("crowned"),
+				netcode.Count("runtime", maxKind),
+				netcode.Count("looks", maxID),
 			)},
 			bulletKind: {Name: "bullet", Fields: still(
 				fixed(netcode.Angle("angle")),
@@ -99,14 +107,14 @@ func realtime(size float64) netcode.Realtime {
 			)},
 			itemKind: {Name: "item", Fields: still(
 				netcode.Count("kind", maxKind),
-				netcode.Count("gun", maxKind),
+				netcode.Count("which", maxKind), // gun or runtime
 			)},
 			beastKind: {Name: "beast", Fields: place(
 				netcode.Count("kind", maxKind),
 				netcode.Angle("aim"),
 				netcode.Count("health", 100), // percent
 			)},
-			happeningKind: {Name: "happening", Fields: still(netcode.Count("what", maxKind))},
+			happeningKind: {Name: "happening", Fields: still(netcode.Count("what", 31))},
 		},
 	}
 }
@@ -121,7 +129,7 @@ func inputOf(in []float64) game.Input {
 	return game.Input{
 		MoveX: in[0], MoveY: in[1], Aim: in[2],
 		Shoot: in[3] != 0, Reload: in[4] != 0, Swap: in[5] != 0,
-		Use: in[6] != 0, Taunt: in[7] != 0,
+		Use: in[6] != 0, Taunt: in[7] != 0, Power: in[8] != 0,
 	}
 }
 
@@ -129,15 +137,16 @@ func capture(v *game.View, s *netcode.Snapshot) {
 	if me := v.Self; me != nil {
 		first, second := me.Slots[0], me.Slots[1]
 		s.Add(selfKind, uint32(me.ID), me.X, me.Y, me.Aim,
-			float64(me.Slot), float64(me.Wait), flag(me.Reloading), float64(me.Shots), flag(me.Protected), flag(me.Boxed),
+			float64(me.Slot), float64(me.Wait), bit(me.Reloading), float64(me.Shots), bit(me.Protected), bit(me.Boxed),
 			float64(first.Gun), float64(first.Loaded), float64(first.Spare),
-			float64(second.Gun), float64(second.Loaded), float64(second.Spare),
-			float64(me.Health), flag(me.Painted), flag(me.Crowned), flag(me.Hidden), float64(me.Respawn))
+			float64(second.Gun), float64(second.Loaded), float64(second.Spare), bit(me.Fast),
+			float64(me.Health), bit(me.Painted), bit(me.Crowned), bit(me.Hidden), float64(me.Respawn),
+			float64(me.Runtime), float64(me.Cooldown))
 	}
 	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y)
 	for _, p := range v.Players {
 		s.Add(playerKind, uint32(p.ID), p.X, p.Y, p.Aim, float64(p.Health), float64(p.Gun),
-			flag(p.Protected), flag(p.Boxed), flag(p.Painted), flag(p.Crowned))
+			bit(p.Protected), bit(p.Boxed), bit(p.Painted), bit(p.Crowned), float64(p.Runtime), float64(p.Looks))
 	}
 	for _, b := range v.Bullets {
 		s.Add(bulletKind, b.ID&maxID, b.From.X, b.From.Y, b.Angle, float64(b.By.Gun),
@@ -150,7 +159,11 @@ func capture(v *game.View, s *netcode.Snapshot) {
 		s.Add(graveKind, g.ID&maxID, g.X, g.Y, float64(g.Owner), float64(g.Epitaph))
 	}
 	for _, i := range v.Items {
-		s.Add(itemKind, i.ID&maxID, i.X, i.Y, float64(i.Kind), float64(i.Gun))
+		which := float64(i.Held.Gun)
+		if i.Kind == game.RuntimeItem {
+			which = float64(i.Runtime)
+		}
+		s.Add(itemKind, i.ID&maxID, i.X, i.Y, float64(i.Kind), which)
 	}
 	for _, b := range v.Beasts {
 		s.Add(beastKind, b.ID&maxID, b.X, b.Y, float64(b.Kind), b.Aim, 100*b.Health)
@@ -160,7 +173,7 @@ func capture(v *game.View, s *netcode.Snapshot) {
 	}
 }
 
-func flag(b bool) float64 {
+func bit(b bool) float64 {
 	if b {
 		return 1
 	}

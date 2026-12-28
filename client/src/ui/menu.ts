@@ -3,7 +3,7 @@ import { el, setText } from "./dom";
 import { pick, splashes } from "./words";
 
 const NAME_KEY = "name";
-const MAX_NAME = 16; // maxNameLength in server/internal/match/name.go
+export const MAX_NAME = 16; // maxNameLength in server/internal/match/name.go
 // Now and then the button does not want to be pressed. Once, and never with the keyboard.
 const COWARDLY_BUTTONS = 0.2;
 const COWARDICE_MS = 1100;
@@ -14,6 +14,7 @@ const keys: [keys: string[], what: string][] = [
   [["R"], "reload"],
   [["Q"], "other gun"],
   [["E"], "take"],
+  [["F"], "runtime"],
   [["T"], "regret"],
 ];
 

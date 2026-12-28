@@ -4,6 +4,7 @@ import { type Connection, connect, type OpenTransport } from "@gunsurvival/netco
 import type { Entities } from "../game/entities";
 import {
   ClientMessageSchema,
+  type Mischief,
   type Obituary,
   type Roster,
   ServerMessageSchema,
@@ -14,6 +15,7 @@ export type Handlers = {
   onSnapshot(snapshot: Snapshot<Entities>): void;
   onRoster(roster: Roster): void;
   onObituary(obituary: Obituary): void;
+  onMischief(mischief: Mischief): void;
 };
 
 /** Takes a seat to watch from. Rejects if there is no connection. */
@@ -30,6 +32,7 @@ export function join(
         if (payload.case === "welcome") handlers = onWelcome(connection, payload.value);
         if (payload.case === "roster") handlers?.onRoster(payload.value);
         if (payload.case === "obituary") handlers?.onObituary(payload.value);
+        if (payload.case === "mischief") handlers?.onMischief(payload.value);
       },
       // Snapshots can overtake the welcome.
       onSnapshot: (snapshot) => handlers?.onSnapshot(snapshot),

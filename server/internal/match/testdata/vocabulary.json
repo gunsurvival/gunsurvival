@@ -1,0 +1,98 @@
+{
+ "BeastKind": {
+  "Clown": 2,
+  "Crab": 8,
+  "Cup": 6,
+  "Elephant": 10,
+  "Gopher": 4,
+  "Goroutine": 5,
+  "Package": 7,
+  "Runaway": 3,
+  "Snake": 9,
+  "Spider": 1,
+  "Wolf": 0
+ },
+ "Cause": {
+  "Blast": 3,
+  "Bullet": 1,
+  "Clown": 6,
+  "Crab": 7,
+  "Elephant": 9,
+  "Python": 8,
+  "Ricochet": 2,
+  "Sky": 10,
+  "Spider": 5,
+  "Wolf": 4
+ },
+ "Gun": {
+  "AK47": 2,
+  "AWP": 4,
+  "Bazooka": 7,
+  "Gatling": 6,
+  "None": 0,
+  "PaintGun": 8,
+  "Revolver": 1,
+  "Shotgun": 3,
+  "Uzi": 5
+ },
+ "ItemKind": {
+  "Ammo": 0,
+  "Box": 3,
+  "Gun": 2,
+  "Medkit": 1,
+  "Runtime": 4
+ },
+ "Mischief": {
+  "Docker": 5,
+  "FridayDeploy": 4,
+  "MergeConflict": 6,
+  "NpmInstall": 1,
+  "OnCall": 3,
+  "StandUp": 2
+ },
+ "Runtime": {
+  "Go": 1,
+  "Java": 2,
+  "Node": 3,
+  "None": 0,
+  "PHP": 6,
+  "Python": 4,
+  "Rust": 5
+ },
+ "What": {
+  "Bite": 6,
+  "Borrowed": 15,
+  "CrateBroke": 4,
+  "CrateHit": 3,
+  "Death": 10,
+  "Explosion": 0,
+  "Honk": 9,
+  "Howl": 8,
+  "Incoming": 12,
+  "Pickup": 5,
+  "Poof": 13,
+  "Reborn": 14,
+  "Rustle": 1,
+  "Splat": 7,
+  "Squeal": 11,
+  "Taunt": 2
+ },
+ "counts": {
+  "epitaphs": 32,
+  "itemRadius": 26,
+  "nameLength": 16
+ },
+ "radiusOfBeast": {
+  "Clown": 40,
+  "Crab": 38,
+  "Cup": 44,
+  "Elephant": 52,
+  "Gopher": 36,
+  "Goroutine": 22,
+  "Package": 44,
+  "Runaway": 42,
+  "Snake": 30,
+  "Spider": 24,
+  "Wolf": 34
+ }
+}

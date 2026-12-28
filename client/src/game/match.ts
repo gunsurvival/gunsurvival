@@ -1,6 +1,6 @@
 import { type Field, type Kind, type Numbered, Prediction, round, type Snapshot, Timeline } from "@gunsurvival/netcode";
 import { type Bullet, Bullets, type Effect } from "./bullets";
-import { type Beast, BeastKind, type Entities, type Happening, type Player, type Self } from "./entities";
+import { type Beast, BeastKind, beastRadius, type Entities, type Happening, type Player, type Self } from "./entities";
 import { CRATE_RADIUS, type Input, PLAYER_RADIUS, type Point, type Rules } from "./rules";
 
 /** What the server said about this room when the player joined. */
@@ -36,12 +36,6 @@ const MAX_SLIDE = 200;
 // Bullets do not run further ahead than this, whatever the connection.
 const MAX_LEAD_TICKS = 40;
 
-const BEAST_RADIUS: Record<number, number> = {
-  [BeastKind.Wolf]: 34,
-  [BeastKind.Spider]: 24,
-  [BeastKind.Clown]: 40,
-  [BeastKind.Runaway]: CRATE_RADIUS,
-};
 const GRAVE_RADIUS = 34;
 
 /** The world as this player sees it: their own character right now, everyone else slightly in the past. */
@@ -158,6 +152,6 @@ const asTarget = ({ x, y, boxed, protected: safe }: Player) => ({
 });
 
 const asBeastTarget = ({ x, y, kind }: Beast) => ({
-  ...{ x, y, radius: BEAST_RADIUS[kind] ?? PLAYER_RADIUS },
+  ...{ x, y, radius: beastRadius[kind] ?? PLAYER_RADIUS },
   flesh: kind !== BeastKind.Runaway,
 });

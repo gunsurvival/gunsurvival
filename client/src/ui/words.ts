@@ -1,4 +1,4 @@
-import { Gun } from "../game/entities";
+import { Gun, Mischief, Runtime } from "../game/entities";
 import { Cause, type Obituary } from "../game/people";
 
 // Everything the game says, in one place. It never takes a death seriously.
@@ -17,10 +17,17 @@ export const splashes = [
   "You are the main character. So is everybody else.",
   "Wear a box. Become a box.",
   "Made with real gunpowder and no plan.",
+  "Works on my machine.",
+  "It is not a bug, it is a python.",
+  "Now with 40% fewer null pointers.",
+  "This forest is in production.",
+  "99.9% uptime. You are the 0.1%.",
+  "Never deploy on a Friday.",
+  "Rewrite it in Rust. Or it will rewrite you.",
 ];
 
 /** On graves. As many as Epitaphs in server/internal/game/grave.go. */
-const epitaphs = [
+export const epitaphs = [
   "Reloaded at a bad time",
   "Thought it was a crate",
   "Was winning, honest",
@@ -45,6 +52,14 @@ const epitaphs = [
   "Low battery",
   "Be right back",
   "Do not open. Spiders",
+  "It worked on my machine",
+  "// TODO: survive",
+  "Exited with code 1",
+  "Merged without review",
+  "Undefined is not a function",
+  "Segmentation fault",
+  "Deprecated since v2",
+  "Out of memory, and luck",
 ];
 
 const gunNames: Record<number, string> = {
@@ -59,13 +74,41 @@ const gunNames: Record<number, string> = {
 };
 
 const byGun: Record<number, string[]> = {
-  [Gun.Revolver]: ["{killer} out-cowboyed {victim}", "{killer} gave {victim} six reasons to leave"],
-  [Gun.AK47]: ["{killer} perforated {victim}", "{killer} pressed W and held fire at {victim}"],
-  [Gun.Shotgun]: ["{killer} turned {victim} into confetti", "{killer} asked {victim} for a hug"],
-  [Gun.AWP]: ["{killer} deleted {victim} from far away", "{victim} stood still for {killer}"],
-  [Gun.Uzi]: ["{killer} sprayed and {victim} prayed", "{killer} hit {victim} by accident, forty times"],
-  [Gun.Gatling]: ["{killer} watered {victim} with lead", "{victim} heard {killer} and stayed anyway"],
-  [Gun.Bazooka]: ["{killer} mailed {victim} a rocket", "{victim} was in the blast radius of {killer}'s ego"],
+  [Gun.Revolver]: [
+    "{killer} out-cowboyed {victim}",
+    "{killer} gave {victim} six reasons to leave",
+    "{killer} closed {victim} as won't fix",
+  ],
+  [Gun.AK47]: [
+    "{killer} perforated {victim}",
+    "{killer} pressed W and held fire at {victim}",
+    "{killer} force-pushed {victim}",
+  ],
+  [Gun.Shotgun]: [
+    "{killer} turned {victim} into confetti",
+    "{killer} asked {victim} for a hug",
+    "{killer} squashed {victim} into one commit",
+  ],
+  [Gun.AWP]: [
+    "{killer} deleted {victim} from far away",
+    "{victim} stood still for {killer}",
+    "{killer} sent {victim} to /dev/null",
+  ],
+  [Gun.Uzi]: [
+    "{killer} sprayed and {victim} prayed",
+    "{killer} hit {victim} by accident, forty times",
+    "{killer} ran a load test on {victim}",
+  ],
+  [Gun.Gatling]: [
+    "{killer} watered {victim} with lead",
+    "{victim} heard {killer} and stayed anyway",
+    "{victim} was rate limited by {killer}",
+  ],
+  [Gun.Bazooka]: [
+    "{killer} mailed {victim} a rocket",
+    "{victim} was in the blast radius of {killer}'s ego",
+    "{killer} deployed straight to {victim}",
+  ],
   [Gun.PaintGun]: ["{killer} painted {victim} to death", "{victim} died of modern art by {killer}"],
 };
 
@@ -76,9 +119,45 @@ const alone: Record<number, string[]> = {
   [Cause.Wolf]: ["{victim} was a good boy's dinner", "{victim} tried to pet the wolf"],
   [Cause.Spider]: ["{victim} disturbed the wrong grave", "{victim} has spiders now"],
   [Cause.Clown]: ["{victim} died laughing", "{victim} was painted to death by a professional"],
+  [Cause.Crab]: ["{victim} lost an argument with the borrow checker", "{victim} was not Send, nor Sync"],
+  [Cause.Python]: ["{victim} forgot about significant whitespace", "{victim} was swallowed whole, with batteries"],
+  [Cause.Elephant]: ["{victim} said PHP was dead", "{victim} was trampled by legacy code"],
+  [Cause.Sky]: ["{victim} was on call this Friday", "{victim} is why nobody deploys on Fridays"],
 };
 
 const bounced = ["{killer} called the bank shot on {victim}", "{killer}, a rock and {victim} walked into a bar"];
+
+export type RuntimeWords = { name: string; does: string /** Has something for the power key. */; power: boolean };
+
+const runtimeWords: Record<number, RuntimeWords> = {
+  [Runtime.Go]: { name: "Go", does: "send a goroutine that looks like you", power: true },
+  [Runtime.Java]: { name: "Java", does: "Coffee. You run faster", power: false },
+  [Runtime.Node]: { name: "Node", does: "npm install one crate", power: true },
+  [Runtime.Python]: { name: "Python", does: "You slither: no bush gives you away", power: false },
+  [Runtime.Rust]: { name: "Rust", does: "Memory safe. Hurts a third less", power: false },
+  [Runtime.PHP]: { name: "PHP", does: "You are not dead. Once", power: false },
+};
+
+const noRuntime: RuntimeWords = { name: "no runtime", does: "", power: false };
+
+export function runtimeOf(runtime: number): RuntimeWords {
+  return runtimeWords[runtime] ?? noRuntime;
+}
+
+export type Alarm = { title: string; text: string };
+
+const alarms: Record<number, Alarm> = {
+  [Mischief.NpmInstall]: { title: "npm install", text: "added 1,482 crates. 9 of them have legs" },
+  [Mischief.StandUp]: { title: "Daily stand-up", text: "The whole team is here. It is all clowns" },
+  [Mischief.OnCall]: { title: "You are on call", text: "The wolves have been paged" },
+  [Mischief.FridayDeploy]: { title: "Deploy on a Friday", text: "What could go wrong? Look at the ground" },
+  [Mischief.Docker]: { title: "docker compose up", text: "Everybody runs in a container now" },
+  [Mischief.MergeConflict]: { title: "Merge conflict", text: "You will be where somebody else was" },
+};
+
+export function alarmOf(mischief: number): Alarm | undefined {
+  return alarms[mischief];
+}
 
 export type Phrase = { text: string; name: boolean }[];
 

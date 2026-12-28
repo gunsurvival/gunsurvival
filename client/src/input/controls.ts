@@ -45,6 +45,7 @@ export function trackControls(surface: HTMLElement): Controls {
   window.addEventListener("pointermove", point);
   surface.addEventListener("pointerdown", (e) => {
     point(e);
+    if (e.button === 2) pressed.add("Right");
     if (e.button !== 0) return;
     shooting = clicked = true;
   });
@@ -80,7 +81,8 @@ export function trackControls(surface: HTMLElement): Controls {
         shoot: Number(shooting || clicked),
         reload: Number(pressed.has("KeyR")),
         swap: Number(pressed.has("KeyQ") || pressed.has("Wheel") || pressed.has(slot === 0 ? "Digit2" : "Digit1")),
-        use: Number(pressed.has("KeyE") || pressed.has("KeyF")),
+        use: Number(pressed.has("KeyE")),
+        power: Number(pressed.has("KeyF") || pressed.has("Right")),
         taunt: Number(pressed.has("KeyT") || pressed.has("Space")),
       };
       clicked = false;

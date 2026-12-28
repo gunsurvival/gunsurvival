@@ -4,7 +4,23 @@ A 2D top-down multiplayer shooter that runs in the browser. The client is TypeSc
 [PixiJS](https://pixijs.com), the server is Go, and they talk over WebTransport, or WebSocket where
 that does not work.
 
-Right now you can join, walk around, aim, and see everyone else do the same. There is no shooting yet.
+You are a bandit in a forest that turns out to be somebody's production server. Everybody else is a cop, some of the
+crates have legs, and the programming languages have gone feral:
+
+- Shoot people, crates and graves for guns, ammunition and medkits. Bullets bounce off rocks, also back at you.
+- Stand still in a bush and nobody is told where you are. Or wear an empty crate and be one.
+- Kill a language and install its runtime: Go sends out a goroutine that looks like you, Node installs crates, PHP is
+  not dead. The crab borrows your gun.
+- Three kills in one life get you the crown. The wolves can smell it.
+- About once a minute something happens to everybody. Do not deploy on a Friday.
+
+| Key | |
+| --- | --- |
+| WASD, mouse | Run, aim and shoot |
+| R, Q or wheel, 1 and 2 | Reload, change guns |
+| E | Take what lies here instead of what you have |
+| F or right click | Use the runtime |
+| T | Regret |
 
 ## Run it
 
@@ -13,6 +29,7 @@ You need Go 1.27+, [Bun](https://bun.sh), Node.js and [golangci-lint](https://go
 ```sh
 make setup
 make dev     # http://localhost:5173, server on :8787
+make bots    # nobody around? In another terminal
 ```
 
 `make run` builds everything and serves the game from http://localhost:8787.
@@ -23,10 +40,12 @@ make dev     # http://localhost:5173, server on :8787
 | --- | --- |
 | `proto/` | The messages between client and server. Run `make gen` after a change. |
 | `netcode/` | The multiplayer core, a library for any game: [netcode/README.md](netcode/README.md) |
-| `server/internal/game` | The rules of the game, without networking or clocks |
+| `server/internal/rules` | What the server and the client compute alike. The client runs it as WebAssembly |
+| `server/internal/game` | Everything that lives in the forest, without networking or clocks |
 | `server/internal/match` | Plays those rules in a netcode room |
-| `client/src/game` | The world as one player sees it, and the movement rule |
-| `client/src/{net,input,render}` | Connection, controls and drawing |
+| `client/src/game` | The world as one player sees it |
+| `client/src/{net,input,render,ui,audio}` | Connection, controls, drawing, menu and HUD, sound |
+| `.superdesign/` | The design system, and mock-ups of the interface |
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together and where new code goes.
 

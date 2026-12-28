@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A gopher that has seen things</title>
+<path d="M42 58c-20-4-26-30-8-36 14-4 26 8 28 20" fill="#6fcbe6"/><path d="M158 58c20-4 26-30 8-36-14-4-26 8-28 20" fill="#6fcbe6"/>
+<path d="M58 176c-6 14-30 12-28-2M142 176c6 14 30 12 28-2" fill="#f0c89a"/>
+<path d="M100 18c42 0 66 30 68 78 2 58-22 88-68 88s-70-30-68-88c2-48 26-78 68-78z" fill="#7fd8f0"/>
+<path d="M52 44c8-10 18-15 30-17" stroke="#c9f1fb" stroke-width="9"/>
+<path d="M24 118c-14 0-18 16-6 20 8 2 14-2 18-6M176 118c14 0 18 16 6 20-8 2-14-2-18-6" fill="#f0c89a"/>
+<circle cx="66" cy="72" r="29" fill="#fff"/><circle cx="136" cy="68" r="25" fill="#fff"/>
+<circle cx="76" cy="78" r="10" fill="#20262b" stroke="none"/><circle cx="127" cy="60" r="8" fill="#20262b" stroke="none"/>
+<path d="M88 122v22c0 4 24 4 24 0v-22" fill="#fff" stroke-width="7"/><path d="M100 126v18" stroke-width="5"/>
+<ellipse cx="100" cy="113" rx="26" ry="14" fill="#f0c89a" stroke-width="7"/><ellipse cx="100" cy="104" rx="12" ry="8" fill="#20262b" stroke="none"/>
+</svg>

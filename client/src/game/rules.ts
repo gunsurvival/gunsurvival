@@ -8,6 +8,7 @@ export type Input = {
   swap: number;
   use: number;
   taunt: number;
+  power: number;
 };
 
 export type Point = { x: number; y: number };
@@ -30,6 +31,7 @@ const PREDICTED = [
   "gun1",
   "loaded1",
   "spare1",
+  "fast",
 ] as const;
 const INPUT = ["moveX", "moveY", "aim", "shoot", "reload", "swap"] as const;
 const INPUT_AT = 16;

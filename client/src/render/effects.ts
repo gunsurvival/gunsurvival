@@ -1,9 +1,18 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Text } from "pixi.js";
 import { Gun } from "../game/entities";
 import type { Point } from "../game/rules";
-import { PAINTS } from "./palette";
+import { OUTLINE, PAINTS } from "./palette";
 
-type Particle = { graphics: Graphics; vx: number; vy: number; spin: number; age: number; ms: number; grow: number };
+type Particle = {
+  graphics: Container;
+  vx: number;
+  vy: number;
+  spin: number;
+  age: number;
+  ms: number;
+  grow: number;
+  steady: boolean;
+};
 
 const WOOD = [0xb5651d, 0x8a4413, 0xd08a45];
 
@@ -50,6 +59,43 @@ export class Effects {
     this.burst(x, y, 9, [color], { speed: 0.1, size: 12, ms: 600 });
   }
 
+  /** Words that float up from somebody. */
+  say({ x, y }: Point, text: string) {
+    const words = new Text({
+      text,
+      style: {
+        fontFamily: "Bungee, sans-serif",
+        fontSize: 24,
+        fill: 0xffd23f,
+        stroke: { color: OUTLINE, width: 7, join: "round" },
+      },
+      anchor: 0.5,
+    });
+    this.add(words, x, y - 70, { ms: 1500, vy: -0.07 });
+  }
+
+  /** Where a rocket is about to land. */
+  target({ x, y }: Point, radius: number, ms: number) {
+    const mark = new Graphics()
+      .circle(0, 0, radius)
+      .fill({ color: 0xe5484d, alpha: 0.2 })
+      .stroke({ width: 6, color: 0xe5484d })
+      .poly([-20, -14, -14, -20, 20, 14, 14, 20])
+      .poly([20, -14, 14, -20, -20, 14, -14, 20])
+      .fill(0xe5484d);
+    this.add(mark, x, y, { ms, spin: 0.0015, steady: true });
+    const shadow = new Graphics().ellipse(0, 0, 46, 46).fill({ color: OUTLINE, alpha: 0.45 });
+    shadow.scale.set(0.2);
+    this.add(shadow, x, y, { ms, grow: 0.8, steady: true });
+  }
+
+  /** What a rocket leaves behind. */
+  smoke({ x, y }: Point) {
+    const size = 7 + Math.random() * 6;
+    const cloud = new Graphics().circle(0, 0, size).fill({ color: 0xd7dbe0, alpha: 0.7 });
+    this.add(cloud, x + (Math.random() - 0.5) * 8, y + (Math.random() - 0.5) * 8, { ms: 650, grow: 1.4 });
+  }
+
   update(elapsed: number) {
     for (const p of [...this.particles]) {
       p.age += elapsed;
@@ -59,7 +105,7 @@ export class Effects {
         this.particles.splice(this.particles.indexOf(p), 1);
         continue;
       }
-      p.graphics.alpha = Math.min(1, left * 1.6);
+      if (!p.steady) p.graphics.alpha = Math.min(1, left * 1.6);
       p.graphics.x += p.vx * elapsed * left;
       p.graphics.y += p.vy * elapsed * left;
       p.graphics.rotation += p.spin * elapsed;
@@ -90,9 +136,9 @@ export class Effects {
     }
   }
 
-  private add(graphics: Graphics, x: number, y: number, how: Partial<Particle> & { ms: number }) {
+  private add(graphics: Container, x: number, y: number, how: Partial<Particle> & { ms: number }) {
     graphics.position.set(x, y);
     this.root.addChild(graphics);
-    this.particles.push({ graphics, vx: 0, vy: 0, spin: 0, age: 0, grow: 0, ...how });
+    this.particles.push({ graphics, vx: 0, vy: 0, spin: 0, age: 0, grow: 0, steady: false, ...how });
   }
 }

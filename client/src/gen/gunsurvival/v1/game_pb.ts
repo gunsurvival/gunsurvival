@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file gunsurvival/v1/game.proto.
  */
 export const file_gunsurvival_v1_game: GenFile = /*@__PURE__*/
-  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSKeAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIAEIJCgdwYXlsb2FkIkAKDUNsaWVudE1lc3NhZ2USJAoEcGxheRgBIAEoCzIULmd1bnN1cnZpdmFsLnYxLlBsYXlIAEIJCgdwYXlsb2FkIhQKBFBsYXkSDAoEbmFtZRgBIAEoCSIbCgdXZWxjb21lEhAKCG1hcF9zZWVkGAEgASgNIkYKBlJvc3RlchIsCgdlbnRyaWVzGAEgAygLMhsuZ3Vuc3Vydml2YWwudjEuUm9zdGVyRW50cnkSDgoGbGVhZGVyGAIgASgNIkYKC1Jvc3RlckVudHJ5EgoKAmlkGAEgASgNEgwKBG5hbWUYAiABKAkSDQoFa2lsbHMYAyABKA0SDgoGc3RyZWFrGAQgASgNInAKCE9iaXR1YXJ5Eg4KBnZpY3RpbRgBIAEoDRIOCgZraWxsZXIYAiABKA0SJAoFY2F1c2UYAyABKA4yFS5ndW5zdXJ2aXZhbC52MS5DYXVzZRILCgNndW4YBCABKA0SEQoJZGV0aHJvbmVkGAUgASgIKogBCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIOCgpDQVVTRV9XT0xGEAQSEAoMQ0FVU0VfU1BJREVSEAUSDwoLQ0FVU0VfQ0xPV04QBkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
+  fileDesc("ChlndW5zdXJ2aXZhbC92MS9nYW1lLnByb3RvEg5ndW5zdXJ2aXZhbC52MSLMAQoNU2VydmVyTWVzc2FnZRIqCgd3ZWxjb21lGAEgASgLMhcuZ3Vuc3Vydml2YWwudjEuV2VsY29tZUgAEigKBnJvc3RlchgCIAEoCzIWLmd1bnN1cnZpdmFsLnYxLlJvc3RlckgAEiwKCG9iaXR1YXJ5GAMgASgLMhguZ3Vuc3Vydml2YWwudjEuT2JpdHVhcnlIABIsCghtaXNjaGllZhgEIAEoCzIYLmd1bnN1cnZpdmFsLnYxLk1pc2NoaWVmSABCCQoHcGF5bG9hZCJACg1DbGllbnRNZXNzYWdlEiQKBHBsYXkYASABKAsyFC5ndW5zdXJ2aXZhbC52MS5QbGF5SABCCQoHcGF5bG9hZCIUCgRQbGF5EgwKBG5hbWUYASABKAkiGwoHV2VsY29tZRIQCghtYXBfc2VlZBgBIAEoDSJGCgZSb3N0ZXISLAoHZW50cmllcxgBIAMoCzIbLmd1bnN1cnZpdmFsLnYxLlJvc3RlckVudHJ5Eg4KBmxlYWRlchgCIAEoDSJGCgtSb3N0ZXJFbnRyeRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEg0KBWtpbGxzGAMgASgNEg4KBnN0cmVhaxgEIAEoDSJwCghPYml0dWFyeRIOCgZ2aWN0aW0YASABKA0SDgoGa2lsbGVyGAIgASgNEiQKBWNhdXNlGAMgASgOMhUuZ3Vuc3Vydml2YWwudjEuQ2F1c2USCwoDZ3VuGAQgASgNEhEKCWRldGhyb25lZBgFIAEoCCIYCghNaXNjaGllZhIMCgRraW5kGAEgASgNKs0BCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEhAKDENBVVNFX0JVTExFVBABEhIKDkNBVVNFX1JJQ09DSEVUEAISDwoLQ0FVU0VfQkxBU1QQAxIOCgpDQVVTRV9XT0xGEAQSEAoMQ0FVU0VfU1BJREVSEAUSDwoLQ0FVU0VfQ0xPV04QBhIOCgpDQVVTRV9DUkFCEAcSEAoMQ0FVU0VfUFlUSE9OEAgSEgoOQ0FVU0VfRUxFUEhBTlQQCRINCglDQVVTRV9TS1kQCkJMWkpnaXRodWIuY29tL2d1bnN1cnZpdmFsL2d1bnN1cnZpdmFsL3NlcnZlci9nZW4vZ3Vuc3Vydml2YWwvdjE7Z3Vuc3Vydml2YWx2MWIGcHJvdG8z");
 
 /**
  * Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -40,6 +40,12 @@ export type ServerMessage = Message<"gunsurvival.v1.ServerMessage"> & {
      */
     value: Obituary;
     case: "obituary";
+  } | {
+    /**
+     * @generated from field: gunsurvival.v1.Mischief mischief = 4;
+     */
+    value: Mischief;
+    case: "mischief";
   } | { case: undefined; value?: undefined };
 };
 
@@ -219,6 +225,27 @@ export const ObituarySchema: GenMessage<Obituary> = /*@__PURE__*/
   messageDesc(file_gunsurvival_v1_game, 6);
 
 /**
+ * In a few seconds, something will happen to everybody.
+ *
+ * @generated from message gunsurvival.v1.Mischief
+ */
+export type Mischief = Message<"gunsurvival.v1.Mischief"> & {
+  /**
+   * Mischief in server/internal/game.
+   *
+   * @generated from field: uint32 kind = 1;
+   */
+  kind: number;
+};
+
+/**
+ * Describes the message gunsurvival.v1.Mischief.
+ * Use `create(MischiefSchema)` to create a new message.
+ */
+export const MischiefSchema: GenMessage<Mischief> = /*@__PURE__*/
+  messageDesc(file_gunsurvival_v1_game, 7);
+
+/**
  * @generated from enum gunsurvival.v1.Cause
  */
 export enum Cause {
@@ -256,6 +283,26 @@ export enum Cause {
    * @generated from enum value: CAUSE_CLOWN = 6;
    */
   CLOWN = 6,
+
+  /**
+   * @generated from enum value: CAUSE_CRAB = 7;
+   */
+  CRAB = 7,
+
+  /**
+   * @generated from enum value: CAUSE_PYTHON = 8;
+   */
+  PYTHON = 8,
+
+  /**
+   * @generated from enum value: CAUSE_ELEPHANT = 9;
+   */
+  ELEPHANT = 9,
+
+  /**
+   * @generated from enum value: CAUSE_SKY = 10;
+   */
+  SKY = 10,
 }
 
 /**

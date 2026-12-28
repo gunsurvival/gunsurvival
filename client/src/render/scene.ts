@@ -1,6 +1,6 @@
 import { type Application, Container, Sprite } from "pixi.js";
 import type { Bullet } from "../game/bullets";
-import { type Beast, type Crate, type Grave, type Item, type Self, What } from "../game/entities";
+import { type Beast, type Crate, type Grave, Gun, type Item, type Self, What } from "../game/entities";
 import { type Frame, heldGun } from "../game/match";
 import { PLAYER_RADIUS, type Point, type Rules } from "../game/rules";
 import { BeastView } from "./beast-view";
@@ -17,6 +17,9 @@ import { CrateView, GraveView, ItemView } from "./thing-views";
 // Everybody sees this much of the world at most, whatever their screen: viewX and viewY in
 // server/internal/game/view.go, which sends no more than a little around it.
 const VIEW = { width: 1600, height: 900 };
+// Those of a deployment on a Friday: server/internal/game/mischief.go.
+const ROCKET_RADIUS = 150;
+const ROCKET_FALLS_MS = 1250;
 // The camera glides when it changes from one player to another.
 const GLIDE_MS = 160;
 
@@ -46,7 +49,7 @@ export class Scene {
     { mapSize, rocks, bushes }: Rules,
     private readonly labels: Labels,
   ) {
-    this.players = new EntityLayer(({ id }) => new PlayerView(textures, id === selfId));
+    this.players = new EntityLayer(({ looks }) => new PlayerView(textures, looks === selfId));
     this.bullets = new EntityLayer(({ gun }) => new BulletView(gun));
     this.crates = new EntityLayer(() => new CrateView(textures));
     this.graves = new EntityLayer(({ owner, epitaph }) => new GraveView(textures, labels.epitaph(owner, epitaph)));
@@ -62,7 +65,7 @@ export class Scene {
     }
     // Drawn in this order, bottom first.
     this.world.addChild(
-      createGround(mapSize, mapSize, textures.litter),
+      createGround(mapSize, textures),
       this.stains.root,
       this.graves.root,
       this.items.root,
@@ -81,7 +84,7 @@ export class Scene {
   draw(frame: Frame, elapsed: number) {
     const { self, player, crate, grave, item, beast, bullets, camera } = frame;
     const alive = self && self.health > 0 ? self : undefined;
-    const looks = player.map((p): PlayerLook => ({ ...p, name: this.labels.nameOf(p.id) }));
+    const looks = player.map((p): PlayerLook => ({ ...p, name: this.labels.nameOf(p.looks) }));
     if (alive) looks.push(lookOf(alive));
     this.players.draw(looks, elapsed);
     this.bullets.draw(bullets, elapsed);
@@ -90,6 +93,10 @@ export class Scene {
     this.items.draw(item, elapsed);
     this.beasts.draw(beast, elapsed);
     this.show(frame);
+    for (const { x, y, gun, angle } of bullets) {
+      if (gun === Gun.Bazooka && Math.random() < elapsed / 22)
+        this.effects.smoke({ x: x - Math.cos(angle) * 40, y: y - Math.sin(angle) * 40 });
+    }
     for (const { id, x, y, painted } of looks) if (painted) this.stains.walk(id, x, y);
     this.stains.update(elapsed);
     this.effects.update(elapsed);
@@ -135,6 +142,20 @@ export class Scene {
         case What.Bite:
           this.effects.blood(happening, Math.random() * 6);
           break;
+        case What.Incoming:
+          this.effects.target(happening, ROCKET_RADIUS, ROCKET_FALLS_MS);
+          break;
+        case What.Poof:
+          this.effects.puff(happening, 0xd7dbe0);
+          this.effects.say(happening, "go away()");
+          break;
+        case What.Reborn:
+          this.effects.say(happening, "PHP is not dead");
+          this.effects.puff(happening, 0x8f9bd0);
+          break;
+        case What.Borrowed:
+          this.effects.say(happening, "&mut yours");
+          break;
         case What.Death:
           this.effects.confetti(happening);
           break;
@@ -176,5 +197,5 @@ export class Scene {
 
 /** The player themselves, drawn like the others. Their name they know. */
 function lookOf(self: Self): PlayerLook {
-  return { ...self, gun: heldGun(self), name: "" };
+  return { ...self, gun: heldGun(self), looks: self.id, name: "" };
 }

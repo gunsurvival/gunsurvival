@@ -21,7 +21,7 @@ const rulesModule = await WebAssembly.compile(
 
 class Bot implements Controls {
   aim = Math.random() * 6;
-  private input: Omit<Input, "aim"> = { moveX: 0, moveY: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0 };
+  private input: Omit<Input, "aim"> = { moveX: 0, moveY: 0, shoot: 0, reload: 0, swap: 0, use: 0, taunt: 0, power: 0 };
   private goal: Point | undefined;
   private bored = 0;
   private last: Point = { x: 0, y: 0 };
@@ -32,7 +32,7 @@ class Bot implements Controls {
 
   read() {
     const input = { ...this.input, aim: this.aim };
-    this.input.swap = this.input.taunt = this.input.use = 0;
+    this.input.swap = this.input.taunt = this.input.use = this.input.power = 0;
     return input;
   }
 
@@ -62,6 +62,7 @@ class Bot implements Controls {
       if (Math.random() < 0.2) this.input.taunt = 1;
       if (self.gun1 && Math.random() < 0.5) this.input.swap = 1;
       if (Math.random() < 0.3) this.input.use = 1;
+      if (Math.random() < 0.7) this.input.power = 1;
     }
     // Something is in the way: go around.
     this.stuck = distance(self, this.last) < 1 ? this.stuck + 1 : 0;
@@ -93,6 +94,7 @@ for (let i = 0; i < count; i++) {
         onSnapshot: (snapshot) => match.receive(snapshot, performance.now()),
         onRoster() {},
         onObituary() {},
+        onMischief() {},
       };
     },
     () => process.exit(),

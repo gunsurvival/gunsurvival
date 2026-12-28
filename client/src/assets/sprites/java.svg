@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<title>A cup of coffee that collects garbage</title>
+<g stroke-width="22"><path d="M62 62c-16-16 14-26 0-46M100 58c-18-18 16-28 0-50M138 62c-16-16 14-26 0-46"/></g>
+<g stroke="#ff7a3d" stroke-width="10"><path d="M62 62c-16-16 14-26 0-46M138 62c-16-16 14-26 0-46"/><path d="M100 58c-18-18 16-28 0-50" stroke="#e5484d"/></g>
+<path d="M152 92c40-10 44 56-8 54" stroke-width="26"/><path d="M152 92c40-10 44 56-8 54" stroke="#f4efe2" stroke-width="11"/>
+<path d="M28 66h136c2 44-4 84-20 112-26 12-70 12-96 0-16-28-22-68-20-112z" fill="#f4efe2"/>
+<path d="M31 96h130c-1 11-3 22-5 32H36c-3-10-4-21-5-32z" fill="#3d7ab8" stroke="none"/>
+<ellipse cx="96" cy="66" rx="68" ry="15" fill="#6b3a1e"/>
+<circle cx="70" cy="110" r="19" fill="#fff" stroke-width="7"/><circle cx="122" cy="110" r="19" fill="#fff" stroke-width="7"/>
+<path d="M51 109a19 19 0 0 1 38 0zM103 109a19 19 0 0 1 38 0z" fill="#8fb4d9" stroke-width="7"/>
+<circle cx="73" cy="117" r="5" fill="#20262b" stroke="none"/><circle cx="119" cy="117" r="5" fill="#20262b" stroke="none"/>
+<path d="M60 146c14-8 58-8 72 0 0 26-72 26-72 0z" fill="#5c1a1f" stroke-width="7"/><path d="M76 145l6 9 7-10M106 144l6 10 7-9" fill="#fff" stroke-width="4"/>
+</svg>

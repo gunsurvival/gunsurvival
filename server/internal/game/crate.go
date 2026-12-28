@@ -19,7 +19,11 @@ const (
 )
 
 // Crate stands around and hides something.
-type Crate struct{ runaway bool }
+type Crate struct {
+	runaway bool
+	// installed crates have nothing in them, and go away again.
+	installed bool
+}
 
 var crateLoot = []struct {
 	share int
@@ -35,11 +39,14 @@ var crateLoot = []struct {
 	{3, gunItem(rules.Bazooka)},
 }
 
-func (w *World) newCrate(at rules.Place) {
+func (w *World) newCrate(at rules.Place, crate Crate) {
 	w.later(func() {
-		ecs.NewMap7[Thing, rules.Place, Body, Health, Crate, OnShot, OnDeath](w.ecs).NewEntity(
+		e := ecs.NewMap7[Thing, rules.Place, Body, Health, Crate, OnShot, OnDeath](w.ecs).NewEntity(
 			w.newThing(), &at, &Body{rules.CrateRadius}, &Health{crateHealth, crateHealth},
-			&Crate{runaway: w.chance(runawayShare)}, &OnShot{(*World).crateShot}, &OnDeath{(*World).crateBroke})
+			&crate, &OnShot{(*World).crateShot}, &OnDeath{(*World).crateBroke})
+		if crate.installed {
+			w.lifetime.Add(e, &Lifetime{installedFor})
+		}
 	})
 }
 
@@ -55,6 +62,10 @@ func (w *World) crateShot(self ecs.Entity, _ Blame) {
 func (w *World) crateBroke(self ecs.Entity, _ Blame) {
 	at := *w.place.Get(self)
 	w.happen(CrateBroke, at)
+	if w.crate.Get(self).installed {
+		w.remove(self)
+		return
+	}
 	loot := []Item{w.pickLoot()}
 	if w.chance(emptyBoxShare) {
 		loot = append(loot, Item{Kind: BoxItem})
@@ -88,7 +99,7 @@ func (w *World) placeCrate(anywhere bool) {
 			}
 		}
 		if !taken && (anywhere || w.toNearestPlayer(at) > outOfSight) {
-			w.newCrate(at)
+			w.newCrate(at, Crate{runaway: w.chance(runawayShare)})
 			w.flush()
 			return
 		}

@@ -43,6 +43,9 @@ type Self struct {
 	Hidden  bool
 	// Respawn is in ticks, 0 while alive.
 	Respawn int
+	Runtime Runtime
+	// Cooldown is in ticks, until its power works again.
+	Cooldown int
 }
 
 type SeenPlayer struct {
@@ -53,6 +56,8 @@ type SeenPlayer struct {
 	Health                             int
 	Gun                                rules.GunKind
 	Protected, Boxed, Painted, Crowned bool
+	Runtime                            Runtime
+	Looks                              PlayerID // like whom: a decoy is not who it seems
 }
 
 type SeenCrate struct {
@@ -70,8 +75,7 @@ type SeenItem struct {
 	Thing
 	rules.Place
 
-	Kind ItemKind
-	Gun  rules.GunKind
+	Item
 }
 
 type SeenBeast struct {
@@ -106,6 +110,11 @@ func (w *World) See(id PlayerID) *View {
 	for _, s := range w.seats {
 		w.seePlayer(v, viewer, s, near)
 	}
+	for q := w.decoys.Query(); q.Next(); {
+		if t, at, d := q.Get(); near(*at) && w.alive(d.owner) {
+			v.Players = append(v.Players, w.seeDecoy(t, *at, d))
+		}
+	}
 	for q := w.bullets.Query(); q.Next(); {
 		// Where it began may be far off when it arrives.
 		if b := q.Get(); near(b.From) || near(b.flying.Place) {
@@ -125,7 +134,7 @@ func (w *World) See(id PlayerID) *View {
 	}
 	for q := w.items.Query(); q.Next(); {
 		if t, at, i := q.Get(); near(*at) {
-			v.Items = append(v.Items, SeenItem{*t, *at, i.Kind, i.Held.Gun})
+			v.Items = append(v.Items, SeenItem{*t, *at, *i})
 		}
 	}
 	for q := w.beasts.Query(); q.Next(); {
@@ -146,6 +155,7 @@ func (w *World) self(s *Seat) *Self {
 	self := &Self{
 		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
 		Health: w.health.Get(s.entity).Now, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+		Runtime: p.runtime, Cooldown: p.cooldown,
 	}
 	if w.alive(s) {
 		self.Hidden = w.hidden(s) || w.disguised(s)
@@ -175,5 +185,15 @@ func (w *World) seePlayer(v *View, viewer, s *Seat, near func(rules.Place) bool)
 	v.Players = append(v.Players, SeenPlayer{
 		ID: s.ID, Place: at, Aim: hands.Aim, Health: w.health.Get(s.entity).Now, Gun: hands.Held().Gun,
 		Protected: hands.Protected, Boxed: hands.Boxed, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+		Runtime: p.runtime, Looks: s.ID,
 	})
+}
+
+func (w *World) seeDecoy(t *Thing, at rules.Place, d *Decoy) SeenPlayer {
+	owner := d.owner
+	return SeenPlayer{
+		ID: decoyIDs + PlayerID(t.ID), Place: at, Aim: d.aim, Health: w.health.Get(owner.entity).Now,
+		Gun: w.hands.Get(owner.entity).Held().Gun, Crowned: owner.ID == w.leader,
+		Runtime: Golang, Looks: owner.ID,
+	}
 }

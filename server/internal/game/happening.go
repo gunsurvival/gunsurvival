@@ -22,6 +22,10 @@ const (
 	Honk
 	Death
 	Squeal
+	Incoming // a rocket from above
+	Poof     // it was a decoy
+	Reborn   // PHP is not dead
+	Borrowed // by the crab
 )
 
 // Happening is over at once, but stays listed until everyone has heard of it.
