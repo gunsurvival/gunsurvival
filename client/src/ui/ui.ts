@@ -152,6 +152,10 @@ export class Ui {
     this.desk.showLaws();
   }
 
+  showStatus() {
+    this.desk.showStatus();
+  }
+
   /** How it goes with somebody's wish for a law. */
   follow(request: PullRequest) {
     this.desk.follow(request);

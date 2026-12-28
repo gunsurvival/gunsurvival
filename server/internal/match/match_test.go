@@ -24,6 +24,25 @@ func (h *host) Broadcast(data []byte) {
 	h.messages = append(h.messages, message)
 }
 
+func TestTheMatchCanBeFull(t *testing.T) {
+	t.Parallel()
+	m := newMatch(&host{}, game.NewWorld(5), Config{Players: 2, Bots: 5})
+	for id := range netcode.PlayerID(3) {
+		if _, err := m.Join(id + 1); (err != nil) != (id == 2) {
+			t.Errorf("player %d: %v", id+1, err)
+		}
+		m.staff()
+	}
+	m.Away(1)
+	if _, err := m.Return(1); err != nil || !m.isFull() {
+		t.Errorf("no way back: %v", err)
+	}
+	m.Leave(1)
+	if _, err := m.Join(4); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestPlayersComeInByNameAndMoveOnTheirOwn(t *testing.T) {
 	t.Parallel()
 	h := &host{}

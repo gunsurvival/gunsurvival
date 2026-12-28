@@ -81,6 +81,7 @@ async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind:
         onMischief() {},
         onRulebook: (book) => laws.update(book),
         onWords() {},
+        onStatus() {},
         onTalk() {},
         onPullRequest() {},
       };

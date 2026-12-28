@@ -4,6 +4,7 @@ import (
 	"maps"
 	"unicode/utf8"
 
+	"github.com/gunsurvival/gunsurvival/netcode"
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/law"
@@ -101,6 +102,9 @@ func (m *match) tellLaws() {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Talk{Talk: &pb.Talk{
 			Player: uint32(s.Player), Beast: s.Thing & maxID, Text: s.Text, Seconds: float64(s.Ticks) / rules.TickRate,
 		}}})
+	}
+	for _, s := range m.world.TakeStatuses() {
+		m.send(netcode.PlayerID(s.Player), &pb.ServerMessage{Payload: &pb.ServerMessage_Status{Status: &pb.Status{Law: s.Law, Text: s.Text}}})
 	}
 	for _, text := range notices {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Talk{Talk: &pb.Talk{Text: text}}})

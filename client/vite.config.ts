@@ -6,6 +6,7 @@ export default defineConfig({
     proxy: {
       "/ws": { target: "ws://localhost:8787", ws: true },
       "/pictures": "http://localhost:8787",
+      "/health": "http://localhost:8787",
       "/transport": "http://localhost:8787",
     },
   },

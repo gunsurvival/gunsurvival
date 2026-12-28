@@ -47,16 +47,7 @@ func (m *match) staff() {
 
 func (m *match) hire() {
 	c := &m.crew
-	connected, playing := 0, 0
-	for _, s := range m.world.Seats() {
-		if s.Bot {
-			continue
-		}
-		connected++
-		if s.Name != "" {
-			playing++
-		}
-	}
+	connected, playing := m.people()
 	if connected == 0 { // nobody looks
 		for _, b := range c.bots {
 			m.world.Leave(b.id)

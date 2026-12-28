@@ -26,7 +26,8 @@ export function openTransport(page: URL, development: boolean): OpenTransport {
   return profile ? simulateNetwork(open, profile, query.get("link") === "stream" ? "stream" : "datagram") : open;
 }
 
-export async function isServerUp(): Promise<boolean> {
-  const answer = await fetch("/transport", { cache: "no-store" }).catch(() => undefined);
-  return answer?.ok ?? false;
+export async function askHealth(): Promise<"up" | "full" | "down"> {
+  const answer = await fetch("/health", { cache: "no-store" }).catch(() => undefined);
+  if (answer?.ok) return "up";
+  return answer?.status === 503 ? "full" : "down";
 }

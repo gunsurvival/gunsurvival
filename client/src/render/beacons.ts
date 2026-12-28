@@ -3,8 +3,10 @@ import type { Point } from "../game/rules";
 import type { EntityView } from "./entity-layer";
 import { OUTLINE } from "./palette";
 
-const FROM_EDGE = 74;
-const FROM_BOTTOM = 175; // above the HUD
+// The arrows walk around on an oval, because the corners belong to the HUD.
+const FROM_SIDE = 120;
+const FROM_TOP = 60;
+const FROM_BOTTOM = 175;
 
 export type BeaconLook = Point & { id: number; name: string; color: number };
 
@@ -30,10 +32,10 @@ export class BeaconView implements EntityView<BeaconLook> {
 
   /** @param at on the screen, from its middle */
   update({ x, y, name, color }: BeaconLook) {
-    const halfWidth = innerWidth / 2 - FROM_EDGE;
-    const halfHeight = innerHeight / 2 - (y > 0 ? FROM_BOTTOM : FROM_EDGE);
-    const beyond = Math.max(Math.abs(x) / halfWidth, Math.abs(y) / halfHeight);
-    this.root.visible = beyond > 1;
+    const halfWidth = innerWidth / 2;
+    const halfHeight = innerHeight / 2;
+    const beyond = Math.hypot(x / (halfWidth - FROM_SIDE), y / (halfHeight - (y > 0 ? FROM_BOTTOM : FROM_TOP)));
+    this.root.visible = Math.abs(x) > halfWidth || Math.abs(y) > halfHeight;
     this.root.position.set(x / beyond, y / beyond);
     this.arrow.rotation = Math.atan2(y, x);
     this.arrow.tint = this.label.tint = color;

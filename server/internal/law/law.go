@@ -89,9 +89,9 @@ func Parse(source string, functions starlark.StringDict, base *Book) (*Law, erro
 	}
 	thread := &starlark.Thread{Name: "law", Print: func(*starlark.Thread, string) {}}
 	thread.SetMaxExecutionSteps(maxLoadSteps)
-	globals, err := starlark.ExecFileOptions(dialect, thread, "law.star", source, functions)
+	globals, err := run(thread, source, functions)
 	if err != nil {
-		return nil, explain(err)
+		return nil, err
 	}
 	r := reader{base: base}
 	l := &Law{Source: source, Hooks: map[string]*starlark.Function{}}
@@ -111,6 +111,39 @@ func Parse(source string, functions starlark.StringDict, base *Book) (*Law, erro
 		}
 	}
 	return l, errors.Join(r.problems...)
+}
+
+// run executes the file of a law. A table and a function may share their name, such as creatures:
+// a call always means the function.
+func run(thread *starlark.Thread, source string, functions starlark.StringDict) (starlark.StringDict, error) {
+	file, err := dialect.Parse("law.star", source, 0)
+	if err != nil {
+		return nil, explain(err)
+	}
+	known := maps.Clone(functions)
+	syntax.Walk(file, func(n syntax.Node) bool {
+		call, ok := n.(*syntax.CallExpr)
+		if !ok {
+			return true
+		}
+		name, ok := call.Fn.(*syntax.Ident)
+		if ok && slices.Contains(Tables, name.Name) && functions[name.Name] != nil {
+			other := name.Name + "()" // no law can write that name
+			known[other] = functions[name.Name]
+			name.Name = other
+		}
+		return true
+	})
+	program, err := starlark.FileProgram(file, known.Has)
+	if err != nil {
+		return nil, explain(err)
+	}
+	globals, err := program.Init(thread, known)
+	if err != nil {
+		return nil, explain(err)
+	}
+	globals.Freeze()
+	return globals, nil
 }
 
 // Change is a law that only sets something, for code that does so while it runs.

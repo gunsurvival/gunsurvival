@@ -80,4 +80,5 @@ def on_creature_death(c, killer):
     drop("ammo", c.x, c.y)
 
 def on_join(p):
+    p.status = "%s joined" % p.name
     p.give("egg")

@@ -164,7 +164,7 @@ func (x PullRequest_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PullRequest_State.Descriptor instead.
 func (PullRequest_State) EnumDescriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{16, 0}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{17, 0}
 }
 
 // Messages that are rare and must arrive. Snapshots and inputs are not here: they
@@ -181,6 +181,7 @@ type ServerMessage struct {
 	//	*ServerMessage_Words
 	//	*ServerMessage_Talk
 	//	*ServerMessage_PullRequest
+	//	*ServerMessage_Status
 	Payload       isServerMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -295,6 +296,15 @@ func (x *ServerMessage) GetPullRequest() *PullRequest {
 	return nil
 }
 
+func (x *ServerMessage) GetStatus() *Status {
+	if x != nil {
+		if x, ok := x.Payload.(*ServerMessage_Status); ok {
+			return x.Status
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Payload interface {
 	isServerMessage_Payload()
 }
@@ -331,6 +341,10 @@ type ServerMessage_PullRequest struct {
 	PullRequest *PullRequest `protobuf:"bytes,8,opt,name=pull_request,json=pullRequest,proto3,oneof"`
 }
 
+type ServerMessage_Status struct {
+	Status *Status `protobuf:"bytes,9,opt,name=status,proto3,oneof"`
+}
+
 func (*ServerMessage_Welcome) isServerMessage_Payload() {}
 
 func (*ServerMessage_Roster) isServerMessage_Payload() {}
@@ -346,6 +360,8 @@ func (*ServerMessage_Words) isServerMessage_Payload() {}
 func (*ServerMessage_Talk) isServerMessage_Payload() {}
 
 func (*ServerMessage_PullRequest) isServerMessage_Payload() {}
+
+func (*ServerMessage_Status) isServerMessage_Payload() {}
 
 type ClientMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1450,6 +1466,60 @@ func (x *Talk) GetSeconds() float64 {
 	return 0
 }
 
+// How the receiver stands in what a law made of the game: their score, or how long is left.
+type Status struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Law   uint32                 `protobuf:"varint,1,opt,name=law,proto3" json:"law,omitempty"`
+	// "" for nothing.
+	Text          string `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Status) Reset() {
+	*x = Status{}
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Status) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Status) ProtoMessage() {}
+
+func (x *Status) ProtoReflect() protoreflect.Message {
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Status.ProtoReflect.Descriptor instead.
+func (*Status) Descriptor() ([]byte, []int) {
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *Status) GetLaw() uint32 {
+	if x != nil {
+		return x.Law
+	}
+	return 0
+}
+
+func (x *Status) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 // How it goes with a law that somebody asked for, after every change.
 type PullRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -1471,7 +1541,7 @@ type PullRequest struct {
 
 func (x *PullRequest) Reset() {
 	*x = PullRequest{}
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1483,7 +1553,7 @@ func (x *PullRequest) String() string {
 func (*PullRequest) ProtoMessage() {}
 
 func (x *PullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gunsurvival_v1_game_proto_msgTypes[16]
+	mi := &file_gunsurvival_v1_game_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1496,7 +1566,7 @@ func (x *PullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullRequest.ProtoReflect.Descriptor instead.
 func (*PullRequest) Descriptor() ([]byte, []int) {
-	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{16}
+	return file_gunsurvival_v1_game_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *PullRequest) GetId() uint32 {
@@ -1559,7 +1629,7 @@ var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
 
 const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\n" +
-	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"\xc6\x03\n" +
+	"\x19gunsurvival/v1/game.proto\x12\x0egunsurvival.v1\"\xf8\x03\n" +
 	"\rServerMessage\x123\n" +
 	"\awelcome\x18\x01 \x01(\v2\x17.gunsurvival.v1.WelcomeH\x00R\awelcome\x120\n" +
 	"\x06roster\x18\x02 \x01(\v2\x16.gunsurvival.v1.RosterH\x00R\x06roster\x126\n" +
@@ -1568,7 +1638,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\brulebook\x18\x05 \x01(\v2\x18.gunsurvival.v1.RulebookH\x00R\brulebook\x12-\n" +
 	"\x05words\x18\x06 \x01(\v2\x15.gunsurvival.v1.WordsH\x00R\x05words\x12*\n" +
 	"\x04talk\x18\a \x01(\v2\x14.gunsurvival.v1.TalkH\x00R\x04talk\x12@\n" +
-	"\fpull_request\x18\b \x01(\v2\x1b.gunsurvival.v1.PullRequestH\x00R\vpullRequestB\t\n" +
+	"\fpull_request\x18\b \x01(\v2\x1b.gunsurvival.v1.PullRequestH\x00R\vpullRequest\x120\n" +
+	"\x06status\x18\t \x01(\v2\x16.gunsurvival.v1.StatusH\x00R\x06statusB\t\n" +
 	"\apayload\"{\n" +
 	"\rClientMessage\x12*\n" +
 	"\x04play\x18\x01 \x01(\v2\x14.gunsurvival.v1.PlayH\x00R\x04play\x123\n" +
@@ -1658,7 +1729,10 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x06player\x18\x01 \x01(\rR\x06player\x12\x14\n" +
 	"\x05beast\x18\x02 \x01(\rR\x05beast\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x12\x18\n" +
-	"\aseconds\x18\x04 \x01(\x01R\aseconds\"\xf3\x02\n" +
+	"\aseconds\x18\x04 \x01(\x01R\aseconds\".\n" +
+	"\x06Status\x12\x10\n" +
+	"\x03law\x18\x01 \x01(\rR\x03law\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\xf3\x02\n" +
 	"\vPullRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1b\n" +
 	"\tauthor_id\x18\x02 \x01(\rR\bauthorId\x12\x16\n" +
@@ -1708,7 +1782,7 @@ func file_gunsurvival_v1_game_proto_rawDescGZIP() []byte {
 }
 
 var file_gunsurvival_v1_game_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_gunsurvival_v1_game_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_gunsurvival_v1_game_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_gunsurvival_v1_game_proto_goTypes = []any{
 	(Cause)(0),             // 0: gunsurvival.v1.Cause
 	(PullRequest_State)(0), // 1: gunsurvival.v1.PullRequest.State
@@ -1728,10 +1802,11 @@ var file_gunsurvival_v1_game_proto_goTypes = []any{
 	(*Screen)(nil),         // 15: gunsurvival.v1.Screen
 	(*Words)(nil),          // 16: gunsurvival.v1.Words
 	(*Talk)(nil),           // 17: gunsurvival.v1.Talk
-	(*PullRequest)(nil),    // 18: gunsurvival.v1.PullRequest
-	nil,                    // 19: gunsurvival.v1.Rulebook.TuningEntry
-	nil,                    // 20: gunsurvival.v1.Rulebook.LooksEntry
-	nil,                    // 21: gunsurvival.v1.Words.WordsEntry
+	(*Status)(nil),         // 18: gunsurvival.v1.Status
+	(*PullRequest)(nil),    // 19: gunsurvival.v1.PullRequest
+	nil,                    // 20: gunsurvival.v1.Rulebook.TuningEntry
+	nil,                    // 21: gunsurvival.v1.Rulebook.LooksEntry
+	nil,                    // 22: gunsurvival.v1.Words.WordsEntry
 }
 var file_gunsurvival_v1_game_proto_depIdxs = []int32{
 	6,  // 0: gunsurvival.v1.ServerMessage.welcome:type_name -> gunsurvival.v1.Welcome
@@ -1741,26 +1816,27 @@ var file_gunsurvival_v1_game_proto_depIdxs = []int32{
 	11, // 4: gunsurvival.v1.ServerMessage.rulebook:type_name -> gunsurvival.v1.Rulebook
 	16, // 5: gunsurvival.v1.ServerMessage.words:type_name -> gunsurvival.v1.Words
 	17, // 6: gunsurvival.v1.ServerMessage.talk:type_name -> gunsurvival.v1.Talk
-	18, // 7: gunsurvival.v1.ServerMessage.pull_request:type_name -> gunsurvival.v1.PullRequest
-	4,  // 8: gunsurvival.v1.ClientMessage.play:type_name -> gunsurvival.v1.Play
-	5,  // 9: gunsurvival.v1.ClientMessage.propose:type_name -> gunsurvival.v1.Propose
-	11, // 10: gunsurvival.v1.Welcome.rulebook:type_name -> gunsurvival.v1.Rulebook
-	16, // 11: gunsurvival.v1.Welcome.words:type_name -> gunsurvival.v1.Words
-	8,  // 12: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
-	0,  // 13: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
-	12, // 14: gunsurvival.v1.Rulebook.laws:type_name -> gunsurvival.v1.Law
-	19, // 15: gunsurvival.v1.Rulebook.tuning:type_name -> gunsurvival.v1.Rulebook.TuningEntry
-	13, // 16: gunsurvival.v1.Rulebook.guns:type_name -> gunsurvival.v1.GunLook
-	14, // 17: gunsurvival.v1.Rulebook.creatures:type_name -> gunsurvival.v1.CreatureLook
-	20, // 18: gunsurvival.v1.Rulebook.looks:type_name -> gunsurvival.v1.Rulebook.LooksEntry
-	15, // 19: gunsurvival.v1.Rulebook.screen:type_name -> gunsurvival.v1.Screen
-	21, // 20: gunsurvival.v1.Words.words:type_name -> gunsurvival.v1.Words.WordsEntry
-	1,  // 21: gunsurvival.v1.PullRequest.state:type_name -> gunsurvival.v1.PullRequest.State
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	19, // 7: gunsurvival.v1.ServerMessage.pull_request:type_name -> gunsurvival.v1.PullRequest
+	18, // 8: gunsurvival.v1.ServerMessage.status:type_name -> gunsurvival.v1.Status
+	4,  // 9: gunsurvival.v1.ClientMessage.play:type_name -> gunsurvival.v1.Play
+	5,  // 10: gunsurvival.v1.ClientMessage.propose:type_name -> gunsurvival.v1.Propose
+	11, // 11: gunsurvival.v1.Welcome.rulebook:type_name -> gunsurvival.v1.Rulebook
+	16, // 12: gunsurvival.v1.Welcome.words:type_name -> gunsurvival.v1.Words
+	8,  // 13: gunsurvival.v1.Roster.entries:type_name -> gunsurvival.v1.RosterEntry
+	0,  // 14: gunsurvival.v1.Obituary.cause:type_name -> gunsurvival.v1.Cause
+	12, // 15: gunsurvival.v1.Rulebook.laws:type_name -> gunsurvival.v1.Law
+	20, // 16: gunsurvival.v1.Rulebook.tuning:type_name -> gunsurvival.v1.Rulebook.TuningEntry
+	13, // 17: gunsurvival.v1.Rulebook.guns:type_name -> gunsurvival.v1.GunLook
+	14, // 18: gunsurvival.v1.Rulebook.creatures:type_name -> gunsurvival.v1.CreatureLook
+	21, // 19: gunsurvival.v1.Rulebook.looks:type_name -> gunsurvival.v1.Rulebook.LooksEntry
+	15, // 20: gunsurvival.v1.Rulebook.screen:type_name -> gunsurvival.v1.Screen
+	22, // 21: gunsurvival.v1.Words.words:type_name -> gunsurvival.v1.Words.WordsEntry
+	1,  // 22: gunsurvival.v1.PullRequest.state:type_name -> gunsurvival.v1.PullRequest.State
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_gunsurvival_v1_game_proto_init() }
@@ -1777,6 +1853,7 @@ func file_gunsurvival_v1_game_proto_init() {
 		(*ServerMessage_Words)(nil),
 		(*ServerMessage_Talk)(nil),
 		(*ServerMessage_PullRequest)(nil),
+		(*ServerMessage_Status)(nil),
 	}
 	file_gunsurvival_v1_game_proto_msgTypes[1].OneofWrappers = []any{
 		(*ClientMessage_Play)(nil),
@@ -1788,7 +1865,7 @@ func file_gunsurvival_v1_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_gunsurvival_v1_game_proto_rawDesc), len(file_gunsurvival_v1_game_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   20,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

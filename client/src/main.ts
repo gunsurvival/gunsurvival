@@ -7,7 +7,7 @@ import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
 import { trackControls, turned } from "./input/controls";
 import { join, play, propose } from "./net/join";
-import { isServerUp, openTransport } from "./net/open-transport";
+import { askHealth, openTransport } from "./net/open-transport";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
 import { noServer } from "./ui/no-server";
@@ -81,6 +81,10 @@ try {
           laws.update(book);
           screen.showLaws();
         },
+        onStatus({ law, text }) {
+          laws.status.set(law, text);
+          screen.showStatus();
+        },
         onWords: (fresh) => laws.learn(fresh),
         onTalk({ player, beast, text, seconds }) {
           if (player || beast) scene.say(player, beast, text, seconds);
@@ -114,7 +118,7 @@ function giveUp(joined: boolean) {
   app.ticker.stop();
   ui?.root.remove();
   document.body.classList.remove("crosshair");
-  document.body.append(noServer(joined, isServerUp));
+  document.body.append(noServer(joined, askHealth));
 }
 
 function isTurned({ turn, flip }: Laws["screen"]) {

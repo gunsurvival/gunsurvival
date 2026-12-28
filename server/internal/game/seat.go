@@ -2,6 +2,7 @@ package game
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 
 	"github.com/mlange-42/ark/ecs"
@@ -28,6 +29,8 @@ type Seat struct {
 	entity ecs.Entity // zero while they watch
 	// watching is who the camera follows while the player is dead or watches.
 	watching PlayerID
+	// status is how they stand in each law, by its ID, and told what they know of that.
+	status, told map[uint32]string
 	// kept is what they come back with, if the dead lose nothing.
 	kept *kept
 }
@@ -60,6 +63,36 @@ func (w *World) TakeNews() (news []News, rosterChanged bool) {
 	return news, rosterChanged
 }
 
+// statusEvery is how many ticks a change of a status may wait.
+const statusEvery = rules.TickRate / 5
+
+// Status is how a player stands in a law.
+type Status struct {
+	Player PlayerID
+	Law    uint32
+	Text   string
+}
+
+// TakeStatuses returns those that changed since the last call. Only that player needs to know.
+func (w *World) TakeStatuses() (changed []Status) {
+	if w.tick%statusEvery != 0 {
+		return nil
+	}
+	for _, s := range w.seats {
+		for _, r := range w.rulings {
+			if text := s.status[r.ID]; text != s.told[r.ID] {
+				changed = append(changed, Status{s.ID, r.ID, text})
+			}
+		}
+		// Without those of laws that are over.
+		maps.DeleteFunc(s.status, func(id uint32, _ string) bool {
+			return !slices.ContainsFunc(w.rulings, func(r *Ruling) bool { return r.ID == id })
+		})
+		s.told = maps.Clone(s.status)
+	}
+	return changed
+}
+
 // Join gives somebody a seat to watch from.
 func (w *World) Join(id PlayerID) {
 	if i, taken := w.find(id); !taken {
@@ -82,6 +115,9 @@ func (w *World) Away(id PlayerID) { w.status(id, "504 Gateway Timeout", 30) }
 func (w *World) Return(id PlayerID) {
 	w.status(id, "200 OK", 2)
 	w.rosterChanged = true // they may have forgotten who is here
+	if s := w.seat(id); s != nil {
+		s.told = nil
+	}
 }
 
 func (w *World) status(id PlayerID, text string, seconds int) {

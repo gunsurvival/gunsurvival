@@ -7,11 +7,11 @@ clauses = ["Touch somebody to pass it on.", "Whoever stands close when it goes o
 def pass_to(p):
     old = state.get("holder")
     if old:
-        old.label = ""
+        old.beacon = ""
         old.pace = 1
     state["holder"] = p
     state["safe_until"] = seconds() + 1
-    p.label = "BOMB"
+    p.beacon = "BOMB"
     p.pace = 1.3
     p.say("Not mine!")
 
@@ -36,10 +36,11 @@ def on_tick():
     if not p:
         return
     left = state["boom_at"] - seconds()
-    p.label = "BOMB %d" % max(0, left)
+    for other in players(alive=False):
+        other.status = "Boom in %d" % max(0, left)
     if left <= 0:
         explode(p.x, p.y, radius=250, damage=80)
         state["holder"] = None
-        p.label = ""
+        p.beacon = ""
         p.pace = 1
         after(4, start_round)

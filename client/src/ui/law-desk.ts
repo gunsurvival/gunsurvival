@@ -108,6 +108,16 @@ export class LawDesk {
       this.cards.set(law.id, card);
       this.summary.append(card);
     }
+    this.showStatus();
+  }
+
+  /** How the player stands in the laws. */
+  showStatus() {
+    const { status } = this.options.laws;
+    for (const [id, card] of this.cards) {
+      const line = card.querySelector<HTMLElement>(".status");
+      if (line) setText(line, status.get(id) ?? "");
+    }
   }
 
   /** How it goes with a wish. */
@@ -232,7 +242,7 @@ function cardOf({ id, name, text, clauses, author, secondsLeft }: Law): HTMLElem
   const left = el("i.time-left");
   left.style.animationDuration = `${LAW_SECONDS}s`;
   left.style.animationDelay = `${secondsLeft - LAW_SECONDS}s`;
-  root.append(left);
+  root.append(el("p.status"), left);
   return root;
 }
 

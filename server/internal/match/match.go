@@ -3,6 +3,7 @@
 package match
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -23,6 +24,7 @@ type match struct {
 	desk  *pull.Desk
 	// lawCost is what a law costs, in points.
 	lawCost, points int
+	places          int // 0 is no limit
 	// enact puts the next law in force, in so many ticks.
 	enact   func()
 	enactIn int
@@ -41,20 +43,30 @@ type Config struct {
 	LawCost int
 	// Points are what everybody begins with. To try laws out: they cost real money.
 	Points int
+	// Players is how many fit in, with those who only watch. 0 is no limit.
+	Players int
 	// Bots play as long as fewer than this many players do.
 	Bots int
 }
 
-// NewRoom makes a room with a new world.
-func NewRoom(c Config) *netcode.Room {
+var errFull = errors.New("the match is full")
+
+// NewRoom makes a room with a new world, and tells whether it is full.
+func NewRoom(c Config) (r *netcode.Room, isFull func() bool) {
 	world := game.NewWorld(c.Seed)
-	return netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
-		return newMatch(host, world, c)
+	var m *match
+	r = netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
+		m = newMatch(host, world, c)
+		return m
 	})
+	return r, func() (full bool) {
+		r.Do(func() { full = m.isFull() })
+		return full
+	}
 }
 
 func newMatch(host netcode.Host, world *game.World, c Config) *match {
-	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers(), crew: crew{size: c.Bots}}
+	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, places: c.Players, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers(), crew: crew{size: c.Bots}}
 	if c.Maintainer != nil {
 		world.WishPrice = c.LawCost
 	}
@@ -63,9 +75,31 @@ func newMatch(host netcode.Host, world *game.World, c Config) *match {
 }
 
 func (m *match) Join(p netcode.PlayerID) ([]byte, error) {
+	if m.isFull() {
+		return nil, errFull
+	}
 	m.world.Join(game.PlayerID(p))
 	m.world.Pay(game.PlayerID(p), m.points)
 	return m.welcome(p)
+}
+
+func (m *match) isFull() bool {
+	connected, _ := m.people()
+	return m.places > 0 && connected >= m.places
+}
+
+// people counts those who are no bots. Some only watch.
+func (m *match) people() (connected, playing int) {
+	for _, s := range m.world.Seats() {
+		if s.Bot {
+			continue
+		}
+		connected++
+		if s.Name != "" {
+			playing++
+		}
+	}
+	return connected, playing
 }
 
 func (m *match) Leave(p netcode.PlayerID) { m.world.Leave(game.PlayerID(p)) }
@@ -157,12 +191,18 @@ func (m *match) roster() *pb.Roster {
 	return roster
 }
 
-func (m *match) broadcast(message *pb.ServerMessage) {
+func (m *match) broadcast(message *pb.ServerMessage) { m.host.Broadcast(encoded(message)) }
+
+func (m *match) send(to netcode.PlayerID, message *pb.ServerMessage) {
+	m.host.Send(to, encoded(message))
+}
+
+func encoded(message *pb.ServerMessage) []byte {
 	data, err := proto.Marshal(message)
 	if err != nil {
 		panic(err) // names are valid UTF-8, so a message always encodes
 	}
-	m.host.Broadcast(data)
+	return data
 }
 
 func causeOf(c game.Cause) pb.Cause {

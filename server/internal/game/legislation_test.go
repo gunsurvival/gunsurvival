@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -142,6 +143,60 @@ def on_start():
 	run(w, 2*rules.TickRate)
 	if things() != before || before != maxCreatures {
 		t.Errorf("%d creatures, %d before", things(), before)
+	}
+}
+
+func TestTablesAndFunctionsMayShareTheirName(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1000)
+	r, err := w.Enact(header+`creatures = {"bee": {"look": "sprite:crab", "mind": "still", "health": 10}}
+def on_start():
+    spawn("bee", 100, 100)
+    after(0.1, lambda: print(len(creatures("bee")), creatures["bee"]["health"]))
+`, "Bean", 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run(w, rules.TickRate)
+	if got := r.Printed(); !slices.Equal(got, []string{"1 10"}) {
+		t.Errorf("printed %q", got)
+	}
+}
+
+func TestStatusIsToldOnceAndAgainAfterALostConnection(t *testing.T) {
+	t.Parallel()
+	w := newDuel(1000)
+	r, err := w.Enact(header+`
+def on_tick():
+    for p in players(alive=False):
+        p.status = "0 - 1"
+`, "Bean", 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	told := func() (n int) {
+		for range rules.TickRate {
+			w.Step()
+			for _, s := range w.TakeStatuses() {
+				if s.Law != r.ID || s.Text != "0 - 1" {
+					t.Errorf("told %+v", s)
+				}
+				n++
+			}
+		}
+		return n
+	}
+	if n := told(); n != 2 {
+		t.Errorf("told %d times", n)
+	}
+	w.Return(shooter)
+	if n := told(); n != 1 {
+		t.Errorf("told %d times after a return", n)
+	}
+	w.repeal(r.ID)
+	told()
+	if len(w.seat(shooter).status) != 0 {
+		t.Error("the status outlives the law")
 	}
 }
 

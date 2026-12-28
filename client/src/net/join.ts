@@ -14,6 +14,7 @@ import {
   type Obituary,
   type Roster,
   ServerMessageSchema,
+  type Status,
   type Talk,
   type Welcome,
 } from "../gen/gunsurvival/v1/game_pb";
@@ -27,6 +28,7 @@ export type Handlers = {
   onWords(words: { [number: number]: string }): void;
   onTalk(talk: Talk): void;
   onPullRequest(request: PullRequest): void;
+  onStatus(status: Status): void;
 };
 
 const TICKET_KEY = "ticket";
@@ -53,6 +55,7 @@ export function join(
         if (payload.case === "rulebook") handlers?.onRulebook(payload.value);
         if (payload.case === "words") handlers?.onWords(payload.value.words);
         if (payload.case === "talk") handlers?.onTalk(payload.value);
+        if (payload.case === "status") handlers?.onStatus(payload.value);
         if (payload.case === "pullRequest") handlers?.onPullRequest(payload.value);
       },
       // Snapshots can overtake the welcome.

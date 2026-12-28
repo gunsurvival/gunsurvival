@@ -78,6 +78,7 @@ type outcome struct {
 	tick      time.Duration // on average
 	slowest   time.Duration
 	said      []string
+	status    []string
 }
 
 // Run plays both games.
@@ -142,6 +143,9 @@ func (r *Report) compare(law *game.Ruling, before, after *outcome) {
 	}
 	for _, line := range law.Printed() {
 		note("  printed: %s", line)
+	}
+	if n := len(after.status); n > 0 {
+		note("  status changed %d times, such as: %s", n, strings.Join(after.status[n-min(n, 3):], " | "))
 	}
 	if len(after.said) > 0 {
 		note("  it said: %s", strings.Join(after.said, " | "))
@@ -213,6 +217,9 @@ func play(w *game.World, names, laws []string, enact func() error) *outcome {
 			if n.By.Cause == game.ByLaw || n.By.Cause == game.ByCreature {
 				o.byLaw++
 			}
+		}
+		for _, s := range w.TakeStatuses() {
+			o.status = append(o.status, s.Text)
 		}
 		shouts, notices := w.TakeTalk()
 		for _, s := range shouts {

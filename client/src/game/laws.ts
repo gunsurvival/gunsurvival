@@ -57,6 +57,8 @@ const PLAIN: Screen = { turn: 0, flip: false, zoom: 1, filter: "none", color: ""
 /** The laws in force, and what they made of the game. */
 export class Laws {
   list: Law[] = [];
+  /** How this player stands in each law, by its ID. */
+  readonly status = new Map<number, string>();
   screen: Screen = PLAIN;
   flat = false;
   bare = false;

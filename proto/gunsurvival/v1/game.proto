@@ -16,6 +16,7 @@ message ServerMessage {
     Words words = 6;
     Talk talk = 7;
     PullRequest pull_request = 8;
+    Status status = 9;
   }
 }
 
@@ -180,6 +181,13 @@ message Talk {
   uint32 beast = 2;
   string text = 3;
   double seconds = 4;
+}
+
+// How the receiver stands in what a law made of the game: their score, or how long is left.
+message Status {
+  uint32 law = 1;
+  // "" for nothing.
+  string text = 2;
 }
 
 // How it goes with a law that somebody asked for, after every change.

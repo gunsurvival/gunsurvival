@@ -786,6 +786,19 @@ canvas {
   }
 }
 
+.laws .status {
+  margin: 1px 0 2px;
+  overflow: hidden;
+  color: var(--gold);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
 /* How much longer a law is in force. */
 .time-left {
   position: absolute;

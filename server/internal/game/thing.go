@@ -290,6 +290,7 @@ func changeHealth(w *World, v starlark.Value) (func(e ecs.Entity), error) {
 const (
 	mostLabel  = 24
 	mostBeacon = 12
+	mostStatus = 40
 	mostSaid   = 80
 )
 
@@ -370,6 +371,7 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 		"look":   {doc: "an emoji, \"sprite:...\", \"pic:...\", or \"\" for its own", none: noText, get: ofCustom(noText, func(c *Custom) starlark.Value { return starlark.String(c.Look) }), set: setCustom(aLook, func(c *Custom, v string) { c.Look = v })},
 		"label":  {doc: "text over its head, up to 24 characters", none: noText, get: zoneText, set: setLabel},
 		"tint":   {doc: "a color, or \"\". Players also get a ring of it, which shows teams well", none: noText, get: ofCustom(noText, func(c *Custom) starlark.Value { return starlark.String(c.Tint) }), set: setCustom(aColor, func(c *Custom, v string) { c.Tint = v })},
+		"status": {doc: "how a player stands in this law, up to 40 characters: a score, what they carry, the seconds left. Only they see it, always, below the name of the law, also while they are dead. For what all share, such as the score of two teams, set it for all players(alive=False)", none: noText, get: statusText, set: setStatus},
 		"beacon": {doc: "what an arrow at the edge of everybody's screen says that points to it, in its tint, up to 12 characters, such as \"FLAG\"; \"\" for none. For what all have to find: a flag, a goal, whoever has the bomb. Also of a zone", none: noText, get: beaconText, set: setBeacon},
 		"team":   {doc: "players in the same one, 1..9, cannot hurt each other; 0 is none", none: zero, get: ofCustom(zero, func(c *Custom) starlark.Value { return starlark.MakeInt(c.Team) }), set: setCustom(within(0, 9), func(c *Custom, v float64) { c.Team = int(v) })},
 		"pace":   {doc: "times the normal speed, 0..4", none: number(1), get: ofCustom(number(1), func(c *Custom) starlark.Value { return number(float64(c.Pace) / 100) }), set: setCustom(within(0, 4), func(c *Custom, v float64) { c.Pace = percent(v) })},
@@ -443,6 +445,28 @@ func beaconText(w *World, e ecs.Entity) starlark.Value {
 		return starlark.String(c.Beacon)
 	}
 	return noText
+}
+
+func statusText(w *World, e ecs.Entity) starlark.Value {
+	if p := w.player.Get(e); p != nil {
+		return starlark.String(p.seat.status[w.calling])
+	}
+	return noText
+}
+
+func setStatus(w *World, v starlark.Value) (func(e ecs.Entity), error) {
+	text, _ := textUpTo(mostStatus)(v)
+	by := w.calling
+	return func(e ecs.Entity) {
+		p := w.player.Get(e)
+		if p == nil {
+			return
+		}
+		if p.seat.status == nil {
+			p.seat.status = map[uint32]string{}
+		}
+		p.seat.status[by] = text
+	}, nil
 }
 
 func setBeacon(w *World, v starlark.Value) (func(e ecs.Entity), error) {

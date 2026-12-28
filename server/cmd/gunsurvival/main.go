@@ -24,6 +24,7 @@ func main() {
 	seed := flag.Uint64("seed", uint64(time.Now().UnixNano()), "which map to play; 0 is an empty one, for measurements")
 	lawCost := flag.Int("law-cost", 100, "points that a new law costs: 5 for a player, 1 for a creature")
 	points := flag.Int("points", 0, "points that everybody begins with, to try laws out")
+	players := flag.Int("players", 40, "how many fit into the match, with those who only watch; 0 is no limit")
 	bots := flag.Int("bots", 0, "fill up the match with bots, to so many who play")
 	child := flag.String("child", "", "only do this task, with the input on stdin: the server runs itself like this")
 	flag.Parse()
@@ -35,7 +36,7 @@ func main() {
 		}
 		return
 	}
-	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points, Bots: *bots}); err != nil { //nolint:gosec // any number will do
+	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points, Players: *players, Bots: *bots}); err != nil { //nolint:gosec // any number will do
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
@@ -51,13 +52,18 @@ func run(log *slog.Logger, addr, static string, c match.Config) error {
 		return err
 	}
 	c.Maintainer = who
-	r := match.NewRoom(c)
+	r, isFull := match.NewRoom(c)
 	quic, err := wt.Listen(ctx, addr, nil, r, log)
 	if err != nil {
 		return fmt.Errorf("start WebTransport: %w", err)
 	}
 	mux.Handle("GET /ws", ws.Handler(r, log))
 	mux.Handle("GET /transport", quic.Info())
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+		if isFull() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+	})
 	if static != "" {
 		mux.Handle("GET /", http.FileServer(http.Dir(static)))
 	}

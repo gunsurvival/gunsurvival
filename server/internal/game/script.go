@@ -97,14 +97,14 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 			q := w.items.Query()
 			return w.listOf(&q, name, args, kwargs)
 		}},
-		"bushes": {"()", "list of all bushes, which hide players. Each has x, y and radius, and works wherever a place does. They never move", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+		"bushes": {"()", "list of all bushes, which hide players. Each has id, x, y and radius, and works wherever a place does. They never move", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			return circles("bush", w.Map.Bushes), starlark.UnpackArgs(name, args, kwargs)
 		}},
 		"rocks": {"()", "list of all rocks, which stop everybody and bounce bullets. The same as bushes", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			return circles("rock", w.Map.Rocks), starlark.UnpackArgs(name, args, kwargs)
 		}},
 		"near":        {"(where, radius)", "list of living players and creatures around a thing or an (x, y), the nearest first", listNear},
-		"spawn":       {"(name, x, y, owner=None)", "a creature. Returns it, so that it can get a look, a target and so on", spawnCreature},
+		"spawn":       {"(name, x, y, owner=None)", "a creature. Returns it, so that it can get a look, a target and so on. creatures() and near() know it one tick later", spawnCreature},
 		"drop":        {"(thing, x, y)", "lies on the ground until somebody takes it", dropThing},
 		crateWord:     {takesPlace, "a crate with loot", putCrate},
 		"zone":        {"(x, y, radius=150, color=\"#ff0000\", seconds=5, label=\"\")", "a circle on the ground. It does nothing by itself: on_touch gets who is in it, with other.kind == \"zone\". Returns it", putZone},
@@ -208,8 +208,8 @@ func (w *World) listOf(q interface {
 
 func circles(kind string, of []rules.Circle) starlark.Value {
 	all := make([]starlark.Value, 0, len(of))
-	for _, c := range of {
-		all = append(all, starlarkstruct.FromStringDict(starlark.String(kind), starlark.StringDict{"x": number(c.X), "y": number(c.Y), "radius": number(c.Radius)}))
+	for i, c := range of {
+		all = append(all, starlarkstruct.FromStringDict(starlark.String(kind), starlark.StringDict{"id": starlark.MakeInt(i), "x": number(c.X), "y": number(c.Y), "radius": number(c.Radius)}))
 	}
 	return starlark.NewList(all)
 }
