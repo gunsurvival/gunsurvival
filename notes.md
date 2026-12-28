@@ -76,6 +76,9 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
   - Agent "Maintainer" đóng vai quản trò: nghĩ ý chính, tự vẽ hình (SVG, đúng nét mực của game), viết luật, cho bot chơi thử rồi chỉnh. Điều ước mơ hồ ("làm như Minecraft") thì nó tự chọn phần cốt lõi rồi làm cho kỹ.
   - Luật ra thì cả thế giới đứng hình 12 giây: mất màu, mực khép lại, hiện số luật, tên, nội dung, ai ước, đóng dấu "In force". Luật cũ hiện phía trên, luật bị thay thì gạch đi.
+  - Lời bình của Maintainer hiện ở góc phải sau khi màn mực mở ra. Ai đang ở menu thì không bị chặn, ai đang gõ dở điều ước thì chữ vẫn còn.
+  - Hết 8 phút mà chưa xong thì lấy bản gần nhất đã qua thử, để 100 điểm không mất trắng.
+  - Đã thử thật: Minecraft, Mario Kart (đua ba vòng, có vỏ rùa), Liên Minh (đường giữa, trụ, bốn tướng), battle royale (chảo, bo, người chết thành mây bão), dating sim, bất tử (trái tim nằm ngoài người, bắn vỡ là chết được).
   - Tối đa 3 luật cùng lúc, mỗi luật 20 phút. Không có nút gỡ. Ước để sửa luật của chính mình thì thay luật cũ, không chồng thêm.
   - Giao diện ghi số luật thay cho emoji. Emoji hay dùng trong thế giới được vẽ riêng (59 hình), emoji khác được viền mực.
   - Để thử cho nhanh: chạy server với `-points 300`.

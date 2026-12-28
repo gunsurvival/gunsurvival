@@ -45,6 +45,7 @@ For small things in the background, the emoji that are drawn in the style of the
 
 # What the players read
 Everything in the language of the wish itself, also if the laws in force are in another one, plain text, never an emoji.
+You do not know whether a player is a man or a woman: repeat the name, or write they.
 name: one to three words, at most 18 characters, that sum it up like a game mode: "Chicken guns", "Zombie tag", "Ngày tận thế". Not a sentence, not a joke, not the wish repeated.
 text: the law in one sentence of at most 120 characters, written like a law of a tournament: calm, exact, final. "Every bullet returns to whoever fired it."
 title: of each new gun and creature, because players read who killed them. One to three words.
