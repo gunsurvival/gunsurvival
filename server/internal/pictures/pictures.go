@@ -89,7 +89,7 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 //
 // @param cutout makes a plain background transparent.
 func (s *Store) Fetch(ctx context.Context, address string, cutout bool) (Picture, error) {
-	data, kind, err := s.get(ctx, address)
+	data, kind, err := s.get(ctx, address, anyPicture)
 	if err != nil {
 		return Picture{}, err
 	}
@@ -98,14 +98,17 @@ func (s *Store) Fetch(ctx context.Context, address string, cutout bool) (Picture
 		if found == "" {
 			return Picture{}, errors.New("that is a page without a picture for others to show. It may need a login: ask for the address of the image itself")
 		}
-		if data, _, err = s.get(ctx, found); err != nil {
+		if data, _, err = s.get(ctx, found, anyPicture); err != nil {
 			return Picture{}, err
 		}
 	}
 	return s.keep(data, cutout)
 }
 
-func (s *Store) get(ctx context.Context, address string) (data []byte, kind string, err error) {
+// anyPicture asks for an image, or a page about one.
+const anyPicture = "image/*,text/html;q=0.8"
+
+func (s *Store) get(ctx context.Context, address, accept string) (data []byte, kind string, err error) {
 	u, err := url.Parse(address)
 	if err != nil || u.Scheme != "https" && u.Scheme != "http" || u.Host == "" {
 		return nil, "", errors.New("that is not an address on the web")
@@ -117,7 +120,7 @@ func (s *Store) get(ctx context.Context, address string) (data []byte, kind stri
 		return nil, "", fmt.Errorf("ask for it: %w", err)
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; link-preview)")
-	req.Header.Set("Accept", "image/*,text/html;q=0.8")
+	req.Header.Set("Accept", accept)
 	resp, err := s.web.Do(req)
 	if err != nil {
 		return nil, "", fmt.Errorf("get it: %w", err)
@@ -249,6 +252,7 @@ func filled(m *image.NRGBA) image.Rectangle {
 }
 
 // cutOut makes everything transparent that has the color of the edge and is connected to it.
+// A picture whose corners differ has no plain background, and stays as it is.
 func cutOut(m *image.NRGBA) {
 	b := m.Bounds()
 	w, h := b.Dx(), b.Dy()
@@ -261,6 +265,9 @@ func cutOut(m *image.NRGBA) {
 		return max(apart(c.R, corner.R), apart(c.G, corner.G), apart(c.B, corner.B))
 	}
 	const same, soft = 24, 60
+	if max(distance(w-1, 0), distance(0, h-1), distance(w-1, h-1)) > same {
+		return
+	}
 	seen := make([]bool, w*h)
 	var queue []image.Point
 	visit := func(x, y int) {
@@ -311,7 +318,7 @@ type Found struct {
 // Find looks in free collections.
 func (s *Store) Find(ctx context.Context, query string) ([]Found, error) {
 	address := freePictures + "?" + url.Values{"q": {query}, "page_size": {strconv.Itoa(mostFound)}, "mature": {"false"}}.Encode()
-	data, _, err := s.get(ctx, address)
+	data, _, err := s.get(ctx, address, "application/json")
 	if err != nil {
 		return nil, err
 	}

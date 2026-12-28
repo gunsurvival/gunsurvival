@@ -12,8 +12,8 @@ import (
 )
 
 type fetchInput struct {
-	URL    string `json:"url"              jsonschema:"of an image, or of a page such as a post on a social network"`
-	Cutout bool   `json:"cutout,omitempty" jsonschema:"true makes a plain background transparent: for things that somebody holds or that fly"`
+	URL            string `json:"url"                       jsonschema:"of an image, or of a page such as a post on a social network"`
+	KeepBackground bool   `json:"keep_background,omitempty" jsonschema:"a plain background becomes transparent, unless this is true"`
 }
 
 type drawInput struct {
@@ -39,7 +39,7 @@ func (v *review) pictureTools() *client.Source {
 	return client.NewSource("pictures",
 		v.pictureTool(client.NewTool("fetch", "Get a picture from an address. It comes back as a file to look at.", func(ctx context.Context, in fetchInput) (pictureOutput, error) {
 			v.progress("Downloading a picture")
-			return found(store.Fetch(ctx, in.URL, in.Cutout))
+			return found(store.Fetch(ctx, in.URL, !in.KeepBackground))
 		})),
 		client.NewTool("find", "Search free pictures. Get one of them with fetch.", func(ctx context.Context, in findInput) (findOutput, error) {
 			v.progress("Looking for a picture")
