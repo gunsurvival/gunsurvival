@@ -14,6 +14,7 @@ type Particle = {
   steady: boolean;
 };
 
+const BRASS = 0xf2b134;
 const WOOD = [0xb5651d, 0x8a4413, 0xd08a45];
 
 /** Short flashes and flying bits that belong to no entity. */
@@ -27,6 +28,30 @@ export class Effects {
     const flash = new Graphics().star(size * 0.7, 0, 5, size, size * 0.4).fill(0xffe08a);
     flash.rotation = angle;
     this.add(flash, x, y, { ms: 60 });
+    if (gun !== Gun.Bazooka) this.shell(x, y, angle, gun === Gun.Shotgun ? 0xe5484d : BRASS);
+  }
+
+  /** Flies out to the right of the gun. */
+  private shell(x: number, y: number, angle: number, color: number) {
+    const shell = new Graphics().rect(-6, -3, 12, 6).fill(color).stroke({ width: 2, color: OUTLINE });
+    shell.rotation = Math.random() * 6;
+    const side = angle + Math.PI / 2 + (Math.random() - 0.5) * 0.7;
+    const speed = 0.16 + Math.random() * 0.12;
+    this.add(shell, x - Math.cos(angle) * 34, y - Math.sin(angle) * 34, {
+      ...{ ms: 620, vx: Math.cos(side) * speed, vy: Math.sin(side) * speed },
+      spin: 0.03 * (Math.random() - 0.5),
+    });
+  }
+
+  /** Tells the shooter that it was their bullet. */
+  marker({ x, y }: Point) {
+    const cross = new Graphics();
+    for (const turn of [1, 3, 5, 7].map((eighth) => (eighth * Math.PI) / 4)) {
+      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      cross.moveTo(cos * 13, sin * 13).lineTo(cos * 26, sin * 26);
+    }
+    cross.stroke({ width: 9, color: OUTLINE, cap: "round" }).stroke({ width: 5, color: 0xffffff, cap: "round" });
+    this.add(cross, x, y, { ms: 170, grow: 0.35 });
   }
 
   sparks({ x, y }: Point, angle: number) {

@@ -33,6 +33,13 @@ const READABLE = 420;
 // The camera glides when it changes from one player to another.
 const GLIDE_MS = 160;
 
+/** How far the camera jumps back, in units. */
+const RECOIL: Record<number, number> = {
+  ...{ [Gun.Revolver]: 6, [Gun.AK47]: 4, [Gun.Shotgun]: 13, [Gun.AWP]: 17 },
+  ...{ [Gun.Uzi]: 2.5, [Gun.Gatling]: 3, [Gun.Bazooka]: 15, [Gun.PaintGun]: 2 },
+};
+const RECOIL_MS = 55;
+
 /** What people wrote on things: names, and inscriptions on graves. */
 export type Labels = { nameOf(player: number): string; epitaph(owner: number, epitaph: number): string };
 
@@ -63,6 +70,7 @@ export class Scene {
   private readonly paintedScreen = new PaintedScreen();
   private camera: Point | undefined;
   private shake = 0;
+  private jump: Point = { x: 0, y: 0 };
 
   constructor(
     private readonly app: Application,
@@ -229,8 +237,11 @@ export class Scene {
       if (effect.kind === "shot") {
         this.effects.shot(effect, effect.angle, effect.gun);
         this.kickNearest(effect);
-      } else if (effect.kind === "hit") this.effects.blood(effect, effect.angle);
-      else this.effects.sparks(effect, effect.angle);
+        if (effect.own) this.recoil(effect.angle, effect.gun);
+      } else if (effect.kind === "hit") {
+        this.effects.blood(effect, effect.angle);
+        if (effect.own) this.effects.marker(effect);
+      } else this.effects.sparks(effect, effect.angle);
     }
     for (const happening of happenings) {
       switch (happening.what) {
@@ -323,6 +334,12 @@ export class Scene {
     });
   }
 
+  /** The camera jumps back with the gun. */
+  private recoil(angle: number, gun: number) {
+    const strength = RECOIL[gun] ?? 5;
+    this.jump = { x: -Math.cos(angle) * strength, y: -Math.sin(angle) * strength };
+  }
+
   private hitCrate({ x, y }: Point) {
     this.crates.each((view) => {
       if (Math.hypot(view.root.x - x, view.root.y - y) < 12) view.hit();
@@ -338,7 +355,9 @@ export class Scene {
     this.camera = { x: at.x + (to.x - at.x) * part, y: at.y + (to.y - at.y) * part };
     this.shake = Math.max(0, this.shake - elapsed / 450);
     const jolt = this.shake ** 2 * 26;
-    this.world.pivot.set(this.camera.x, this.camera.y);
+    const calm = Math.exp(-elapsed / RECOIL_MS);
+    this.jump = { x: this.jump.x * calm, y: this.jump.y * calm };
+    this.world.pivot.set(this.camera.x + this.jump.x, this.camera.y + this.jump.y);
     const { turn, flip, zoom, wobble } = this.laws.screen;
     this.age += elapsed;
     const scale =

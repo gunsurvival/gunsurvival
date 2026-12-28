@@ -350,6 +350,13 @@ canvas {
   }
 }
 
+.pain {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(221 59 42 / 75%) 100%);
+}
+
 .life {
   position: absolute;
   bottom: 20px;

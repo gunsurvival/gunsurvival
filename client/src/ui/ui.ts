@@ -73,6 +73,7 @@ export class Ui {
     this.hud = el(
       "div",
       { hidden: true },
+      this.life.pain,
       this.prompt.root,
       this.life.root,
       this.runtime.root,

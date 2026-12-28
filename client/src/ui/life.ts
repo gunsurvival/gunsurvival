@@ -2,6 +2,7 @@ import type { Self } from "../game/entities";
 import { el, setClass, setHidden, setStyle, setText } from "./dom";
 
 const LOW = 0.3;
+const PAIN_MS = 420;
 
 type Mood = { style: string; text: string; when(self: Self): boolean };
 
@@ -29,9 +30,17 @@ export class Life {
   private readonly left = el("i.left");
   private readonly number = el("span.number.outlined");
   private readonly bar = el("div.health", {}, this.lost, this.left, this.number);
+  /** Red around the screen for a moment. */
+  readonly pain = el("i.pain");
+  private health = 0;
   readonly root = el("div.life", {}, el("div.moods", {}, ...this.moods.map(({ element }) => element)), this.bar);
 
   show(self: Self) {
+    if (self.health < this.health) {
+      const strength = Math.min(1, 0.35 + (this.health - self.health) / 60);
+      this.pain.animate({ opacity: [strength, 0] }, { duration: PAIN_MS, easing: "ease-out" });
+    }
+    this.health = self.health;
     const share = Math.min(1, self.health / self.maxHealth);
     const scale = `scaleX(${share})`;
     setStyle(this.left, "transform", scale);
