@@ -324,7 +324,7 @@ canvas {
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  max-width: min(430px, 46vw);
+  max-width: min(390px, 44vw);
   margin: 0;
   padding: 0;
   list-style: none;

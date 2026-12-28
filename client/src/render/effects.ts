@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, FillGradient, Graphics, Text } from "pixi.js";
 import { Gun } from "../game/entities";
 import type { Point } from "../game/rules";
 import { OUTLINE, PAINTS } from "./palette";
@@ -15,6 +15,14 @@ type Particle = {
 };
 
 const BRASS = 0xf2b134;
+const GLOW = new FillGradient({
+  type: "radial",
+  colorStops: [
+    { offset: 0, color: "rgb(255 190 90 / 0.55)" },
+    { offset: 0.4, color: "rgb(255 150 60 / 0.2)" },
+    { offset: 1, color: "rgb(255 130 40 / 0)" },
+  ],
+});
 const WOOD = [0xb5651d, 0x8a4413, 0xd08a45];
 
 /** Short flashes and flying bits that belong to no entity. */
@@ -29,6 +37,12 @@ export class Effects {
     flash.rotation = angle;
     this.add(flash, x, y, { ms: 60 });
     if (gun !== Gun.Bazooka) this.shell(x, y, angle, gun === Gun.Shotgun ? 0xe5484d : BRASS);
+  }
+
+  /** Lights up the night for a moment. */
+  light({ x, y }: Point, radius: number, ms: number) {
+    const glow = new Graphics({ blendMode: "add" }).circle(0, 0, radius).fill(GLOW);
+    this.add(glow, x, y, { ms });
   }
 
   /** Flies out to the right of the gun. */

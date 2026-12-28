@@ -232,10 +232,11 @@ export class Scene {
     for (const grave of graves) this.graves.get(grave.id)?.speak(grave === nearest && far(grave) < READABLE);
   }
 
-  private show({ effects, happenings, camera }: Frame) {
+  private show({ effects, happenings, camera, dark }: Frame) {
     for (const effect of effects) {
       if (effect.kind === "shot") {
         this.effects.shot(effect, effect.angle, effect.gun);
+        if (dark) this.effects.light(effect, 260, 110);
         this.kickNearest(effect);
         if (effect.own) this.recoil(effect.angle, effect.gun);
       } else if (effect.kind === "hit") {
@@ -247,6 +248,7 @@ export class Scene {
       switch (happening.what) {
         case What.Explosion: {
           this.effects.explosion(happening);
+          if (dark) this.effects.light(happening, 700, 420);
           const far = Math.hypot(happening.x - camera.x, happening.y - camera.y);
           this.shake = Math.max(this.shake, 1 - far / 1100);
           break;
