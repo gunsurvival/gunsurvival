@@ -173,7 +173,7 @@ func (b Blame) cause() string {
 func (w *World) creatureFell(self ecs.Entity, by Blame) {
 	b := w.beast.Get(self)
 	if killer := w.seat(by.Player); killer != nil {
-		killer.Points = min(mostPoints, killer.Points+pointsForCreature)
+		w.earn(killer, pointsForCreature)
 	}
 	var loot []Item
 	for _, name := range w.book.Creatures[b.Kind].Drops {

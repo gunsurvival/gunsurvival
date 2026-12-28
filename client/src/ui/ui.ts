@@ -166,7 +166,8 @@ export class Ui {
     );
     const { victim, killer } = obituary;
     if (victim !== this.selfId) {
-      this.feed.add(phrase, killer === this.selfId);
+      const mine = killer === this.selfId;
+      this.feed.add(mine ? [...phrase, { text: ` +${obituary.points}`, name: true }] : phrase, mine);
       return;
     }
     this.death.explain(phrase);

@@ -179,15 +179,16 @@ func (w *World) playerDied(self ecs.Entity, by Blame) {
 	p, at := w.player.Get(self), *w.place.Get(self)
 	victim := p.seat
 	p.timer = w.book.World.Respawn
-	w.news = append(w.news, News{Victim: victim.ID, By: by, Dethroned: w.leader == victim.ID})
+	news := News{Victim: victim.ID, By: by, Dethroned: w.leader == victim.ID}
 	w.rosterChanged = true
 	victim.Streak = 0
 	victim.watching = by.Player
 	if killer := w.seat(by.Player); killer != nil && killer != victim {
 		killer.Kills++
-		killer.Points = min(mostPoints, killer.Points+pointsForPlayer)
+		news.Points = w.rob(killer, victim)
 		killer.Streak++
 	}
+	w.news = append(w.news, news)
 	w.crown()
 	w.happen(Death, at)
 	if hands := w.hands.Get(self); w.book.World.Looting {

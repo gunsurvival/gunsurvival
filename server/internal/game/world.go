@@ -27,6 +27,8 @@ type World struct {
 
 	Map  *rules.Map
 	Seed uint32
+	// WishPrice is in points, 0 if there are no wishes.
+	WishPrice int
 
 	ecs    *ecs.World
 	rng    *rand.Rand
@@ -34,6 +36,7 @@ type World struct {
 	lastID uint32  // of a Thing
 	seats  []*Seat // ordered by player, so iteration is deterministic
 	leader PlayerID
+	wanted PlayerID // see want
 	queue  []func()
 	news   []News
 	halted int // ticks left, see Halt

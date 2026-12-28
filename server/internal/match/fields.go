@@ -48,7 +48,7 @@ const (
 	beastKind
 	happeningKind
 	signKind
-	rootKind
+	beaconKind
 	zoneKind
 )
 
@@ -98,6 +98,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("health", mostHealth), fixed(netcode.Count("maxHealth", mostHealth)),
 				netcode.Flag("painted"),
 				netcode.Flag("crowned"),
+				netcode.Flag("wanted"),
 				netcode.Flag("hidden"),
 				netcode.Count("respawn", maxCount),
 				netcode.Count("runtime", maxKind),
@@ -151,8 +152,8 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Flag("closed"),
 				netcode.Count("read", 100), // percent
 			)},
-			// Those who used sudo, wherever they are.
-			rootKind: {Name: "root", Fields: place()},
+			// Those whom everybody can find, wherever they are.
+			beaconKind: {Name: "beacon", Fields: place()},
 			zoneKind: {Name: "zone", Fields: place(
 				netcode.Count("radius", 2000),
 				netcode.Count("color", maxWord), label,
@@ -189,7 +190,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 			float64(first.Gun), float64(first.Loaded), float64(first.Spare),
 			float64(second.Gun), float64(second.Loaded), float64(second.Spare), float64(me.Hands.Pace), float64(me.Hands.Size), bit(me.Frozen),
 			me.PushX, me.PushY, me.SlideX, me.SlideY,
-			float64(me.Health), float64(me.MaxHealth), bit(me.Painted), bit(me.Crowned), bit(me.Hidden), float64(me.Respawn),
+			float64(me.Health), float64(me.MaxHealth), bit(me.Painted), bit(me.Crowned), bit(me.Wanted), bit(me.Hidden), float64(me.Respawn),
 			float64(me.Runtime), float64(me.Cooldown), bit(me.Bugged), float64(me.Root), float64(me.Points), look, label, tint)
 	}
 	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y, bit(v.Dark))
@@ -228,8 +229,8 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 	for _, sign := range v.Signs {
 		s.Add(signKind, sign.ID&maxID, sign.X, sign.Y, bit(sign.Closed), math.Floor(100*sign.Read))
 	}
-	for _, r := range v.Roots {
-		s.Add(rootKind, uint32(r.ID), r.X, r.Y)
+	for _, r := range v.Beacons {
+		s.Add(beaconKind, uint32(r.ID), r.X, r.Y)
 	}
 	for _, z := range v.Zones {
 		s.Add(zoneKind, z.ID&maxID, z.X, z.Y, z.Radius, float64(m.world.Word(z.Color)), float64(m.world.Word(z.Label)))

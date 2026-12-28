@@ -36,19 +36,14 @@ type kept struct {
 	runtime Runtime
 }
 
-// As in the Culling Game: a law is worth a hundred of them.
-const (
-	pointsForPlayer   = 5
-	pointsForCreature = 1
-	mostPoints        = 999
-)
-
 // News is a death, for everyone to laugh at.
 type News struct {
 	Victim PlayerID
 	By     Blame
 	// Dethroned tells that the victim wore the crown.
 	Dethroned bool
+	// Points are what the killer got for it.
+	Points int
 }
 
 func (w *World) Seats() []*Seat { return w.seats }
@@ -103,6 +98,7 @@ func (w *World) Leave(id PlayerID) {
 	}
 	w.flush()
 	w.crown()
+	w.want()
 	w.rosterChanged = true
 }
 
@@ -116,6 +112,7 @@ func (w *World) Play(id PlayerID, name string) {
 	s.Name = name
 	s.entity = w.newPlayer(s)
 	w.sanitize(name)
+	w.want()
 	w.hook("on_join", w.thingOf(s.entity))
 	w.flush()
 	w.rosterChanged = true
@@ -135,7 +132,7 @@ func (w *World) Pay(id PlayerID, points int) bool {
 	if s == nil || s.Points+points < 0 {
 		return false
 	}
-	s.Points = min(mostPoints, s.Points+points)
+	w.earn(s, points)
 	return true
 }
 

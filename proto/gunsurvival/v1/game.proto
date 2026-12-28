@@ -77,6 +77,8 @@ message Obituary {
   bool dethroned = 5;
   // The creature or the law that did it, if the cause does not say.
   string what = 6;
+  // What the killer got for it, with their share of what the victim had saved.
+  uint32 points = 7;
 }
 
 // Something that everybody should know: mostly what happens to them in a few seconds.

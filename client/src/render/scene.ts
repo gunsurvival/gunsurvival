@@ -171,7 +171,7 @@ export class Scene {
     this.darkness.update(frame.dark, eye, elapsed);
     this.beacons.root.position.set(width / 2, height / 2);
     this.beacons.draw(
-      frame.root.map(({ id, x, y }) => ({
+      frame.beacon.map(({ id, x, y }) => ({
         ...{ id, name: this.labels.nameOf(id) },
         ...this.onScreen({ x, y }),
       })),

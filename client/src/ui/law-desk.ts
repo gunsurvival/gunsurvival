@@ -189,7 +189,7 @@ export class LawDesk {
     setText(
       this.hint,
       missing > 0
-        ? `${missing} points to go. 5 for a player, 1 for a creature`
+        ? `${missing} points to go. A kill is 5, and a fifth of what they saved`
         : `It costs ${this.options.lawCost} points, and everybody has to live with it`,
     );
     const disabled = missing > 0 || this.wish.value.trim().length < FEWEST_LETTERS;

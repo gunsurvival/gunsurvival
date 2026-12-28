@@ -743,7 +743,9 @@ type Obituary struct {
 	// The victim wore the crown.
 	Dethroned bool `protobuf:"varint,5,opt,name=dethroned,proto3" json:"dethroned,omitempty"`
 	// The creature or the law that did it, if the cause does not say.
-	What          string `protobuf:"bytes,6,opt,name=what,proto3" json:"what,omitempty"`
+	What string `protobuf:"bytes,6,opt,name=what,proto3" json:"what,omitempty"`
+	// What the killer got for it, with their share of what the victim had saved.
+	Points        uint32 `protobuf:"varint,7,opt,name=points,proto3" json:"points,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -818,6 +820,13 @@ func (x *Obituary) GetWhat() string {
 		return x.What
 	}
 	return ""
+}
+
+func (x *Obituary) GetPoints() uint32 {
+	if x != nil {
+		return x.Points
+	}
+	return 0
 }
 
 // Something that everybody should know: mostly what happens to them in a few seconds.
@@ -1574,14 +1583,15 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05kills\x18\x03 \x01(\rR\x05kills\x12\x16\n" +
-	"\x06streak\x18\x04 \x01(\rR\x06streak\"\xab\x01\n" +
+	"\x06streak\x18\x04 \x01(\rR\x06streak\"\xc3\x01\n" +
 	"\bObituary\x12\x16\n" +
 	"\x06victim\x18\x01 \x01(\rR\x06victim\x12\x16\n" +
 	"\x06killer\x18\x02 \x01(\rR\x06killer\x12+\n" +
 	"\x05cause\x18\x03 \x01(\x0e2\x15.gunsurvival.v1.CauseR\x05cause\x12\x10\n" +
 	"\x03gun\x18\x04 \x01(\rR\x03gun\x12\x1c\n" +
 	"\tdethroned\x18\x05 \x01(\bR\tdethroned\x12\x12\n" +
-	"\x04what\x18\x06 \x01(\tR\x04what\"6\n" +
+	"\x04what\x18\x06 \x01(\tR\x04what\x12\x16\n" +
+	"\x06points\x18\a \x01(\rR\x06points\"6\n" +
 	"\bMischief\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x16\n" +
 	"\x06player\x18\x02 \x01(\rR\x06player\"\xe2\x03\n" +

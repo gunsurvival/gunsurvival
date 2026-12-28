@@ -161,6 +161,7 @@ const alarms: Record<number, Alarm> = {
   [Mischief.DarkMode]: { title: "Dark mode", text: "Everybody asked for it" },
   [Mischief.StopTheWorld]: { title: "Garbage collection", text: "The world stops. Rust does not notice" },
   [Mischief.Sudo]: { title: "sudo", text: "{who} is root now. This incident was reported" },
+  [Mischief.Wish]: { title: "A wish is near", text: "{who} can pay for one. Stop them before they sign" },
   [Mischief.DropTable]: { title: "DROP TABLE guns", text: "Somebody did not sanitize their inputs" },
   [Mischief.MergeConflict]: { title: "Merge conflict", text: "You will be where somebody else was" },
 };

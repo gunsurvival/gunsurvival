@@ -15,6 +15,8 @@ export type Self = Predicted &
     maxHealth: number;
     painted: number;
     crowned: number;
+    /** They can pay for a wish, and everybody knows. */
+    wanted: number;
     hidden: number;
     /** Ticks until coming back, while dead. */
     respawn: number;
@@ -68,8 +70,8 @@ export type Beast = Point & Custom & { id: number; kind: number; aim: number; he
 /** A circle that some law put on the ground. The color and the label are words. */
 export type Zone = Point & { id: number; radius: number; color: number; label: number };
 export type Sign = Point & { id: number; closed: number /** Percent. */; read: number };
-/** Somebody who used sudo, wherever they are. */
-export type Root = Point & { id: number };
+/** Somebody whom everybody can find, wherever they are: root, or who has a wish. */
+export type Beacon = Point & { id: number };
 export type Happening = Point & { id: number; what: number };
 
 /** Every kind of entity that the server sends. */
@@ -84,7 +86,7 @@ export type Entities = {
   beast: Beast;
   happening: Happening;
   sign: Sign;
-  root: Root;
+  beacon: Beacon;
   zone: Zone;
 };
 
@@ -133,7 +135,7 @@ export const beastRadius: Record<number, number> = {
 export const Mischief = {
   ...{ NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 },
   ...{ KubectlApply: 7, DarkMode: 8, StopTheWorld: 9 },
-  ...{ DropTable: 11, Sudo: 12 },
+  ...{ DropTable: 11, Sudo: 12, Wish: 13 },
 } as const;
 
 export const What = {

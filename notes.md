@@ -72,7 +72,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **sudo:** 7 giây không ai làm gì được mình, và cả map thấy mình ở đâu.
 - **Dark mode** và **garbage collection** (cả map đứng hình 2,5 giây, trừ ai cài Rust) là hai sự cố mới.
 - **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
-- **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người 5 điểm, giết quái 1 điểm, vào game bắt đầu từ 0. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
+- **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người được 5 điểm và cướp một phần năm số điểm họ đang có, giết quái 1 điểm, vào game bắt đầu từ 0. Ai đủ điểm ước thì cả map được báo và có mũi tên chỉ tới, cho tới khi họ ước xong hoặc bị cướp bớt. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
   - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
   - Agent "Maintainer" đóng vai quản trò: nghĩ ý chính, tự vẽ hình (SVG, đúng nét mực của game), viết luật, cho bot chơi thử rồi chỉnh. Điều ước mơ hồ ("làm như Minecraft") thì nó tự chọn phần cốt lõi rồi làm cho kỹ.
   - Luật ra thì cả thế giới đứng hình 12 giây: mất màu, mực khép lại, hiện số luật, tên, nội dung, ai ước, đóng dấu "In force". Luật cũ hiện phía trên, luật bị thay thì gạch đi.

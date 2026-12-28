@@ -65,12 +65,16 @@ func New(c Config) *Maintainer {
 
 // Review runs one turn of the agent. It ends as soon as the agent merged or closed.
 func (m *Maintainer) Review(ctx context.Context, r *pull.Request, now pull.Situation, progress func(string)) pull.Verdict {
+	return m.insist(ctx, r, now, progress, func(v *review) error { return m.turn(ctx, r, now, v) })
+}
+
+func (m *Maintainer) insist(ctx context.Context, r *pull.Request, now pull.Situation, progress func(string), turn func(*review) error) pull.Verdict {
 	log := m.config.Log.With("pull_request", r.ID)
 	began := time.Now()
 	var passed attempt
 	for i := range attempts {
 		v := &review{maintainer: m, now: now, author: r.AuthorID, progress: progress}
-		err := m.turn(ctx, r, now, v)
+		err := turn(v)
 		if v.verdict != nil {
 			log.InfoContext(ctx, "reviewed", "text", r.Text, "merged", v.verdict.Source != "", "comment", v.verdict.Comment, "tests", v.tests, "took", time.Since(began).Round(time.Second))
 			return *v.verdict

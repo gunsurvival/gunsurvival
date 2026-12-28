@@ -4,7 +4,16 @@ export type Person = { id: number; name: string; kills: number; streak: number }
 export type Roster = { entries: Person[]; leader: number };
 
 /** Somebody died. The numbers are those of proto/gunsurvival/v1/game.proto. */
-export type Obituary = { victim: number; killer: number; cause: number; gun: number; dethroned: boolean; what: string };
+export type Obituary = {
+  victim: number;
+  killer: number;
+  cause: number;
+  gun: number;
+  dethroned: boolean;
+  what: string;
+  /** What the killer got for it. */
+  points: number;
+};
 
 export const Cause = {
   Bullet: 1,

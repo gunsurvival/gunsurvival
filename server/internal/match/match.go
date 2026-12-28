@@ -52,6 +52,9 @@ func NewRoom(c Config) *netcode.Room {
 
 func newMatch(host netcode.Host, world *game.World, c Config) *match {
 	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers()}
+	if c.Maintainer != nil {
+		world.WishPrice = c.LawCost
+	}
 	m.desk = pull.NewDesk(c.Maintainer, m, host.Do)
 	return m
 }
@@ -119,7 +122,7 @@ func (m *match) Step() {
 	for _, n := range news {
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Obituary{Obituary: &pb.Obituary{
 			Victim: uint32(n.Victim), Killer: uint32(n.By.Player), Cause: causeOf(n.By.Cause),
-			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, What: n.By.What, //nolint:gosec // a small index
+			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, What: n.By.What, Points: uint32(n.Points), //nolint:gosec // a small index
 		}}})
 	}
 	for _, warning := range m.world.TakeWarnings() {

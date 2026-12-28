@@ -59,7 +59,8 @@
   "OnCall": 3,
   "StandUp": 2,
   "StopTheWorld": 9,
-  "Sudo": 12
+  "Sudo": 12,
+  "Wish": 13
  },
  "Runtime": {
   "Go": 1,

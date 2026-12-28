@@ -97,6 +97,7 @@ Rules for this package:
 Players spend a hundred points, a long evening of kills, to change the rules for everybody. So a match sees two
 or three laws, and each is made with care. A wish becomes a pull request (`pull`), the agent
 (`maintainer`) writes a law for it, the law is played on trial, and only then does it count.
+Whoever can pay for one is wanted (`game/wanted.go`): everybody finds them, and a killer takes a fifth of what they saved.
 
 A law is one file in [Starlark](https://github.com/google/starlark-go), a Python that can reach nothing but what
 it is given. It has two halves:

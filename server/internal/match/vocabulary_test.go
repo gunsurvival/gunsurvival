@@ -53,7 +53,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 			"NpmInstall": int(game.NpmInstall), "StandUp": int(game.StandUp), "OnCall": int(game.OnCall),
 			"FridayDeploy": int(game.FridayDeploy), "Docker": int(game.Docker), "MergeConflict": int(game.MergeConflict),
 			"KubectlApply": int(game.KubectlApply), "DarkMode": int(game.DarkMode), "StopTheWorld": int(game.StopTheWorld),
-			"DropTable": int(game.DropTable), "Sudo": int(game.Sudo),
+			"DropTable": int(game.DropTable), "Sudo": int(game.Sudo), "Wish": int(game.Wish),
 		},
 		"Cause": {
 			"Bullet": int(pb.Cause_CAUSE_BULLET), "Ricochet": int(pb.Cause_CAUSE_RICOCHET), "Blast": int(pb.Cause_CAUSE_BLAST),

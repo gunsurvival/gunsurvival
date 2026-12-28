@@ -30,7 +30,7 @@ type View struct {
 	Beasts     []SeenBeast
 	Happenings []SeenHappening
 	Signs      []SeenSign
-	Roots      []Root
+	Beacons    []Beacon
 	Zones      []SeenZone
 	// Dark tells that the viewer sees no further than DarkSight.
 	Dark bool
@@ -47,6 +47,7 @@ type Self struct {
 	MaxHealth int
 	Painted   bool
 	Crowned   bool
+	Wanted    bool
 	Hidden    bool
 	// Respawn is in ticks, 0 while alive.
 	Respawn int
@@ -121,8 +122,8 @@ type SeenZone struct {
 	Zone
 }
 
-// Root is somebody who used sudo. Everybody sees them from anywhere.
-type Root struct {
+// Beacon is somebody whom everybody can find: who is root, and who has a wish.
+type Beacon struct {
 	rules.Place
 
 	ID PlayerID
@@ -145,8 +146,8 @@ func (w *World) See(id PlayerID) *View {
 	}
 	for _, s := range w.seats {
 		w.seePlayer(v, viewer, s, inSight)
-		if s != viewer && w.alive(s) && w.player.Get(s.entity).root > 0 {
-			v.Roots = append(v.Roots, Root{*w.place.Get(s.entity), s.ID})
+		if s != viewer && w.alive(s) && (s.ID == w.wanted || w.player.Get(s.entity).root > 0) {
+			v.Beacons = append(v.Beacons, Beacon{*w.place.Get(s.entity), s.ID})
 		}
 	}
 	for q := w.decoys.Query(); q.Next(); {
@@ -203,7 +204,7 @@ func (w *World) self(s *Seat) *Self {
 	p := w.player.Get(s.entity)
 	self := &Self{
 		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
-		Health: w.health.Get(s.entity).Now, MaxHealth: w.health.Get(s.entity).Max, Painted: p.painted > 0, Crowned: s.ID == w.leader,
+		Health: w.health.Get(s.entity).Now, MaxHealth: w.health.Get(s.entity).Max, Painted: p.painted > 0, Crowned: s.ID == w.leader, Wanted: s.ID == w.wanted,
 		Runtime: p.runtime, Cooldown: p.cooldown, Bugged: p.bugged > 0, Root: p.root,
 		Points: s.Points, Custom: *w.custom.Get(s.entity),
 	}

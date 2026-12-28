@@ -200,8 +200,8 @@ func TestRootCannotBeHurtNorHide(t *testing.T) {
 	if w.healthOf(target) != rules.MaxHealth {
 		t.Fatal("root was hurt")
 	}
-	if v := w.See(shooter); len(v.Roots) != 1 || len(v.Players) != 0 {
-		t.Fatalf("roots %v, players %v", v.Roots, v.Players)
+	if v := w.See(shooter); len(v.Beacons) != 1 || len(v.Players) != 0 {
+		t.Fatalf("beacons %v, players %v", v.Beacons, v.Players)
 	}
 	if got := w.TakeWarnings(); !slices.Equal(got, []Warning{{Sudo, target}}) {
 		t.Fatalf("reported %v", got)

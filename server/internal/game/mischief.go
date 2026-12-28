@@ -29,6 +29,8 @@ const (
 	DropTable
 	// Sudo is not the world's idea either: somebody became root.
 	Sudo
+	// Wish is news too: somebody can pay for one.
+	Wish
 )
 
 // Warning is something that everybody should know.
@@ -146,7 +148,7 @@ func (w *World) start(m Mischief) {
 	case StopTheWorld:
 		w.schedule.stopped = stopTicks
 		w.freeze()
-	case NoMischief, mischiefs, Sudo:
+	case NoMischief, mischiefs, Sudo, Wish:
 	default:
 	}
 }
