@@ -66,6 +66,7 @@ try {
         screen.draw(frame);
         audio.play(frame);
       });
+      let announced = 0; // the wish that the world stands still for
       return {
         onSnapshot: (snapshot) => match.receive(snapshot, performance.now()),
         onRoster(roster) {
@@ -87,7 +88,14 @@ try {
         },
         onPullRequest(request) {
           screen.follow(request);
-          if (request.state === PullRequestState.Enacting) audio.decree();
+          if (request.state === PullRequestState.Enacting) {
+            announced = request.id;
+            audio.halt();
+          } else if (request.id === announced) {
+            announced = 0; // if it comes again, it is only repaired
+            const law = laws.list.find(({ name }) => name === request.law);
+            if (law) audio.write(law.clauses.length);
+          }
         },
         onObituary(obituary) {
           screen.announce(obituary);

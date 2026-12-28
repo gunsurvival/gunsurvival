@@ -55,8 +55,13 @@ export class Audio {
   }
 
   /** Everything stops for a new law. */
-  decree() {
-    this.at(sounds.decree, { x: 0, y: 0 }, { x: 0, y: 0 });
+  halt() {
+    this.at(sounds.halt, { x: 0, y: 0 }, { x: 0, y: 0 });
+  }
+
+  /** And everybody reads it. */
+  write(clauses: number) {
+    this.at(sounds.writing(clauses), { x: 0, y: 0 }, { x: 0, y: 0 });
   }
 
   /** For whoever did it. */

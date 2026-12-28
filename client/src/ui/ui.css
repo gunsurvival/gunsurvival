@@ -907,6 +907,7 @@ canvas {
 
 .law-dialog {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: 50%;
   display: flex;
@@ -1264,8 +1265,20 @@ canvas {
   }
 
   & .repealed {
-    text-decoration: line-through 4px var(--red);
+    position: relative;
     opacity: 0.6;
+    animation: fade 0.4s 6.25s backwards;
+
+    /* Crossed out right after the stamp has landed. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 3px) -6px auto;
+      height: 4px;
+      background: var(--red);
+      rotate: -1.5deg;
+      animation: write 0.25s 6.25s backwards;
+    }
   }
 }
 
@@ -1290,6 +1303,12 @@ canvas {
 
   to {
     clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 1;
   }
 }
 

@@ -11,24 +11,24 @@ function bang(crack: number, ms: number, gain: number, boom: number): Layer[] {
 }
 
 export const shots: Record<number, Layer[]> = {
-  [Gun.Revolver]: bang(2400, 190, 0.42, 70),
-  [Gun.AK47]: bang(2900, 130, 0.34, 82),
+  [Gun.Revolver]: bang(2400, 190, 0.92, 70),
+  [Gun.AK47]: bang(2900, 130, 0.75, 82),
   [Gun.Shotgun]: [
-    ...bang(1700, 330, 0.62, 48),
+    ...bang(1700, 330, 1.36, 48),
     // And the pump.
     { hiss: "bandpass", from: 2400, to: 1500, ms: 50, gain: 0.22, at: 330 },
     { hiss: "bandpass", from: 1500, to: 2600, ms: 55, gain: 0.25, at: 440 },
   ],
-  [Gun.AWP]: [...bang(3400, 420, 0.68, 42), { hiss: "lowpass", from: 900, to: 120, ms: 900, gain: 0.16, at: 60 }],
-  [Gun.Uzi]: bang(3600, 75, 0.24, 120),
-  [Gun.Gatling]: bang(2500, 85, 0.24, 96),
+  [Gun.AWP]: [...bang(3400, 420, 1.5, 42), { hiss: "lowpass", from: 900, to: 120, ms: 900, gain: 0.16, at: 60 }],
+  [Gun.Uzi]: bang(3600, 75, 0.53, 120),
+  [Gun.Gatling]: bang(2500, 85, 0.53, 96),
   [Gun.Bazooka]: [
-    { hiss: "bandpass", from: 300, to: 1900, ms: 650, gain: 0.5, attack: 30 },
-    { wave: "triangle", from: 160, to: 52, ms: 260, gain: 0.5 },
+    { hiss: "bandpass", from: 300, to: 1900, ms: 650, gain: 0.9, attack: 30 },
+    { wave: "triangle", from: 160, to: 52, ms: 260, gain: 0.9 },
   ],
   [Gun.PaintGun]: [
-    { wave: "sine", from: 620, to: 180, ms: 90, gain: 0.4 },
-    { hiss: "bandpass", from: 1100, to: 500, ms: 60, gain: 0.2 },
+    { wave: "sine", from: 620, to: 180, ms: 90, gain: 0.8 },
+    { hiss: "bandpass", from: 1100, to: 500, ms: 60, gain: 0.5 },
   ],
 };
 
@@ -49,8 +49,8 @@ export const happenings: Record<number, Layer[]> = {
     { hiss: "lowpass", from: 700, to: 260, ms: 560, gain: 0.14, attack: 20 },
   ],
   [What.CrateHit]: [
-    { wave: "square", from: 230, to: 130, ms: 60, gain: 0.16 },
-    { hiss: "bandpass", from: 1300, to: 600, ms: 70, gain: 0.34 },
+    { wave: "square", from: 230, to: 130, ms: 60, gain: 0.3 },
+    { hiss: "bandpass", from: 1300, to: 600, ms: 90, gain: 0.8 },
   ],
   [What.CrateBroke]: [
     { hiss: "bandpass", from: 1700, to: 420, ms: 260, gain: 0.55 },
@@ -122,16 +122,16 @@ export const happenings: Record<number, Layer[]> = {
 };
 
 export const hit: Layer[] = [
-  { wave: "square", from: 1250, to: 900, ms: 45, gain: 0.13 },
-  { hiss: "bandpass", from: 900, to: 400, ms: 80, gain: 0.25 },
+  { wave: "square", from: 1250, to: 900, ms: 60, gain: 0.4 },
+  { hiss: "bandpass", from: 900, to: 400, ms: 110, gain: 0.9 },
 ];
 
 export const ricochet: Layer[] = [{ wave: "sine", from: 2700, to: 1100, ms: 150, gain: 0.06 }];
 
 /** The player got hurt. */
 export const ouch: Layer[] = [
-  { wave: "triangle", from: 240, to: 110, ms: 170, gain: 0.45 },
-  { hiss: "lowpass", from: 900, to: 200, ms: 110, gain: 0.35 },
+  { wave: "triangle", from: 240, to: 110, ms: 190, gain: 0.8 },
+  { hiss: "lowpass", from: 900, to: 200, ms: 130, gain: 0.7 },
 ];
 
 export const kill: Layer[] = [
@@ -170,27 +170,37 @@ export const loaded: Layer[] = [
   { hiss: "bandpass", from: 3000, to: 2300, ms: 40, gain: 0.3, at: 75 },
 ];
 
-/** The scene of a new law, in time with .decree in ui/ui.css. */
-export const decree: Layer[] = [
-  // The world runs down.
-  { wave: "sawtooth", from: 320, to: 30, ms: 480, gain: 0.16 },
+/** The world stops for a new law, in time with .decree in ui/ui.css. */
+export const halt: Layer[] = [
+  // It runs down.
+  { wave: "sawtooth", from: 320, to: 30, ms: 480, gain: 0.3 },
   // The slabs meet.
   { hiss: "lowpass", from: 1800, to: 50, ms: 900, gain: 0.9, at: 760 },
   { wave: "sine", from: 90, to: 26, ms: 1200, gain: 0.95, at: 760 },
-  // The number.
-  { hiss: "lowpass", from: 2400, to: 90, ms: 380, gain: 0.55, at: 1500 },
-  { wave: "triangle", from: 150, to: 48, ms: 420, gain: 0.6, at: 1500 },
-  ...chalk(1850, 500),
-  ...chalk(2500, 900),
-  // The stamp.
-  { hiss: "bandpass", from: 1500, to: 240, ms: 160, gain: 0.8, at: 7150 },
-  { wave: "sine", from: 170, to: 40, ms: 420, gain: 0.8, at: 7150 },
 ];
 
-/** Something writes. */
+/** The law is written down, in time with .rules in ui/ui.css. */
+export function writing(clauses: number): Layer[] {
+  return [
+    // Something large breathes behind it.
+    { wave: "sine", from: 55, to: 52, ms: 6600, gain: 0.12, attack: 2200, wobble: { hertz: 0.7, depth: 3 } },
+    { wave: "triangle", from: 82, to: 77, ms: 6600, gain: 0.05, attack: 3000, wobble: { hertz: 0.4, depth: 2 } },
+    // The number.
+    { hiss: "lowpass", from: 2400, to: 90, ms: 380, gain: 0.55, at: 550 },
+    { wave: "triangle", from: 150, to: 48, ms: 420, gain: 0.6, at: 550 },
+    ...chalk(800, 450),
+    ...chalk(1450, 850),
+    ...Array.from({ length: clauses }, (_, i) => chalk(2500 + i * 600, 450)).flat(),
+    ...chalk(5200, 500),
+    // The stamp.
+    { hiss: "bandpass", from: 1500, to: 240, ms: 160, gain: 0.8, at: 6200 },
+    { wave: "sine", from: 170, to: 40, ms: 420, gain: 0.8, at: 6200 },
+  ];
+}
+
 function chalk(at: number, ms: number): Layer[] {
   return Array.from({ length: Math.round(ms / 70) }, (_, i) => ({
-    ...{ hiss: "highpass" as const, from: 3000 + 900 * (i % 3), to: 2400, ms: 45, gain: 0.05 },
+    ...{ hiss: "highpass" as const, from: 3000 + 900 * (i % 3), to: 2400, ms: 55, gain: 0.16 },
     at: at + i * 70,
   }));
 }
