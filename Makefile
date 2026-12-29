@@ -1,5 +1,5 @@
 .PHONY: lint-netcode lint-server test-netcode test-server setup gen rules dev dev-server dev-client check lint lint-proto lint-go lint-ts \
-	test test-go test-ts fixtures bench-net fmt build run agent ask
+	test test-go test-ts fixtures bench-net fmt build run deploy agent ask
 
 # Where the agent is, see README.md. Without it nobody can make laws.
 -include .env
@@ -97,3 +97,14 @@ build:
 # Serve the built client and the game from one origin.
 run: build
 	server/bin/gunsurvival -static client/dist
+
+# Puts the game on a server that has Docker, into ~/gunsurvival: make deploy HOST=example.com
+# The .env there names its port and, like the one here, the agent. It stays as it is.
+deploy:
+	@test -n "$(HOST)" || { echo "make deploy HOST=example.com"; exit 1; }
+	cd client && bun run build
+	cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o ../deploy/gunsurvival ./cmd/gunsurvival
+	rm -rf deploy/static && cp -r client/dist deploy/static
+	rsync -az --delete --exclude .env deploy agent $(HOST):gunsurvival/
+	ssh $(HOST) 'cd gunsurvival && docker compose --env-file .env -f agent/compose.yaml up -d \
+		&& docker compose --env-file .env -f deploy/compose.yaml up -d --build'

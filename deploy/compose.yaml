@@ -1,0 +1,21 @@
+# The game on a real server, see make deploy. The agent has its own file: agent/compose.yaml.
+name: gunsurvival
+
+services:
+  game:
+    build: .
+    # WebTransport is UDP, and den is only at 127.0.0.1.
+    network_mode: host
+    command: ["-addr", ":${PORT:-8787}", "-bots", "${BOTS:-6}", "-points", "${POINTS:-0}"]
+    environment:
+      DEN_URL: ${DEN_URL:-}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+      MODEL: ${MODEL:-}
+      IMAGE_MODEL: ${IMAGE_MODEL:-}
+    # A law may eat memory faster than its step limit notices. Then only the match is lost.
+    mem_limit: 1g
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

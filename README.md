@@ -57,6 +57,19 @@ make dev                            # reads .env too
 make ask WISH="everybody is a duck" # what the agent makes of a wish, without playing
 ```
 
+### On a server
+
+The server needs Docker and `~/gunsurvival/.env`: the variables above, and
+
+```sh
+PORT=8787                             # TCP, and UDP for WebTransport
+PICTURE_ORIGIN=http://127.0.0.1:8787  # the same port, for the agent to look at pictures
+BOTS=6                                # optional
+POINTS=0                              # optional, what everybody begins with
+```
+
+`make deploy HOST=example.com` builds the game here, copies it there and starts it.
+
 ## Layout
 
 | Path | What it is |
@@ -69,6 +82,7 @@ make ask WISH="everybody is a duck" # what the agent makes of a wish, without pl
 | `server/internal/law` | What players can change about the rules |
 | `server/internal/{pull,maintainer,trial,pictures}` | How a wish becomes a law |
 | `agent/` | The runtime of the agent that writes them |
+| `deploy/` | The game in a container |
 | `client/src/game` | The world as one player sees it |
 | `client/src/{net,input,render,ui,audio}` | Connection, controls, drawing, menu and HUD, sound |
 | `.superdesign/` | The design system, and mock-ups of the interface |

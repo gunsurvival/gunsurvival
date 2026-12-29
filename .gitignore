@@ -15,6 +15,7 @@
 !/biome.json
 !/bun.lock
 !/client/
+!/deploy/
 !/docs/
 !/netcode/
 !/notes.md
@@ -41,6 +42,8 @@
 /.superdesign/mockups/
 
 /netcode/bin/
+/deploy/gunsurvival
+/deploy/static/
 
 # Never, wherever it is.
 node_modules/
