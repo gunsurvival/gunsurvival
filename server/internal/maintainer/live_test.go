@@ -33,7 +33,7 @@ func TestLive(t *testing.T) { //nolint:paralleltest // it takes the port of the 
 	go func() { _ = srv.ListenAndServe() }()
 	defer srv.Close()
 	m := New(&Config{
-		URL: url, Model: os.Getenv("MODEL"), Effort: cmp.Or(os.Getenv("EFFORT"), "low"), Pictures: store, PictureURL: origin + "/pictures/", Log: slog.New(slog.NewTextHandler(os.Stderr, nil)),
+		URL: url, Quick: Mind{os.Getenv("MODEL"), "low"}, Careful: Mind{cmp.Or(os.Getenv("CAREFUL_MODEL"), os.Getenv("MODEL")), "medium"}, Pictures: store, PictureURL: origin + "/pictures/", Log: slog.New(slog.NewTextHandler(os.Stderr, nil)),
 		Try: func(_ context.Context, c trial.Case) (*trial.Report, error) {
 			r := trial.Run(c)
 			t.Log(r)

@@ -1,12 +1,15 @@
 package maintainer
 
 import (
+	"context"
 	"log/slog"
 	"path"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/pictures"
+	"github.com/gunsurvival/gunsurvival/server/internal/pull"
 	"github.com/gunsurvival/gunsurvival/server/internal/trial"
 )
 
@@ -33,7 +36,7 @@ func TestExamplesPass(t *testing.T) {
 
 func TestInstructionsHaveEverything(t *testing.T) {
 	t.Parallel()
-	text := instructions()
+	text := instructions(quickly)
 	for _, part := range []string{"player_speed: now 300", "on_bullet_end(", "teleport(x, y)", "hot potato", "duck_gun", "\"wander\"", "free_place"} {
 		if !strings.Contains(strings.ToLower(text), strings.Trim(part, "\"")) {
 			t.Errorf("no %s", part)
@@ -54,19 +57,39 @@ func TestDrawsWhatALawBrings(t *testing.T) {
 	t.Parallel()
 	store := pictures.NewStore(pictures.Painter{}, pictures.Rasterize)
 	v := &review{maintainer: New(&Config{Pictures: store, Log: slog.New(slog.DiscardHandler)}), progress: func(string) {}}
-	got, err := v.draw(t.Context(), `pictures = {"egg": '<circle cx="100" cy="100" r="80" fill="#fff4dd"/>'}
+	got, _, err := v.draw(t.Context(), `pictures = {"egg": '<circle cx="100" cy="100" r="80" fill="#fff4dd"/>'}
 icon = "pic:egg"
 `)
 	id := strings.TrimSuffix(strings.TrimPrefix(got, "\nicon = \"pic:"), "\"\n")
 	if err != nil || !store.Has(id) {
 		t.Errorf("%q %v", got, err)
 	}
-	if again, err := v.draw(t.Context(), got); again != got || err != nil {
+	if again, _, err := v.draw(t.Context(), got); again != got || err != nil {
 		t.Error("changed a law without drawings:", again, err)
 	}
 	for _, bad := range []string{`icon = "pic:nobody"`, `pictures = {"a": "<text>hi</text>"}`} {
-		if got, err := v.draw(t.Context(), bad); err == nil {
+		if got, _, err := v.draw(t.Context(), bad); err == nil {
 			t.Error(got)
 		}
+	}
+}
+
+func TestTakesItsTimeOnlyWhenAsked(t *testing.T) {
+	t.Parallel()
+	m := New(&Config{Log: slog.New(slog.DiscardHandler)})
+	var careful []bool
+	v := m.insist(t.Context(), &pull.Request{}, pull.Situation{}, nil, func(v *review) error {
+		careful = append(careful, v.careful)
+		if v.ponders = !v.careful; v.careful {
+			v.passed = attempt{source: "good", instead: 3}
+		}
+		return context.DeadlineExceeded
+	})
+	// It ponders once, and then has as many attempts as always.
+	if !slices.Equal(careful, []bool{false, true, true}) {
+		t.Error(careful)
+	}
+	if v.Source != "good" || v.Instead != 3 {
+		t.Errorf("lost what had passed: %+v", v)
 	}
 }

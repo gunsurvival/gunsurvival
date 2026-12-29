@@ -75,9 +75,14 @@ func (v *review) pictureTool(t client.Tool) client.Tool { //nolint:gocritic // o
 		if err = json.Unmarshal(result.JSON, &p); err != nil {
 			return result, fmt.Errorf("read the result: %w", err)
 		}
-		file := p.Look[len("pic:"):] + ".png"
-		result.Attachments = []api.Attachment{{Name: file, URL: v.maintainer.config.PictureURL + file}}
+		result.Attachments = []api.Attachment{v.maintainer.attachment(p.Look[len("pic:"):])}
 		return result, nil
 	}
 	return t
+}
+
+// attachment is a picture for the model to look at.
+func (m *Maintainer) attachment(id string) api.Attachment {
+	file := id + ".png"
+	return api.Attachment{Name: file, URL: m.config.PictureURL + file}
 }

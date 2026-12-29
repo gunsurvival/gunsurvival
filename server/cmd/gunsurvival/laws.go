@@ -30,7 +30,9 @@ func lawyers(log *slog.Logger, mux *http.ServeMux, addr string) (pull.Maintainer
 	}, paintInChild)
 	mux.Handle("GET /pictures/{file}", store)
 	return maintainer.New(&maintainer.Config{
-		URL: url, Model: os.Getenv("MODEL"), Effort: cmp.Or(os.Getenv("EFFORT"), "low"), Try: tryInChild, Pictures: store,
+		URL: url, Quick: maintainer.Mind{Model: os.Getenv("MODEL"), Effort: "low"},
+		Careful: maintainer.Mind{Model: cmp.Or(os.Getenv("CAREFUL_MODEL"), os.Getenv("MODEL")), Effort: "medium"},
+		Try:     tryInChild, Pictures: store,
 		PictureURL: "http://127.0.0.1:" + port + "/pictures/", Log: log,
 	}), nil
 }

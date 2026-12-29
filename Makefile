@@ -3,7 +3,7 @@
 
 # Where the agent is, see README.md. Without it nobody can make laws.
 -include .env
-export DEN_URL MODEL_BASE_URL MODEL_API_KEY MODEL EFFORT IMAGE_MODEL PICTURE_ORIGIN
+export DEN_URL MODEL_BASE_URL MODEL_API_KEY MODEL CAREFUL_MODEL IMAGE_MODEL PICTURE_ORIGIN
 
 # Installs dependencies and turns on the pre-push hook.
 setup:

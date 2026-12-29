@@ -27,7 +27,7 @@ const (
 	// maxFixes is how often a law that fails in the game gets repaired, before it is gone
 	// for good.
 	maxFixes = 2
-	patience = 5 * time.Minute
+	patience = 7 * time.Minute
 )
 
 // Request is what one player wants.
