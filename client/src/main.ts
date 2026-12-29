@@ -7,10 +7,11 @@ import { readingOf } from "./game/reading";
 import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
 import { trackControls, turned } from "./input/controls";
-import { join, play, propose } from "./net/join";
+import { join, play, propose, say } from "./net/join";
 import { askHealth, openTransport } from "./net/open-transport";
 import { Scene } from "./render/scene";
 import { loadTextures } from "./render/textures";
+import { CHAT_SECONDS } from "./ui/chat";
 import { noServer } from "./ui/no-server";
 import { Ui } from "./ui/ui";
 import { epitaph } from "./ui/words";
@@ -55,6 +56,7 @@ try {
         ...{ selfId: match.selfId, people, rules, laws, lawCost, sound: audio },
         onPlay: (name) => play(connection, name),
         onPropose: (text) => propose(connection, text),
+        onSay: (text) => say(connection, text),
       });
       ui = screen;
       document.body.append(screen.root);
@@ -90,6 +92,10 @@ try {
         onTalk({ player, beast, text, seconds }) {
           if (player || beast) scene.say(player, beast, text, seconds);
           else screen.notice(text);
+        },
+        onChat({ player, text }) {
+          screen.hear(player, text);
+          scene.say(player, 0, text, CHAT_SECONDS);
         },
         onPullRequest(request) {
           screen.follow(request);

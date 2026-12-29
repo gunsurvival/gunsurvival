@@ -128,7 +128,7 @@ func BaseBook() *law.Book {
 		Tuning: rules.NewTuning(),
 		World: law.World{
 			MaxHealth: rules.MaxHealth, Respawn: respawnTicks, Protection: protectTicks, Damage: 1, Healing: medkitHeals,
-			Crates: crates, Languages: languages, Mischief: true, Hiding: true, Looting: true, Loot: maps.Clone(crateLoot),
+			Crates: crates, Languages: languages, Mischief: true, Hiding: true, Looting: true, BotSkill: 0.5, BotNerve: 0.5, Loot: maps.Clone(crateLoot),
 			Gun: law.GunNames[rules.Revolver],
 		},
 		Guns:   map[string]rules.GunKind{},

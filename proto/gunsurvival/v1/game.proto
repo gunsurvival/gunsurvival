@@ -17,6 +17,7 @@ message ServerMessage {
     Talk talk = 7;
     PullRequest pull_request = 8;
     Status status = 9;
+    Chat chat = 10;
   }
 }
 
@@ -24,6 +25,7 @@ message ClientMessage {
   oneof payload {
     Play play = 1;
     Propose propose = 2;
+    Say say = 3;
   }
 }
 
@@ -34,6 +36,11 @@ message Play {
 
 // Asks for a new law, in the player's own words. It costs points.
 message Propose {
+  string text = 1;
+}
+
+// Says something to everybody.
+message Say {
   string text = 1;
 }
 
@@ -183,6 +190,12 @@ message Talk {
   uint32 beast = 2;
   string text = 3;
   double seconds = 4;
+}
+
+// A player wrote something to everybody. It does not tell where they are.
+message Chat {
+  uint32 player = 1;
+  string text = 2;
 }
 
 // How the receiver stands in what a law made of the game: their score, or how long is left.

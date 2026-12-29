@@ -14,9 +14,17 @@ var nicknames = []string{
 	"Unpaid Extra", "Rock Hugger", "Tactical Noodle", "Mr. Oops",
 }
 
-// cleanName makes any text fit for display: printable, on one line and short.
+// cleanName always finds something to call a player.
 func cleanName(name string, player uint32) string {
-	name = strings.Map(func(r rune) rune {
+	if clean := cleanLine(name, maxNameLength); clean != "" {
+		return clean
+	}
+	return nicknames[int(player)%len(nicknames)]
+}
+
+// cleanLine makes any text fit for display: printable, on one line and short.
+func cleanLine(text string, most int) string {
+	text = strings.Map(func(r rune) rune {
 		switch {
 		case unicode.IsSpace(r):
 			return ' '
@@ -25,13 +33,7 @@ func cleanName(name string, player uint32) string {
 		default:
 			return r
 		}
-	}, name)
-	runes := []rune(strings.Join(strings.Fields(name), " "))
-	if len(runes) > maxNameLength {
-		runes = runes[:maxNameLength]
-	}
-	if clean := strings.TrimSpace(string(runes)); clean != "" {
-		return clean
-	}
-	return nicknames[int(player)%len(nicknames)]
+	}, text)
+	runes := []rune(strings.Join(strings.Fields(text), " "))
+	return strings.TrimSpace(string(runes[:min(len(runes), most)]))
 }

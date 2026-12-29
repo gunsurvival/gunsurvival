@@ -143,3 +143,105 @@ def on_start():
 		w.Step()
 	}
 }
+
+// Somebody who is hated is looked for, and a friend is left alone.
+func TestBotsHaveMoods(t *testing.T) {
+	t.Parallel()
+	deaths := func(f Feeling) int {
+		w := game.NewWorld(3)
+		w.Join(1) // stands around
+		w.Play(1, "Bean")
+		heads := map[game.PlayerID]*Bot{}
+		for id := game.PlayerID(2); id <= 4; id++ {
+			w.Hire(id, Names[id])
+			heads[id] = New(uint32(id))
+		}
+		died := 0
+		for range 90 * rules.TickRate {
+			for id := game.PlayerID(2); id <= 4; id++ {
+				heads[id].Feel(1, f, 100)
+				w.Apply(id, heads[id].Play(func() *game.View { return w.See(id) }, w.Map, &w.Book().Tuning), 0)
+			}
+			w.Step()
+			news, _ := w.TakeNews()
+			for _, n := range news {
+				if n.Victim == 1 && n.By.Player != 0 {
+					died++
+				}
+			}
+		}
+		return died
+	}
+	hated, loved := deaths(Hate), deaths(Love)
+	t.Logf("hated %d, loved %d", hated, loved)
+	if hated < 2 || loved > 1 {
+		t.Errorf("killed %d times when hated, %d when loved", hated, loved)
+	}
+}
+
+func TestBotsDoWhatALawWants(t *testing.T) {
+	t.Parallel()
+	const head = `
+world = {"mischief": 0, "languages": 0}
+creatures = {"daemon": {"count": 0}}
+def on_hit(target, attacker, damage, gun):
+    return 0
+`
+	for name, c := range map[string]struct {
+		source string
+		ok     func(w *game.World, ids []game.PlayerID, moved float64, shots int) bool
+	}{
+		"go": {"def on_bot(p):\n  return {\"go\": (1800, 1800), \"shoot\": False}", func(w *game.World, ids []game.PlayerID, _ float64, shots int) bool {
+			for _, id := range ids {
+				if w.See(id).Self.Distance(rules.Place{X: 1800, Y: 1800}) > 250 {
+					return false
+				}
+			}
+			return shots == 0
+		}},
+		"stay": {"def on_bot(p):\n  return {\"stay\": True}", func(_ *game.World, _ []game.PlayerID, moved float64, _ int) bool { return moved < 1 }},
+		"hunt": {"def on_bot(p):\n  first = players()[0]\n  return {\"hunt\": first, \"near\": 0} if p != first else {\"stay\": True}", func(w *game.World, ids []game.PlayerID, _ float64, _ int) bool {
+			for _, id := range ids[1:] {
+				if w.See(id).Self.Distance(w.See(ids[0]).Self.Place) > 250 {
+					return false
+				}
+			}
+			return true
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			w := game.NewWorld(3)
+			heads := map[game.PlayerID]*Bot{}
+			var ids []game.PlayerID
+			for id := game.PlayerID(1); id <= 4; id++ {
+				w.Hire(id, Names[id])
+				heads[id] = New(uint32(id))
+				ids = append(ids, id)
+			}
+			if _, err := w.Enact("name = \"T\"\ntext = \"t\"\nicon = \"sprite:daemon\"\n"+head+c.source, "", 0, 0); err != nil {
+				t.Fatal(err)
+			}
+			moved, shots := 0.0, map[uint32]bool{}
+			for tick := range 25 * rules.TickRate {
+				for _, id := range ids {
+					before := w.See(id).Self.Place
+					w.Apply(id, heads[id].Play(func() *game.View { return w.See(id) }, w.Map, &w.Book().Tuning), 0)
+					if v := w.See(id); tick > rules.TickRate {
+						moved += v.Self.Distance(before)
+						for _, b := range v.Bullets {
+							shots[b.ID] = true
+						}
+					}
+				}
+				w.Step()
+			}
+			if errs := w.Rulings()[0].Errors(); len(errs) > 0 || !c.ok(w, ids, moved, len(shots)) {
+				for _, id := range ids {
+					t.Log(w.See(id).Self.Place)
+				}
+				t.Errorf("moved %.0f, %d shots, %v", moved, len(shots), errs)
+			}
+		})
+	}
+}

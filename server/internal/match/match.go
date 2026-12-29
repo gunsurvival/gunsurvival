@@ -5,12 +5,14 @@ package match
 import (
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/gunsurvival/gunsurvival/netcode"
 	pb "github.com/gunsurvival/gunsurvival/server/gen/gunsurvival/v1"
+	"github.com/gunsurvival/gunsurvival/server/internal/banter"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/pull"
 )
@@ -32,6 +34,10 @@ type match struct {
 	requests map[uint32]*pull.Request
 	numbers  []float64 // of the tuning without any law
 	crew     crew
+	tick     int
+	voices   map[game.PlayerID]voice
+	parlor   parlor
+	rng      *rand.Rand // for what is no part of the world
 }
 
 // Config is what a room is like.
@@ -47,12 +53,16 @@ type Config struct {
 	Players int
 	// Bots play as long as fewer than this many players do.
 	Bots int
+	// Talker answers for the bots. nil if they say nothing.
+	Talker banter.Talker
+	// Memory is what they know from before. nil for a new one.
+	Memory *banter.Memory
 }
 
 var errFull = errors.New("the match is full")
 
 // NewRoom makes a room with a new world, and tells whether it is full.
-func NewRoom(c Config) (r *netcode.Room, isFull func() bool) {
+func NewRoom(c *Config) (r *netcode.Room, isFull func() bool) {
 	world := game.NewWorld(c.Seed)
 	var m *match
 	r = netcode.NewRealtimeRoom(realtime(world.Map.Size), func(host netcode.Host) netcode.Simulation {
@@ -65,8 +75,11 @@ func NewRoom(c Config) (r *netcode.Room, isFull func() bool) {
 	}
 }
 
-func newMatch(host netcode.Host, world *game.World, c Config) *match {
-	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, places: c.Players, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers(), crew: crew{size: c.Bots}}
+func newMatch(host netcode.Host, world *game.World, c *Config) *match {
+	m := &match{host: host, world: world, lawCost: c.LawCost, points: c.Points, places: c.Players, requests: map[uint32]*pull.Request{}, numbers: world.Book().Numbers(), crew: crew{size: c.Bots}, voices: map[game.PlayerID]voice{}, parlor: parlor{talker: c.Talker, memory: c.Memory, vows: map[vow]string{}}, rng: rand.New(rand.NewPCG(uint64(c.Seed), 3))} //nolint:gosec // nothing secret comes from it
+	if m.parlor.memory == nil {
+		m.parlor.memory, _ = banter.OpenMemory("") // which cannot fail
+	}
 	if c.Maintainer != nil {
 		world.WishPrice = c.LawCost
 	}
@@ -102,7 +115,10 @@ func (m *match) people() (connected, playing int) {
 	return connected, playing
 }
 
-func (m *match) Leave(p netcode.PlayerID) { m.world.Leave(game.PlayerID(p)) }
+func (m *match) Leave(p netcode.PlayerID) {
+	m.forget(game.PlayerID(p))
+	m.world.Leave(game.PlayerID(p))
+}
 
 // match is a [netcode.Returner]: a reload or a tunnel does not cost anybody their guns.
 
@@ -137,8 +153,13 @@ func (m *match) Receive(p netcode.PlayerID, data []byte) {
 	switch payload := message.GetPayload().(type) {
 	case *pb.ClientMessage_Play:
 		m.world.Play(id, cleanName(payload.Play.GetName(), uint32(p)))
+		m.recognize(id)
 	case *pb.ClientMessage_Propose:
 		m.propose(id, payload.Propose.GetText())
+	case *pb.ClientMessage_Say:
+		if text := payload.Say.GetText(); m.say(id, text) {
+			m.overhear(id, cleanLine(text, maxLine))
+		}
 	default:
 	}
 }
@@ -148,6 +169,7 @@ func (m *match) Apply(p netcode.PlayerID, in []float64, behind int) {
 }
 
 func (m *match) Step() {
+	m.tick++
 	if m.enactIn > 0 {
 		m.enactIn--
 		if m.enactIn == 0 {
@@ -155,9 +177,11 @@ func (m *match) Step() {
 		}
 	}
 	m.staff()
+	m.gossip()
 	m.world.Step()
 	news, rosterChanged := m.world.TakeNews()
 	for _, n := range news {
+		m.witness(n)
 		m.broadcast(&pb.ServerMessage{Payload: &pb.ServerMessage_Obituary{Obituary: &pb.Obituary{
 			Victim: uint32(n.Victim), Killer: uint32(n.By.Player), Cause: causeOf(n.By.Cause),
 			Gun: uint32(n.By.Gun), Dethroned: n.Dethroned, What: n.By.What, Points: uint32(n.Points), //nolint:gosec // a small index

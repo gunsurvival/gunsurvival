@@ -15,6 +15,7 @@ import (
 
 	"github.com/gunsurvival/gunsurvival/netcode/ws"
 	"github.com/gunsurvival/gunsurvival/netcode/wt"
+	"github.com/gunsurvival/gunsurvival/server/internal/banter"
 	"github.com/gunsurvival/gunsurvival/server/internal/match"
 )
 
@@ -26,6 +27,7 @@ func main() {
 	points := flag.Int("points", 0, "points that everybody begins with, to try laws out")
 	players := flag.Int("players", 40, "how many fit into the match, with those who only watch; 0 is no limit")
 	bots := flag.Int("bots", 0, "fill up the match with bots, to so many who play")
+	memory := flag.String("memory", "", "file in which bots keep what they remember of players (empty: they forget it when the server stops)")
 	child := flag.String("child", "", "only do this task, with the input on stdin: the server runs itself like this")
 	flag.Parse()
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -36,13 +38,13 @@ func main() {
 		}
 		return
 	}
-	if err := run(log, *addr, *static, match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points, Players: *players, Bots: *bots}); err != nil { //nolint:gosec // any number will do
+	if err := run(log, *addr, *static, *memory, &match.Config{Seed: uint32(*seed), LawCost: *lawCost, Points: *points, Players: *players, Bots: *bots}); err != nil { //nolint:gosec // any number will do
 		log.Error("server stopped", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger, addr, static string, c match.Config) error {
+func run(log *slog.Logger, addr, static, memory string, c *match.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -51,7 +53,12 @@ func run(log *slog.Logger, addr, static string, c match.Config) error {
 	if err != nil {
 		return err
 	}
-	c.Maintainer = who
+	c.Maintainer, c.Talker = who, talker(log)
+	if c.Memory, err = banter.OpenMemory(memory); err != nil {
+		return err //nolint:wrapcheck // it says what failed
+	}
+	defer save(log, c.Memory)
+	go saveNowAndThen(ctx, log, c.Memory)
 	r, isFull := match.NewRoom(c)
 	quic, err := wt.Listen(ctx, addr, nil, r, log)
 	if err != nil {

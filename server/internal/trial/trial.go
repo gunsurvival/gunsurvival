@@ -4,21 +4,22 @@
 package trial
 
 import (
-	"cmp"
 	"fmt"
 	"maps"
-	"math"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/gunsurvival/gunsurvival/server/internal/bots"
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
 const (
-	seed    = 7
-	bots    = 6
+	seed = 7
+	many = 6
+	// people are how many of them at least are no bots as far as a law can tell.
+	people  = 3
 	seconds = 60
 	// A whole game has to fit into each tick, for all players, next to other rooms.
 	slowTick = 6 * time.Millisecond
@@ -41,10 +42,10 @@ type Report struct {
 
 func (c *Case) names() []string {
 	names := slices.Clone(c.Players)
-	for i := len(names); i < bots; i++ {
+	for i := len(names); i < many; i++ {
 		names = append(names, fmt.Sprintf("bot %d", i+1))
 	}
-	return names[:bots]
+	return names[:many]
 }
 
 // OK tells whether the law can come into force.
@@ -123,7 +124,7 @@ func (r *Report) judge(law *game.Ruling, before, after *outcome) {
 
 func (r *Report) compare(law *game.Ruling, before, after *outcome) {
 	note := func(format string, about ...any) { r.Notes = append(r.Notes, fmt.Sprintf(format, about...)) }
-	note("%d bots played for %d seconds without the law -> with it:", bots, seconds)
+	note("%d bots played for %d seconds without the law -> with it:", many, seconds)
 	note("  deaths %d -> %d (%d of them by the law itself)", before.deaths, after.deaths, after.byLaw)
 	note("  alive %.0f%% -> %.0f%% of the time, walked %.0f -> %.0f units per second", 100*before.alive, 100*after.alive, before.walked, after.walked)
 	note("  bullets %d -> %d, most creatures at once %d -> %d, most items %d -> %d", before.bullets, after.bullets, before.creatures, after.creatures, before.items, after.items)
@@ -158,9 +159,19 @@ func play(w *game.World, names, laws []string, enact func() error) *outcome {
 	for _, source := range laws {
 		_, _ = w.Enact(source, "", 0, 0) // it may only fail in a real game
 	}
-	for i, name := range names[:bots-1] {
-		w.Join(game.PlayerID(i + 1))
-		w.Play(game.PlayerID(i+1), name)
+	var heads [many + 1]*bots.Bot
+	enter := func(id game.PlayerID) {
+		if name := names[id-1]; id <= people {
+			w.Join(id)
+			w.Play(id, name)
+			w.Guide(id)
+		} else {
+			w.Hire(id, name)
+		}
+		heads[id] = bots.New(uint32(id))
+	}
+	for id := game.PlayerID(1); id < many; id++ {
+		enter(id)
 	}
 	const (
 		warmUp    = 3 * rules.TickRate
@@ -179,20 +190,24 @@ func play(w *game.World, names, laws []string, enact func() error) *outcome {
 		}
 		switch tick {
 		case lateTick: // for what a law does to somebody new
-			w.Join(bots)
-			w.Play(bots, names[bots-1])
+			enter(many)
 		case deathTick: // and to the dead
-			for id := game.PlayerID(1); id <= bots; id++ {
+			for id := game.PlayerID(1); id <= many; id++ {
 				w.Kill(id)
 			}
 		default:
 		}
 		began := time.Now()
 		var spent time.Duration
-		for id := game.PlayerID(1); id <= bots; id++ {
+		for id := game.PlayerID(1); id <= many; id++ {
 			spent += time.Since(began)
 			v := w.See(id)
-			in := decide(v, tick, int(id))
+			var in game.Input
+			if heads[id] != nil {
+				in = heads[id].Play(func() *game.View { return v }, w.Map, &w.Book().Tuning)
+				// Every key gets its turn, because a law may be about it.
+				in.Use, in.Power, in.Taunt = in.Use || tick%31 == int(id), in.Power || tick%97 == int(id), in.Taunt || tick%401 == int(id)
+			}
 			began = time.Now()
 			w.Apply(id, in, 0)
 			if v.Self != nil && v.Self.Health > 0 {
@@ -234,37 +249,7 @@ func play(w *game.World, names, laws []string, enact func() error) *outcome {
 	const ticks = seconds * rules.TickRate
 	o.bullets = len(seen)
 	o.tick /= ticks
-	o.alive = float64(living) / (bots * ticks)
+	o.alive = float64(living) / (many * ticks)
 	o.walked /= max(1, float64(living)/rules.TickRate)
 	return o
-}
-
-// decide is a bot: it walks about, goes for whoever is near, and tries every key.
-func decide(v *game.View, tick, id int) game.Input {
-	in := game.Input{Use: tick%31 == id, Power: tick%97 == id, Taunt: tick%401 == id}
-	if v.Self == nil {
-		return in
-	}
-	me := v.Self.Place
-	heading := float64(id) + 0.7*math.Floor(float64(tick)/90)*float64(1+id%3)
-	in.MoveX, in.MoveY = math.Cos(heading), math.Sin(heading)
-	in.Aim = heading
-	var targets []rules.Place
-	for i := range v.Players {
-		targets = append(targets, v.Players[i].Place)
-	}
-	for i := range v.Beasts {
-		targets = append(targets, v.Beasts[i].Place)
-	}
-	if len(targets) == 0 {
-		// Towards the others, who are around the middle.
-		const middle, some = 2000, 0.3
-		in.MoveX, in.MoveY = some*in.MoveX+(middle-me.X)/middle, some*in.MoveY+(middle-me.Y)/middle
-		return in
-	}
-	at := slices.MinFunc(targets, func(a, b rules.Place) int { return cmp.Compare(me.Distance(a), me.Distance(b)) })
-	const sloppy = 0.12
-	in.Aim = math.Atan2(at.Y-me.Y, at.X-me.X) + sloppy*math.Sin(float64(tick*(id+1)))
-	in.Shoot = me.Distance(at) < 650 && (tick/40+id)%3 != 0
-	return in
 }

@@ -50,6 +50,7 @@ func (m *match) hire() {
 	connected, playing := m.people()
 	if connected == 0 { // nobody looks
 		for _, b := range c.bots {
+			m.forget(b.id)
 			m.world.Leave(b.id)
 		}
 		c.bots = nil
@@ -60,8 +61,10 @@ func (m *match) hire() {
 		c.hired++
 		c.bots = append(c.bots, b)
 		m.world.Hire(b.id, b.name)
+		m.recall(b)
 	} else if missing < 0 {
 		if i := slices.IndexFunc(c.bots, func(b *worker) bool { return m.world.See(b.id).Self.Health == 0 }); i >= 0 {
+			m.forget(c.bots[i].id)
 			m.world.Leave(c.bots[i].id)
 			c.bots = slices.Delete(c.bots, i, i+1)
 		}

@@ -54,6 +54,8 @@ var worldKnobs = []knob[Book]{
 	{"dark", 0, 1, "1 is night: everybody sees only what is near", func(b *Book) float64 { return flag(b.World.Dark) }, func(b *Book, v float64) { b.World.Dark = v != 0 }},
 	{"hiding", 0, 1, "0 lets no bush or crate hide anybody", func(b *Book) float64 { return flag(b.World.Hiding) }, func(b *Book, v float64) { b.World.Hiding = v != 0 }},
 	{"looting", 0, 1, "0 lets the dead keep what they had instead of leaving a grave", func(b *Book) float64 { return flag(b.World.Looting) }, func(b *Book, v float64) { b.World.Looting = v != 0 }},
+	{"bot_skill", 0, 1, "of the bots that fill up the match: 0 hits nothing, 1 is a nightmare", func(b *Book) float64 { return b.World.BotSkill }, func(b *Book, v float64) { b.World.BotSkill = v }},
+	{"bot_nerve", 0, 1, "0 and bots run away from everybody, 1 and they never do", func(b *Book) float64 { return b.World.BotNerve }, func(b *Book, v float64) { b.World.BotNerve = v }},
 }
 
 var gunKnobs = []knob[gun]{

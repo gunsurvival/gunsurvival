@@ -2,12 +2,15 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"os"
+	"time"
 
+	"github.com/gunsurvival/gunsurvival/server/internal/banter"
 	"github.com/gunsurvival/gunsurvival/server/internal/maintainer"
 	"github.com/gunsurvival/gunsurvival/server/internal/pictures"
 	"github.com/gunsurvival/gunsurvival/server/internal/pull"
@@ -35,4 +38,33 @@ func lawyers(log *slog.Logger, mux *http.ServeMux, addr string) (pull.Maintainer
 		Try:     tryInChild, Pictures: store,
 		PictureURL: "http://127.0.0.1:" + port + "/pictures/", Log: log,
 	}), nil
+}
+
+// talker is who writes for the bots: a model if there is one, or else a few reflexes.
+func talker(log *slog.Logger) banter.Talker {
+	url, model := os.Getenv("MODEL_BASE_URL"), cmp.Or(os.Getenv("CHAT_MODEL"), os.Getenv("MODEL"))
+	if url == "" || model == "" {
+		log.Info("no MODEL_BASE_URL or no model: bots only know a few words")
+		return banter.Reflexes{}
+	}
+	return &banter.Model{URL: url, Key: os.Getenv("MODEL_API_KEY"), Name: model, Log: log}
+}
+
+func saveNowAndThen(ctx context.Context, log *slog.Logger, m *banter.Memory) {
+	const now = 20 * time.Second
+	for tick := time.NewTicker(now); ; {
+		select {
+		case <-tick.C:
+			save(log, m)
+		case <-ctx.Done():
+			tick.Stop()
+			return
+		}
+	}
+}
+
+func save(log *slog.Logger, m *banter.Memory) {
+	if err := m.Save(); err != nil {
+		log.Warn("bots will forget", "err", err)
+	}
 }

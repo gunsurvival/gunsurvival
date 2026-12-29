@@ -304,6 +304,7 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 		"name": {doc: "of a player, else the kind", none: noText, get: func(w *World, e ecs.Entity) starlark.Value { return starlark.String(w.title(e)) }},
 		"x":    {doc: "", none: number(0), get: func(w *World, e ecs.Entity) starlark.Value { return number(w.place.Get(e).X) }},
 		"y":    {doc: "down is more", none: number(0), get: func(w *World, e ecs.Entity) starlark.Value { return number(w.place.Get(e).Y) }},
+		"bot":  {doc: "True for a player whom the server plays, because nobody else is there. Bots know what they see and nothing about your law: tell them in on_bot", none: starlark.False, get: isBot},
 		"alive": {doc: "", none: starlark.False, get: func(w *World, e ecs.Entity) starlark.Value {
 			h := w.health.Get(e)
 			return starlark.Bool(h == nil || h.Now > 0)

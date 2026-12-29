@@ -72,7 +72,6 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **sudo:** 7 giây không ai làm gì được mình, và cả map thấy mình ở đâu.
 - **Dark mode** và **garbage collection** (cả map đứng hình 2,5 giây, trừ ai cài Rust) là hai sự cố mới.
 - **"This forest uses cookies"** (sự cố): bánh quy rơi khắp nơi. Ăn thì đầy máu, đổi lại 12 giây ai cũng có mũi tên chỉ tới mình và không trốn bụi được. Luật cũng dùng được bánh quy.
-- **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
 - **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người được 5 điểm và cướp một phần năm số điểm họ đang có, giết quái 1 điểm, vào game bắt đầu từ 0. Ai đủ điểm ước thì cả map được báo và có mũi tên chỉ tới, cho tới khi họ ước xong hoặc bị cướp bớt. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
   - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
   - Agent "Maintainer" đóng vai quản trò: nghĩ ý chính, tự vẽ hình (SVG, đúng nét mực của game), viết luật, cho bot chơi thử rồi chỉnh. Điều ước mơ hồ ("làm như Minecraft") thì nó tự chọn phần cốt lõi rồi làm cho kỹ.
@@ -97,11 +96,20 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - [x] **Luật ngắn và nhanh:** một câu tối đa 60 chữ cái, thêm nhiều nhất hai dòng. Agent viết luật và hình trong một file, nộp một lần (khoảng 15 giây thay vì 2 phút); điều ước mơ hồ hoặc lớn thì agent tự xin thêm thời gian, dùng model mạnh hơn và thử vài vòng, chữ chạy xong trong khoảng 7 giây.
 - [x] **Dừng thời gian (`stop_time`):** cả rừng mất màu và đứng yên, chỉ người dùng chiêu đi lại được. Đạn bắn ra lúc đó treo trước mặt mục tiêu, thời gian chạy lại thì bay tới cùng lúc. Tối đa 8 giây, nghỉ ít nhất 3 giây.
 
+- [x] **Chat** (Enter): cả map đọc được ở góc trái, và hiện bong bóng trên đầu người nói nếu đang thấy họ. Người chết vẫn nói được. Đang trốn thì chỉ lộ là mình có mặt, không lộ chỗ. Spam thì câu tiếp theo biến thành "429 Too Many Requests" rồi bị câm 5 giây.
+
+- [x] **Bot giống người:** mỗi con một tính (giỏi, gan, thích núp, ham đồ, khoái cà khịa). Mất một nhịp mới nhận ra địch, chuột vẩy quá đà rồi mới chỉnh lại, bắn từng loạt, chạy ngang, né đạn, yếu máu thì chạy tìm máu, núp bụi, đứng chơi, quay lại chỗ vừa mất dấu. Ai giết nó thì nó thù.
+- [x] **Bot đọc chat:** chửi nó thì nó săn mình, giết xong quay lại cà khịa. Xin hoà thì có thể nó tha và đi chung. Đứng im lúc gõ. Dùng model của Maintainer, không có thì phản xạ theo vài từ khoá. Giọng phải cụt lủn như người chơi thật: không punchline, không chơi chữ.
+- [x] **Bot nhớ người chơi:** tự ghi vài dòng về từng người (chửi nó, hứa rồi phản...), nhớ ai giết ai mấy lần, thù thì gặp lại trong 24 giờ vẫn thù. Lưu ra file nên restart server vẫn nhớ. Nhận người theo tên, vì chưa có tài khoản.
+- [x] **Luật chỉ đạo được bot (`on_bot`):** luật nói người chơi giỏi sẽ làm gì lúc này (săn, chạy, tới đâu, đứng yên, bấm phím), có thêm `bot_skill`, `bot_nerve`, `p.bot`. Chạy thử luật cũng dùng đúng bot này.
+
 - [x] **Hiện ping** cạnh "Most wanted": vàng từ 80 ms, đỏ từ 150 ms (từ đó server không bù trễ nữa).
 
 ### Chưa làm, đang gợi ý
 
 - **Bỏ phiếu cho luật:** người khác góp điểm để luật được duyệt trước, hoặc sống lâu hơn.
+
+- **Luật nghe được chat** (`on_say`): ví dụ "ai nói chữ lag thì nổ", hoặc hô thần chú để dùng chiêu.
 
 ### Công nghệ
 
@@ -112,7 +120,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 
 - P90, RPK, nhà có mái (ảnh còn trong `assets/sprites`).
 - Hiệu ứng cháy, độc, làm chậm.
-- Tài khoản, chat, chế tạo, đói khát, cảm ứng mobile, battle royale.
+- Tài khoản, chế tạo, đói khát, cảm ứng mobile, battle royale.
 
 ## Giao diện
 

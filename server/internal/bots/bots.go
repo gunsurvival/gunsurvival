@@ -1,12 +1,11 @@
 // Package bots plays the game for those who are not there, so that a server is never empty.
-// A bot sees what a player sees, and presses the same keys.
+// A bot sees what a player sees, and presses the same keys. It also has the weaknesses of one: it needs a moment
+// to notice somebody, its aim swings past the target, it forgets, and it takes things personally.
 package bots
 
 import (
-	"cmp"
 	"math"
 	"math/rand/v2"
-	"slices"
 
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/rules"
@@ -19,40 +18,63 @@ var Names = []string{
 }
 
 const (
-	shootsWithin = 620
-	keepsAway    = 260
-	arrived      = 40
-	// Good enough to be a danger, bad enough to be a comfort.
-	sloppy = 0.16
-	// thinksEvery is in ticks. Nobody reacts faster.
+	arrived = 40
+	// thinksEvery is in ticks. Hands move in between, but the plan stays.
 	thinksEvery = 6
-	// besides is how far from the middle of somebody it runs up to them, so that a pack is not one heap.
-	besides = 45
 	// ignores what it could not pick up for so many ticks.
 	ignores = 15 * rules.TickRate
+	// shortRange is what only a sword or a claw has.
+	shortRange = 260
 )
+
+// character is what makes one bot different from the next. All are 0..1.
+type character struct {
+	skill, nerve float64
+	sneaky       float64 // likes bushes and crates
+	greedy       float64 // for loot
+	cheeky       float64 // celebrates
+}
 
 // Bot is the head of one player.
 type Bot struct {
-	rng    *rand.Rand
-	phase  float64 // so that they do not all do the same at once
-	tick   int
-	in     game.Input
-	goal   rules.Place
-	bored  int // until it wants to go somewhere else
-	last   rules.Place
-	lost   bool // something is in the way
-	target rules.Place
-	aims   bool
-	reach  float64 // of its gun, 0 without one
-	// useless is what it stood on and could not take, and until when it leaves that alone.
-	useless map[uint32]int
+	rng   *rand.Rand
+	who   character
+	now   character // with what the laws want
+	tick  int
+	in    game.Input
+	view  *game.View
+	order *game.Order
+	gun   *rules.GunStats
+	reach float64 // of its gun, 0 without one
+
+	known  []sight
+	target int // of known, -1 for nobody
+	moods  map[game.PlayerID]mood
+
+	hand hand
+	feet feet
+
+	health    int
+	hurt      int // when it was, in ticks
+	typing    int // until when
+	party     int // until when it celebrates
+	grave     rules.Place
+	heard     uint32 // the newest sound
+	pressed   uint32 // the last key that a law wanted
+	swapped   int
+	useless   map[uint32]int // what it could not take, and until when it leaves that alone
+	lastFight int
 }
 
 // New is different for every seed.
 func New(seed uint32) *Bot {
 	rng := rand.New(rand.NewPCG(uint64(seed), 2)) //nolint:gosec // nothing secret comes from it
-	return &Bot{rng: rng, phase: rng.Float64() * 100, tick: rng.IntN(thinksEvery), useless: map[uint32]int{}}
+	middling := func() float64 { return (rng.Float64() + rng.Float64()) / 2 }
+	return &Bot{
+		rng: rng, tick: rng.IntN(thinksEvery), target: -1, moods: map[game.PlayerID]mood{}, useless: map[uint32]int{},
+		who:  character{skill: middling(), nerve: middling(), sneaky: rng.Float64(), greedy: rng.Float64(), cheeky: rng.Float64()},
+		hurt: -1 << 20, lastFight: -1 << 20,
+	}
 }
 
 // Play is what it does in this tick.
@@ -60,133 +82,160 @@ func New(seed uint32) *Bot {
 // @param look looks at the world. It is only called when the bot thinks.
 func (b *Bot) Play(look func() *game.View, m *rules.Map, tuning *rules.Tuning) game.Input {
 	b.tick++
-	b.in.Use, b.in.Taunt, b.in.Power, b.in.Swap = false, false, false, false
-	if b.tick%thinksEvery != 0 {
+	b.in.Use, b.in.Taunt, b.in.Power, b.in.Swap, b.in.Reload = false, false, false, false, false
+	if b.tick%thinksEvery == 0 {
+		b.view = look()
+		if b.view.Self == nil || b.view.Self.Health == 0 {
+			b.rest()
+			return b.in
+		}
+		b.think(m, tuning)
+	}
+	if b.gun == nil {
 		return b.in
 	}
-	v := look()
-	if v.Self == nil || v.Self.Health == 0 {
-		b.bored = 0
-		return game.Input{}
-	}
-	gun := tuning.Gun(v.Self.Held().Gun)
-	b.reach = gun.BulletSpeed * float64(gun.Life) / rules.TickRate
-	b.fight(v)
-	b.decide(v, m)
-	me := v.Self.Place
-	b.in.MoveX, b.in.MoveY = 0, 0
-	if d := me.Distance(b.goal); d > arrived/2 {
-		b.in.MoveX, b.in.MoveY = (b.goal.X-me.X)/d, (b.goal.Y-me.Y)/d
-	}
+	b.moveHand()
 	return b.in
 }
 
-// fight aims at whoever is near, or at least at a crate.
-func (b *Bot) fight(v *game.View) {
-	me := v.Self.Place
-	var enemies []rules.Place
-	crates := make([]rules.Place, 0, len(v.Crates))
-	for i := range v.Players {
-		if p := &v.Players[i]; !p.Protected && (v.Self.Team == 0 || p.Team != v.Self.Team) {
-			enemies = append(enemies, p.Place)
-		}
+// rest is for the dead. They keep their moods.
+func (b *Bot) rest() {
+	b.in, b.gun, b.known, b.target, b.feet, b.party, b.health = game.Input{}, nil, nil, -1, feet{}, 0, 0
+}
+
+func (b *Bot) think(m *rules.Map, tuning *rules.Tuning) {
+	self := b.view.Self
+	b.order = b.view.Order
+	if b.order == nil {
+		b.order = &game.Order{Skill: 0.5, Nerve: 0.5, Near: -1}
 	}
-	for i := range v.Beasts {
-		enemies = append(enemies, v.Beasts[i].Place)
+	b.now = b.who
+	b.now.skill, b.now.nerve = shifted(b.who.skill, b.order.Skill), shifted(b.who.nerve, b.order.Nerve)
+	b.gun = tuning.Gun(self.Held().Gun)
+	b.reach = gunReach(b.gun)
+	b.notice()
+	b.choose(m)
+	b.aimHand(m)
+	b.walk(m, tuning)
+	b.press(m, tuning)
+}
+
+// shifted leaves everybody different as long as a law only leans to one side.
+func shifted(own, wanted float64) float64 {
+	return max(0, min(own+2*(wanted-0.5), 1))
+}
+
+func gunReach(gun *rules.GunStats) float64 {
+	reach := gun.BulletSpeed * float64(gun.Life) / rules.TickRate
+	if gun.Returns {
+		reach *= 0.4
 	}
-	for i := range v.Crates {
-		crates = append(crates, v.Crates[i].Place)
-	}
-	seconds := float64(b.tick) / rules.TickRate
-	enemy, fights := nearest(me, enemies)
-	b.target, b.aims = enemy, fights
-	if !fights {
-		if crate, found := nearest(me, crates); found {
-			b.in.Aim, fights = angle(me, crate), true
-		}
-	} else {
-		b.in.Aim = angle(me, enemy) + sloppy*math.Sin(2.7*seconds+b.phase)
-	}
-	if b.aims && b.closeUp() && me.Distance(enemy) > b.reach+2*rules.PlayerRadius {
-		fights = false // it would only hit the air
-	}
-	b.in.Shoot = fights && math.Sin(1.1*seconds+b.phase) > -0.5
+	return reach
 }
 
 // closeUp is whether its weapon only hurts from near: a sword, a claw.
-func (b *Bot) closeUp() bool { return b.reach > 0 && b.reach < keepsAway }
+func (b *Bot) closeUp() bool { return b.reach > 0 && b.reach < shortRange }
 
-// decide where to go: loot first, not too close to anybody, and else about, often from bush to bush.
-func (b *Bot) decide(v *game.View, m *rules.Map) {
-	me := v.Self.Place
-	b.bored -= thinksEvery
-	stuck := b.in.MoveX != 0 && me.Distance(b.last) < 1
-	b.last = me
-	if stuck {
-		sin, cos := math.Sincos(b.rng.Float64() * 2 * math.Pi)
-		b.goal, b.bored, b.lost = rules.Place{X: me.X + 400*cos, Y: me.Y + 400*sin}, rules.TickRate/2, true
-		return
-	}
-	if b.lost && b.bored > 0 {
-		return
-	}
-	b.lost = false
-	if b.aims && b.closeUp() {
-		sin, cos := math.Sincos(b.phase)
-		b.goal = rules.Place{X: b.target.X + besides*cos, Y: b.target.Y + besides*sin}
-		return
-	}
-	if at, found := nearest(me, b.loot(v)); found {
-		b.goal = at
-		return
-	}
-	if b.aims && me.Distance(b.target) < keepsAway {
-		b.goal = rules.Place{X: 2*me.X - b.target.X, Y: 2*me.Y - b.target.Y}
-		return
-	}
-	if b.bored > 0 && me.Distance(b.goal) > arrived {
-		return
-	}
-	b.bored = 150 + b.rng.IntN(240)
-	b.goal = rules.Place{X: b.rng.Float64() * m.Size, Y: b.rng.Float64() * m.Size}
-	if len(m.Bushes) > 0 && b.rng.Float64() < 0.4 {
-		b.goal = m.Bushes[b.rng.IntN(len(m.Bushes))].Place
-	}
-	// Where a law sends everybody, something is going on.
-	if len(v.Beacons) > 0 && b.rng.Float64() < 0.5 {
-		if to := v.Beacons[b.rng.IntN(len(v.Beacons))]; to.Player != v.Self.ID {
-			b.goal = to.Place
-		}
-	}
-	b.in.Taunt = b.rng.Float64() < 0.1
-	b.in.Use = b.rng.Float64() < 0.3
-	b.in.Power = b.rng.Float64() < 0.7
-	b.in.Swap = v.Self.Slots[1-v.Self.Slot].Gun != rules.NoGun && b.rng.Float64() < 0.5
+func (b *Bot) maybe(chance float64) bool { return b.rng.Float64() < chance }
+
+func (b *Bot) between(low, high int) int { return low + b.rng.IntN(high-low+1) }
+
+func (b *Bot) wellness() float64 {
+	return float64(b.view.Self.Health) / float64(max(1, b.view.Self.MaxHealth))
 }
 
-// loot is what it may want. What it stands on and still sees there is of no use to it: a medkit while it is well.
-func (b *Bot) loot(v *game.View) []rules.Place {
-	var loot []rules.Place
-	for i := range v.Items {
-		item := &v.Items[i]
-		if item.Kind == game.BoxItem || b.useless[item.ID] > b.tick {
-			continue
-		}
-		if v.Self.Distance(item.Place) < arrived/2 {
-			b.useless[item.ID] = b.tick + ignores
-			continue
-		}
-		loot = append(loot, item.Place)
+// press is about all keys that neither move nor shoot.
+func (b *Bot) press(m *rules.Map, tuning *rules.Tuning) {
+	self := b.view.Self
+	if b.order.Press != "" && b.order.Number != b.pressed {
+		b.pressed = b.order.Number
+		b.in.Power = b.order.Press == "power"
+		b.in.Taunt = b.order.Press == "taunt"
+		b.in.Use = b.order.Press == "use"
+		b.in.Reload = b.order.Press == "reload"
+		return
 	}
-	return loot
+	fights := b.target >= 0
+	held, other := self.Held(), self.Slots[1-self.Slot]
+	counted := b.gun.Magazine < rules.Uncounted
+	const settled = 40
+	switch {
+	case b.tick < b.swapped:
+	case fights && b.betterGun(tuning, held, &other, self.Distance(b.known[b.target].Place)):
+		b.in.Swap = true
+		b.swapped = b.tick + b.between(60, 140)
+	case !fights && counted && !self.Reloading && b.tick > b.lastFight+settled && held.Loaded < b.gun.Magazine*3/4 && (b.gun.Endless || held.Spare > 0):
+		b.in.Reload = true
+	default:
+	}
+	b.in.Use = b.wants(m)
+	near := fights && self.Distance(b.known[b.target].Place) < 500
+	if self.Runtime != game.NoRuntime && self.Cooldown == 0 && b.maybe(chanceIf(near, 0.12, 0.01)) {
+		b.in.Power = true
+	}
+	if b.tick < b.party && b.maybe(0.15) {
+		b.in.Taunt = true
+	}
 }
 
-func nearest(me rules.Place, all []rules.Place) (at rules.Place, found bool) {
-	if len(all) == 0 {
-		return at, false
+func chanceIf(yes bool, then, otherwise float64) float64 {
+	if yes {
+		return then
 	}
-	at = slices.MinFunc(all, func(a, b rules.Place) int { return cmp.Compare(me.Distance(a), me.Distance(b)) })
-	return at, me.Distance(at) < shootsWithin
+	return otherwise
+}
+
+// betterGun is whether the one on the back is the one for now.
+func (b *Bot) betterGun(tuning *rules.Tuning, held, other *rules.Held, distance float64) bool {
+	worth := func(h *rules.Held) float64 {
+		g := tuning.Gun(h.Gun)
+		if h.Gun == rules.NoGun || h.Loaded == 0 && h.Spare == 0 && !g.Endless {
+			return 0
+		}
+		perSecond := float64(g.Damage*g.Pellets) / float64(max(6, g.Cooldown))
+		if h.Loaded == 0 {
+			perSecond *= 0.4 // it takes a while
+		}
+		if distance > 0.9*gunReach(g) {
+			perSecond *= 0.1
+		}
+		if g.Blast > distance {
+			perSecond *= 0.1 // it would be the end of both
+		}
+		return perSecond
+	}
+	const clearly = 1.4
+	return worth(other) > clearly*worth(held) && b.maybe(0.2+0.5*b.now.skill)
+}
+
+// wants is whether to press E for what lies here.
+func (b *Bot) wants(m *rules.Map) bool {
+	self := b.view.Self
+	for i := range b.view.Items {
+		item := &b.view.Items[i]
+		if self.Distance(item.Place) > rules.PlayerRadius+game.ItemRadius {
+			continue
+		}
+		switch item.Kind {
+		case game.SudoItem:
+			return true
+		case game.BoxItem:
+			return b.target < 0 && !m.InBush(self.Place) && b.maybe(0.05*b.now.sneaky)
+		case game.GunItem, game.RuntimeItem:
+			return b.maybe(0.04)
+		case game.AmmoItem, game.MedkitItem, game.CookieItem: // nobody has to ask for these
+		default:
+		}
+	}
+	return false
 }
 
 func angle(from, to rules.Place) float64 { return math.Atan2(to.Y-from.Y, to.X-from.X) }
+
+// turnTo is the shorter way from one angle to another.
+func turnTo(from, to float64) float64 { return math.Remainder(to-from, 2*math.Pi) }
+
+func ahead(from rules.Place, angle, distance float64) rules.Place {
+	sin, cos := math.Sincos(angle)
+	return rules.Place{X: from.X + cos*distance, Y: from.Y + sin*distance}
+}

@@ -77,6 +77,7 @@ func (w *World) Step() {
 		w.think,
 		w.spread,
 		w.runLaws,
+		w.askLaws,
 		w.followZones,
 		w.stepPlayers,
 		w.touch,

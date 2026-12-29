@@ -26,7 +26,7 @@ func (h *host) Broadcast(data []byte) {
 
 func TestTheMatchCanBeFull(t *testing.T) {
 	t.Parallel()
-	m := newMatch(&host{}, game.NewWorld(5), Config{Players: 2, Bots: 5})
+	m := newMatch(&host{}, game.NewWorld(5), &Config{Players: 2, Bots: 5})
 	for id := range netcode.PlayerID(3) {
 		if _, err := m.Join(id + 1); (err != nil) != (id == 2) {
 			t.Errorf("player %d: %v", id+1, err)
@@ -46,7 +46,7 @@ func TestTheMatchCanBeFull(t *testing.T) {
 func TestPlayersComeInByNameAndMoveOnTheirOwn(t *testing.T) {
 	t.Parallel()
 	h := &host{}
-	m := newMatch(h, game.NewWorld(5), Config{})
+	m := newMatch(h, game.NewWorld(5), &Config{})
 	for _, id := range []netcode.PlayerID{1, 2} {
 		welcome, err := m.Join(id)
 		if err != nil {

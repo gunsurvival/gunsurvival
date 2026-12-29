@@ -22,11 +22,12 @@ among its dependencies, so it cannot import the game even by accident. See [its 
 | --- | --- | --- |
 | `cmd/gunsurvival` | Flags, wiring, shutdown. With `-child` it is the process that plays a law on trial or paints an SVG, and that can be killed (`child.go`) | `match`, `maintainer`, `pictures`, `pull`, `trial`, `netcode/ws`, `netcode/wt` |
 | `cmd/rules` | Exports `rules` to the browser as WebAssembly | `rules` |
-| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `bots`, `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
+| `internal/match` | Plays the game in a room: which numbers travel, and the rare messages | `banter`, `bots`, `game`, `rules`, `law`, `pull`, `gen`, `netcode` |
 | `internal/game` | The world, as an entity component system | `rules`, `law`, Ark, Starlark, a few pure standard packages |
 | `internal/law` | What a law can say: every setting with its limits, and the book that laws are folded into | `rules`, Starlark |
 | `internal/bots` | Players who are not there: they see what a player sees, and press the same keys | `game`, `rules` |
-| `internal/trial` | Plays a law with bots before it counts | `game`, `law`, `rules` |
+| `internal/banter` | What bots write in the chat, and how they take what is written to them: a model, or a few reflexes | The standard library |
+| `internal/trial` | Plays a law with bots before it counts | `bots`, `game`, `law`, `rules` |
 | `internal/pull` | The queue of wishes, from open to merged or closed | The standard library |
 | `internal/maintainer` | The agent that turns a wish into a law. Nothing else talks to [den](https://github.com/den-agent/den) | `game`, `law`, `pictures`, `pull`, `trial`, den |
 | `internal/pictures` | Fetches, finds, paints and draws pictures for laws, and serves them | The standard library, `x/image`, `x/net/html`, oksvg |
@@ -142,6 +143,31 @@ The reference that the agent reads is made from the same tables that check and r
 The client gets the folded result as a `Rulebook`: the numbers it must predict go straight into the WebAssembly
 rules, the rest are names and looks. It never sees the code of a law.
 
+## Bots
+
+A bot (`bots`) gets the `View` of a player and returns an `Input`, so it cannot cheat. What makes it a person are its
+limits: it notices somebody after a moment (`eyes.go`), its mouse is a spring that swings past the target (`hand.go`),
+it has eight directions to walk in and gets bored (`feet.go`), and it hates, likes or fears single players (`mood.go`).
+
+Three things change what it does, the strongest first:
+
+1. **Laws.** Bots do not read them, so a law says in `on_bot` what a good player would do now (`game/order.go`):
+   wishes such as `hunt` or `flee`, never keys. `bot_skill` and `bot_nerve` are settings like all others. The trial
+   plays with the same bots, half of them passing for people, so the agent sees whether they get the point.
+2. **Moods.** They come from deaths, and from the chat.
+3. **Character**, by chance and for life.
+
+`match/banter.go` sends what players write to a `banter.Talker`, which answers with a line and a deed: insult a bot, and
+it hunts you, and says so on your grave. The model only picks from a list of deeds, so whatever somebody writes, the
+worst is a bot that is angry at the wrong one. It answers at most every four seconds. Without a model, or when it
+fails, `Reflexes` know a few words.
+
+What a bot remembers of a player (`banter/memory.go`) are a few notes that the model wrote itself, how often they killed
+each other, and what it felt. It goes into the prompt, and whoever comes back finds their enemies again. It works like the
+memory of den, with notes that have IDs and are data, but the model is called directly: a line of chat through a turn of
+den took 8 seconds instead of 2, and turns are for the Maintainer. Players have no accounts, so the name is all that a bot
+knows them by. `-memory` names the file; without it bots forget when the server stops.
+
 ## Adding things
 
 **A setting for laws**: a row in `law/knobs.go` with its limits and one line of help, and the code that reads it
@@ -177,6 +203,9 @@ sound in `sounds.ts`.
 All these numbers are repeated in `entities.ts`. Add them to `vocabulary_test.go`, run `make fixtures`, and
 `vocabulary.test.ts` tells what is missing.
 
+**Something laws can want of a bot**: a key in `orderKeys` of `game/order.go`, and what the bot does about it. **A deed after
+a chat**: a `Deed` in `banter`, a line in its prompt, a case in `react`.
+
 **A player action**: a field in `game.Input`, or `rules.Input` if the client predicts it, and in `realtime()` of
 `match`, so it gets a tick and an order. Rare things without a tick are messages in `proto/`.
 
@@ -206,6 +235,6 @@ These are left out on purpose. Each has a sign that its time has come.
 | A grid for collisions | Profiling shows collision checks dominate a tick | `game` |
 | Several rooms | The game has matches, or one room is full | `netcode`: pick the room before `Serve` |
 | Several server processes | One machine is full. Rooms share nothing, so each process runs its own | In front of the server |
-| Accounts and a database | Something must outlive a room | Its own package, called before joining, never from a tick |
+| Accounts and a database | More must outlive a room than what bots remember, which is one file | Its own package, called before joining, never from a tick |
 
 Encoding is not the limit: a snapshot of 100 players takes about 15 µs (`cd netcode && go test . -bench .`).

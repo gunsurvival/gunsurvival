@@ -65,6 +65,7 @@ def left(*laws, pull=""):
 
 NEW_LAW = '<button class="new-law ready" type="button"><kbd class="key">L</kbd><span>Make a wish</span><strong class="points">112/100</strong></button>'
 RUNTIME = f'<div class="runtime"><img src="{sprite("gopher")}" alt=""><div><strong>Go</strong><kbd class="key">F</kbd><span>sends out a goroutine</span></div></div>'
+CHAT = '<section class="chat open"><ol><li><b>Khoai Lang</b> who is in the crate</li><li><b>Uncle Ricochet</b> nobody</li></ol><form><input aria-label="Say something" placeholder="Say it to everybody"></form></section>'
 REVIEW = '<li class="panel"><p class="wish">Khoai Lang: make it a horror game</p><p class="stage">Draws the thing in the fog</p></li>'
 
 def ping(ms, mood=""):
@@ -89,7 +90,7 @@ page("menu", "Menu", f"""<main class="menu">
 <h1 class="logo"><img src="{sprite('bandit')}" alt="" style="rotate:24deg"><span><span>Gun</span><span class="second">Survival</span></span></h1>
 <p class="splash outlined">Some crates have legs. Do not ask.</p>
 <form class="enter"><input aria-label="Your name" placeholder="Name, or don't" value="Bean"><button class="button" type="button"><span>Play</span></button></form>
-<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("F","use runtime"),("T","regret"),("L","make a wish"))}</ul>
+<ul class="keys outlined">{keys(("WASD","run"),(("Click",),"shoot"),(("R",),"reload"),("Q","other gun"),("E","take"),("F","use runtime"),("T","regret"),(("Enter",),"talk"),("L","make a wish"))}</ul>
 <div class="corner left outlined"><span>7 idiots in there right now</span></div>
 <div class="corner right outlined"><button type="button">Sound: on</button><a id="source" href="https://github.com/gunsurvival/gunsurvival">Source (AGPL-3.0)</a></div>
 </main>""")
@@ -103,7 +104,7 @@ page("hud", "In the game", f"""{left(law(1, "Chicken guns"), law(3, "Overworld")
 <div class="panel prompt" style="padding:6px 14px"><kbd class="key">E</kbd> Wear the box</div>
 <div class="life"><div class="moods"><span class="mood hidden-mood">Nobody sees you</span></div>
 <div class="health"><i class="lost" style="transform:scaleX(.82)"></i><i class="left" style="transform:scaleX(.64)"></i><span class="number outlined">64</span></div></div>
-{RUNTIME}{GUNS}{NEW_LAW}""")
+{CHAT}{RUNTIME}{GUNS}{NEW_LAW}""")
 
 CHICKENS = 'Every gun shoots chickens. They look for somebody else to peck.<ul><li>A chicken can be shot down.</li></ul><p class="about">Wished for by Bean</p>'
 

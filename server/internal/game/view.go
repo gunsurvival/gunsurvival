@@ -37,6 +37,8 @@ type View struct {
 	Dark bool
 	// Still tells that time does not pass, see timeStop.
 	Still bool
+	// Order is what laws want of a bot. nil for everybody who plays themselves.
+	Order *Order
 }
 
 // Self is what only the player themselves gets to know.
@@ -146,7 +148,7 @@ func (w *World) See(id PlayerID) *View {
 	if viewer == nil {
 		return &View{}
 	}
-	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0 || w.book.World.Dark, Still: w.stop.left > 0}
+	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0 || w.book.World.Dark, Still: w.stop.left > 0, Order: w.orderOf(viewer)}
 	near := func(at rules.Place) bool {
 		return math.Abs(at.X-v.Focus.X) < viewX && math.Abs(at.Y-v.Focus.Y) < viewY
 	}

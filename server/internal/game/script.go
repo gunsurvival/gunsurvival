@@ -103,7 +103,7 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 		"rocks": {"()", "list of all rocks, which stop everybody and bounce bullets. The same as bushes", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			return circles("rock", w.Map.Rocks), starlark.UnpackArgs(name, args, kwargs)
 		}},
-		"near":        {"(where, radius)", "list of living players and creatures around a thing or an (x, y), the nearest first", listNear},
+		nearWord:      {"(where, radius)", "list of living players and creatures around a thing or an (x, y), the nearest first", listNear},
 		"spawn":       {"(name, x, y, owner=None)", "a creature. Returns it, so that it can get a look, a target and so on. creatures() and near() know it one tick later", spawnCreature},
 		"drop":        {"(thing, x, y)", "lies on the ground until somebody takes it", dropThing},
 		crateWord:     {takesPlace, "a crate with loot", putCrate},
@@ -555,6 +555,10 @@ func ScriptReference() string {
 	}
 	to.WriteString("Functions that the game calls, if the law has them\n")
 	for _, name := range sorted(law.Hooks) {
+		if name == botHook {
+			line(name, orderDoc(), "")
+			continue
+		}
 		line(name, law.Hooks[name], "")
 	}
 	to.WriteString("\nFunctions that the code can call\n")

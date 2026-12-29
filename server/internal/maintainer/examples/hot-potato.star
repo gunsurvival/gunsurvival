@@ -31,6 +31,16 @@ def on_touch(p, other):
     if state.get("holder") == p and other.kind == "player" and seconds() > state["safe_until"]:
         pass_to(other)
 
+# Bots do not read the law. This is what somebody would do who has.
+def on_bot(p):
+    holder = state.get("holder")
+    if not holder:
+        return None
+    if p != holder:
+        return {"flee": holder} if p.dist(holder) < 600 else None
+    others = [o for o in near(p, 2000) if o.kind == "player"]
+    return {"hunt": others[0], "near": 0} if others else None
+
 def on_tick():
     p = state.get("holder")
     if not p:

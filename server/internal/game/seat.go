@@ -25,6 +25,9 @@ type Seat struct {
 	Points int
 	// Bot is nobody. It saves no points, and is not worth many.
 	Bot bool
+	// guided is whoever a bot plays: laws tell it what to do, in order.
+	guided bool
+	order  *order
 
 	entity ecs.Entity // zero while they watch
 	// watching is who the camera follows while the player is dead or watches.
@@ -105,6 +108,7 @@ func (w *World) Join(id PlayerID) {
 func (w *World) Hire(id PlayerID, name string) {
 	w.Join(id)
 	w.seat(id).Bot = true
+	w.Guide(id)
 	w.Play(id, name)
 }
 

@@ -33,12 +33,15 @@ seriously and never explains a joke.
 ## Screens
 
 - **Menu.** One screen over the live match: logo, a random line, name, Play, keys. The bandit in the logo looks at the
-  cursor. Now and then the Play button tries to run away, once; Enter always works.
+  cursor.
 - **HUD.** The middle belongs to the fight. Who leads is top left, deaths top right, health bottom middle, guns bottom
   right, as in other shooters of this kind, so nobody has to learn it. Moods (hidden, painted, crowned) are above the
   health because they change what is safe to do.
 - **Ping.** Bars and milliseconds in the heading of the board, not a panel: it is fine most of the time. Gold from
   80 ms; red from 150, where the server stops making up for it.
+- **Chat.** Bottom left, outlined text without a panel, so that talk is not taken for news; the same line is in a
+  bubble over the head of whoever said it, if they are in sight. Lines fade after 8 seconds and come back while one
+  writes. The box opens with Enter, and a click into the world closes it but keeps the text.
 - **Laws.** In force by their number, like articles of a tournament: number and up to three words under the board, the
   rest after a click. No icons there. The dialog is one box and a button that has to be held down, because a wish costs
   a hundred points; ideas are plain lines below that only fill the box.

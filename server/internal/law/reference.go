@@ -24,6 +24,7 @@ var Hooks = map[string]string{
 	"on_power":          "(player) pressed F or the right mouse button",
 	"on_creature_hit":   "(creature, attacker, damage, gun) as on_hit",
 	"on_creature_death": "(creature, killer)",
+	"on_bot":            "(player) what a bot should do. Package game knows the rest",
 }
 
 // Reference describes the settings of a law to whoever writes one, with the values of the

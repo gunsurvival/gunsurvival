@@ -9,6 +9,7 @@ import {
 import type { Entities } from "../game/entities";
 import type { PullRequest, Rulebook } from "../game/laws";
 import {
+  type Chat,
   ClientMessageSchema,
   type Mischief,
   type Obituary,
@@ -27,6 +28,7 @@ export type Handlers = {
   onRulebook(book: Rulebook): void;
   onWords(words: { [number: number]: string }): void;
   onTalk(talk: Talk): void;
+  onChat(chat: Chat): void;
   onPullRequest(request: PullRequest): void;
   onStatus(status: Status): void;
 };
@@ -55,6 +57,7 @@ export function join(
         if (payload.case === "rulebook") handlers?.onRulebook(payload.value);
         if (payload.case === "words") handlers?.onWords(payload.value.words);
         if (payload.case === "talk") handlers?.onTalk(payload.value);
+        if (payload.case === "chat") handlers?.onChat(payload.value);
         if (payload.case === "status") handlers?.onStatus(payload.value);
         if (payload.case === "pullRequest") handlers?.onPullRequest(payload.value);
       },
@@ -83,6 +86,11 @@ export function play(connection: Connection, name: string) {
 /** Asks for a new law, in one's own words. */
 export function propose(connection: Connection, text: string) {
   send(connection, { case: "propose", value: { text } });
+}
+
+/** Says something to everybody. */
+export function say(connection: Connection, text: string) {
+  send(connection, { case: "say", value: { text } });
 }
 
 function send(connection: Connection, payload: MessageInitShape<typeof ClientMessageSchema>["payload"]) {

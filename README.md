@@ -14,6 +14,7 @@ crates have legs, and the programming languages have gone feral:
 - Three kills in one life get you the crown. The daemons know where you are.
 - Do not like the rules? Press L, spend a hundred points and make a wish, in any language: "my gun shoots chickens",
   "one of us is a zombie". An overworked maintainer reviews it, and it counts for everybody.
+- Bots fill up an empty forest. They read the chat, and hold grudges.
 - About once a minute something happens to everybody. Do not deploy on a Friday.
 
 | Key | |
@@ -23,6 +24,7 @@ crates have legs, and the programming languages have gone feral:
 | E | Take what lies here instead of what you have |
 | F or right click | Use the runtime |
 | T | Regret |
+| Enter | Talk to everybody |
 | L | Make a wish, for 100 points: 5 for a player, 1 for a creature |
 
 ## Run it
@@ -49,6 +51,7 @@ MODEL_BASE_URL=https://gateway.example/v1
 MODEL_API_KEY=...
 MODEL=claude-sonnet-5-6        # optional, for wishes that say what they want: 15 seconds
 CAREFUL_MODEL=claude-opus-5-6  # optional, for those that leave much open: minutes
+CHAT_MODEL=claude-sonnet-5-6   # optional, for what bots write in the chat; else MODEL
 IMAGE_MODEL=gpt-image-2.5      # optional, for pictures that nobody can find
 ```
 
@@ -57,6 +60,10 @@ make agent                          # starts den, the agent's runtime and sandbo
 make dev                            # reads .env too
 make ask WISH="everybody is a duck" # what the agent makes of a wish, without playing
 ```
+
+The bots use the same gateway to chat, also without den: they get a call when a player writes something, at most every
+four seconds, and now and then about a death. What players write goes to that model. Without it they only know a few words.
+What they remember of players is in `server/bots.json`; delete it, and they have forgotten everybody.
 
 ### On a server
 
@@ -81,6 +88,7 @@ POINTS=0                              # optional, what everybody begins with
 | `server/internal/game` | Everything that lives in the forest, without networking or clocks |
 | `server/internal/match` | Plays those rules in a netcode room |
 | `server/internal/law` | What players can change about the rules |
+| `server/internal/{bots,banter}` | Who plays when nobody is there, and what they write |
 | `server/internal/{pull,maintainer,trial,pictures}` | How a wish becomes a law |
 | `agent/` | The runtime of the agent that writes them |
 | `deploy/` | The game in a container |

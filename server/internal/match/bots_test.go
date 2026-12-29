@@ -9,7 +9,7 @@ import (
 
 func TestBotsFillUpTheMatchAndMakeRoom(t *testing.T) {
 	t.Parallel()
-	m := newMatch(&host{}, game.NewWorld(5), Config{Bots: 4})
+	m := newMatch(&host{}, game.NewWorld(5), &Config{Bots: 4})
 	run := func(seconds int) (playing, bots int) {
 		for range seconds * rules.TickRate {
 			m.Step()

@@ -3,7 +3,7 @@
 
 # Where the agent is, see README.md. Without it nobody can make laws.
 -include .env
-export DEN_URL MODEL_BASE_URL MODEL_API_KEY MODEL CAREFUL_MODEL IMAGE_MODEL PICTURE_ORIGIN
+export DEN_URL MODEL_BASE_URL MODEL_API_KEY MODEL CAREFUL_MODEL CHAT_MODEL IMAGE_MODEL PICTURE_ORIGIN
 
 # Installs dependencies and turns on the pre-push hook.
 setup:
@@ -28,7 +28,7 @@ dev:
 	$(MAKE) -j2 dev-server dev-client
 
 dev-server:
-	cd server && go run ./cmd/gunsurvival -bots $(BOTS) -points $(POINTS)
+	cd server && go run ./cmd/gunsurvival -bots $(BOTS) -points $(POINTS) -memory bots.json
 
 dev-client:
 	cd client && bun run dev

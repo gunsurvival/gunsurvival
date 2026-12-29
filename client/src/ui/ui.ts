@@ -4,6 +4,7 @@ import type { Obituary, People } from "../game/people";
 import type { Rules } from "../game/rules";
 import { Banner } from "./banner";
 import { Board } from "./board";
+import { Chat } from "./chat";
 import { Death } from "./death";
 import { Decree } from "./decree";
 import { el, setHidden } from "./dom";
@@ -29,6 +30,7 @@ export type UiOptions = {
   sound: Sound;
   onPlay(name: string): void;
   onPropose(text: string): void;
+  onSay(text: string): void;
 };
 
 /** Everything in front of the world: the menu, the HUD and the death screen. */
@@ -39,6 +41,7 @@ export class Ui {
   private readonly menu: Menu;
   private readonly board: Board;
   private readonly feed = new Feed();
+  private readonly chat: Chat;
   private readonly life = new Life();
   private readonly laws: Laws;
   private readonly desk: LawDesk;
@@ -61,6 +64,7 @@ export class Ui {
     this.prompt = new Prompt(laws);
     this.desk = new LawDesk(options);
     this.people = people;
+    this.chat = new Chat(options.onSay);
     this.menu = new Menu(
       (name) => {
         document.body.classList.add("crosshair");
@@ -89,6 +93,7 @@ export class Ui {
       this.hud,
       this.death.root,
       this.banner.root,
+      this.chat.root,
       this.desk.dialog,
       this.decree.root,
       this.menu.root,
@@ -115,6 +120,7 @@ export class Ui {
     const { self } = frame;
     this.board.ping.show(roundTrip, performance.now());
     setHidden(this.hud, !self || self.health === 0);
+    this.chat.show(self);
     if (!self) return;
     this.death.show(self);
     this.desk.show(self);
@@ -184,6 +190,11 @@ export class Ui {
   /** What some law wants everybody to know. */
   notice(text: string) {
     this.banner.show({ title: text, text: "" });
+  }
+
+  /** Somebody said something. */
+  hear(player: number, text: string) {
+    this.chat.hear(this.people.nameOf(player), text);
   }
 
   announce(obituary: Obituary) {

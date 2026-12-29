@@ -370,6 +370,68 @@ canvas {
   }
 }
 
+/* Straight on the world, so that it does not look like news. Above the runtime. */
+.chat {
+  position: absolute;
+  bottom: 122px;
+  left: 16px;
+  width: min(340px, 44vw);
+
+  & ol {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 132px;
+    margin: 0;
+    padding: 0 4px;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  & li {
+    flex: none;
+    font-size: 16px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 5px var(--ink);
+    transition: opacity 0.4s;
+  }
+
+  & b {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  &:not(.open) .old {
+    opacity: 0;
+  }
+
+  &.open ol {
+    overflow-y: auto;
+    pointer-events: auto;
+    scrollbar-width: none;
+  }
+
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    margin-top: 7px;
+    padding: 2px 12px 0;
+    border: var(--line);
+    border-radius: var(--round);
+    background: var(--cream);
+    color: var(--ink);
+    -webkit-user-select: text;
+    user-select: text;
+
+    &::placeholder {
+      color: #7d756a;
+    }
+  }
+}
+
 .feed {
   position: absolute;
   top: 16px;
@@ -1121,6 +1183,18 @@ canvas {
 
   .new-law {
     bottom: 108px;
+  }
+
+  .chat {
+    bottom: 104px;
+
+    & ol {
+      max-height: 80px;
+    }
+
+    & li {
+      font-size: 14px;
+    }
   }
 
   .board {

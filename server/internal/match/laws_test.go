@@ -22,7 +22,7 @@ def on_start():
 func TestTheWorldStopsBeforeANewLaw(t *testing.T) {
 	t.Parallel()
 	h := &host{}
-	m := newMatch(h, game.NewWorld(5), Config{})
+	m := newMatch(h, game.NewWorld(5), &Config{})
 	r := &pull.Request{ID: 7, Author: "Bean", Text: "slow"}
 	ends := 0
 	done := func(name string, err error) {

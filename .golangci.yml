@@ -145,6 +145,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
+            - github.com/gunsurvival/gunsurvival/server/internal/bots$
             - github.com/gunsurvival/gunsurvival/server/internal/game$
             - github.com/gunsurvival/gunsurvival/server/internal/law$
             - github.com/gunsurvival/gunsurvival/server/internal/rules$
@@ -157,6 +158,13 @@ linters:
             - $gostd
             - github.com/gunsurvival/gunsurvival/server/internal/game$
             - github.com/gunsurvival/gunsurvival/server/internal/rules$
+        banter-only-knows-words:
+          list-mode: strict
+          files:
+            - "**/internal/banter/*.go"
+            - "!$test"
+          allow:
+            - $gostd
         pull-knows-neither-the-game-nor-the-agent:
           list-mode: strict
           files:
@@ -199,6 +207,7 @@ linters:
             - google.golang.org/protobuf
             - github.com/gunsurvival/gunsurvival/netcode$
             - github.com/gunsurvival/gunsurvival/server/gen
+            - github.com/gunsurvival/gunsurvival/server/internal/banter$
             - github.com/gunsurvival/gunsurvival/server/internal/bots$
             - github.com/gunsurvival/gunsurvival/server/internal/game
             - github.com/gunsurvival/gunsurvival/server/internal/law$
@@ -220,6 +229,7 @@ linters:
             - $gostd
             - github.com/gunsurvival/gunsurvival/netcode/ws
             - github.com/gunsurvival/gunsurvival/netcode/wt
+            - github.com/gunsurvival/gunsurvival/server/internal/banter$
             - github.com/gunsurvival/gunsurvival/server/internal/maintainer$
             - github.com/gunsurvival/gunsurvival/server/internal/match
             - github.com/gunsurvival/gunsurvival/server/internal/pictures$
@@ -276,6 +286,7 @@ linters:
             - "!**/internal/pictures/*.go"
             - "!**/internal/maintainer/*.go"
             - "!**/internal/bots/*.go"
+            - "!**/internal/banter/*.go"
             - "!**/internal/match/*.go"
             - "!**/internal/match/**/*.go"
             - "!**/netcode/*.go"

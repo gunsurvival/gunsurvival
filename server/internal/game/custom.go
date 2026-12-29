@@ -254,7 +254,7 @@ func (w *World) mindful(self ecs.Entity) {
 		} else if distance > w.body.Get(self).Radius+w.body.Get(prey.entity).Radius {
 			w.walk(self, *w.place.Get(prey.entity), 1)
 		}
-	case "flee":
+	case fleeWord:
 		if prey == nil {
 			w.wander(self)
 		} else {

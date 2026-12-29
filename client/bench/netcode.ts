@@ -83,6 +83,7 @@ async function join<C extends Controls>(url: URL, profile: NetworkProfile, kind:
         onWords() {},
         onStatus() {},
         onTalk() {},
+        onChat() {},
         onPullRequest() {},
       };
     },

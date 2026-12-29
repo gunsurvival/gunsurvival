@@ -4,9 +4,6 @@ import { pick, splashes } from "./words";
 
 const NAME_KEY = "name";
 export const MAX_NAME = 16; // maxNameLength in server/internal/match/name.go
-// Now and then the button does not want to be pressed. Once, and never with the keyboard.
-const COWARDLY_BUTTONS = 0.2;
-const COWARDICE_MS = 1100;
 
 const keys: [keys: string[], what: string][] = [
   [["W", "A", "S", "D"], "run"],
@@ -16,6 +13,7 @@ const keys: [keys: string[], what: string][] = [
   [["E"], "take"],
   [["F"], "runtime"],
   [["T"], "regret"],
+  [["Enter"], "talk"],
 ];
 
 const lawKey: (typeof keys)[number] = [["L"], "make a wish"];
@@ -34,7 +32,6 @@ export class Menu {
 
   constructor(onPlay: (name: string) => void, sound: Sound, hasLaws: boolean) {
     const play = el("button.button", { type: "submit" }, el("span", {}, "Play"));
-    if (Math.random() < COWARDLY_BUTTONS) play.addEventListener("pointerenter", (e) => flee(play, e), { once: true });
     const form = el("form.enter", {}, this.name, play);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -109,17 +106,6 @@ export class Menu {
     const angle = Math.atan2(clientY - top - height / 2, clientX - left - width / 2);
     this.bandit.style.rotate = `${angle}rad`;
   };
-}
-
-function flee(button: HTMLElement, { pointerType }: PointerEvent) {
-  if (pointerType !== "mouse") return;
-  const label = button.querySelector("span");
-  button.style.translate = `${Math.random() < 0.5 ? 90 : 170}px ${Math.random() < 0.5 ? 96 : -96}px`;
-  if (label) label.textContent = "Nope";
-  setTimeout(() => {
-    button.style.translate = "";
-    if (label) label.textContent = "Fine";
-  }, COWARDICE_MS);
 }
 
 const soundLabel = ({ on }: Sound) => (on ? "Sound: on" : "Sound: off");

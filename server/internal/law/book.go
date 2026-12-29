@@ -41,6 +41,8 @@ type World struct {
 	Dark       bool
 	Hiding     bool // bushes hide people
 	Looting    bool // the dead leave their things behind
+	// What bots are like, 0..1: how well they aim and react, and how brave they are.
+	BotSkill, BotNerve float64
 	// Gun is what everybody has when they come to life, "" for empty hands.
 	Gun string
 	// Start is what everybody gets on top of that, and Loot what crates hold, with

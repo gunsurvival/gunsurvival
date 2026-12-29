@@ -6,13 +6,26 @@ services:
     build: .
     # WebTransport is UDP, and den is only at 127.0.0.1.
     network_mode: host
-    command: ["-addr", ":${PORT:-8787}", "-bots", "${BOTS:-6}", "-points", "${POINTS:-0}"]
+    command:
+      [
+        "-addr",
+        ":${PORT:-8787}",
+        "-bots",
+        "${BOTS:-6}",
+        "-points",
+        "${POINTS:-0}",
+        "-memory",
+        "/home/nonroot/bots.json",
+      ]
+    # What bots remember of players. It is the only place that can be written to.
+    volumes: ["bots:/home/nonroot"]
     environment:
       DEN_URL: ${DEN_URL:-}
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL: ${MODEL:-}
       CAREFUL_MODEL: ${CAREFUL_MODEL:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
       IMAGE_MODEL: ${IMAGE_MODEL:-}
     # A law may eat memory faster than its step limit notices. Then only the match is lost.
     mem_limit: 1g
@@ -20,3 +33,6 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+
+volumes:
+  bots:
