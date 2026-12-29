@@ -124,6 +124,8 @@ func (w *World) give(player ecs.Entity, name string) {
 		w.refresh(player)
 	case SudoItem:
 		w.becomeRoot(player)
+	case CookieItem:
+		w.eatCookie(player)
 	case takenItem:
 	default:
 	}
@@ -134,10 +136,11 @@ const (
 	ammoWord   = "ammo"
 	pythonWord = "python"
 	crateWord  = "crate"
+	cookieWord = "cookie"
 )
 
 var (
-	itemNames    = [...]string{AmmoItem: ammoWord, MedkitItem: "medkit", BoxItem: "box", SudoItem: "sudo", takenItem: ""}
+	itemNames    = [...]string{AmmoItem: ammoWord, MedkitItem: "medkit", BoxItem: "box", SudoItem: "sudo", CookieItem: cookieWord, takenItem: ""}
 	runtimeNames = [...]string{NoRuntime: "", Golang: "go", Java: "java", Node: "node", Python: pythonWord, Rust: "rust", PHP: "php"}
 )
 
@@ -168,7 +171,7 @@ func (w *World) nameOfItem(item Item) string {
 		return w.gunName(item.Held.Gun)
 	case RuntimeItem:
 		return runtimeNames[item.Runtime]
-	case AmmoItem, MedkitItem, BoxItem, SudoItem, takenItem:
+	case AmmoItem, MedkitItem, BoxItem, SudoItem, CookieItem, takenItem:
 		return itemNames[item.Kind]
 	default:
 		return ""
@@ -338,7 +341,7 @@ func (w *World) volley(from ecs.Entity, at rules.Place, angle float64, by Blame)
 		if !w.allowed(nil, &w.spent.bullets, maxBullets, "bullets") {
 			return
 		}
-		w.shoot(from, at, onWire(angle+stats.Turn+stats.Scatter*(2*w.rng.Float64()-1)), by.Gun, by, 0)
+		w.shoot(from, at, onWire(angle+stats.Turn+stats.Scatter*(2*w.rng.Float64()-1)), by.Gun, by)
 	}
 }
 

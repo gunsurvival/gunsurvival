@@ -35,6 +35,8 @@ export type Rulebook = {
   screen?: Screen | undefined;
   flat: boolean;
   bare: boolean;
+  /** Guns that a law keeps from shooting now and then, so only the server knows. */
+  heldBack: number[];
 };
 
 export const PullRequestState = { Open: 1, Reviewing: 2, Merged: 3, Closed: 4, Reverted: 5, Enacting: 6 } as const;
@@ -65,6 +67,7 @@ export class Laws {
   /** Goes up whenever something may look different. */
   version = 0;
   private looks: Rulebook["looks"] = {};
+  private heldBack: number[] = [];
   private guns = new Map<number, GunLook>();
   private creatures = new Map<number, CreatureLook>();
   private readonly words = new Map<number, string>();
@@ -81,6 +84,7 @@ export class Laws {
     this.screen = book.screen ?? PLAIN;
     this.flat = book.flat;
     this.bare = book.bare;
+    this.heldBack = book.heldBack;
     this.looks = book.looks;
     this.guns = new Map(book.guns.map((gun) => [gun.kind, gun]));
     this.creatures = new Map(book.creatures.map((creature) => [creature.kind, creature]));
@@ -98,6 +102,10 @@ export class Laws {
 
   look(thing: string): string {
     return this.looks[thing] ?? "";
+  }
+
+  isHeldBack(gun: number): boolean {
+    return this.heldBack.includes(gun);
   }
 
   gun(kind: number): GunLook | undefined {

@@ -81,7 +81,8 @@ export class Match {
         now,
         () => controls.read(this.self?.state(now).slot ?? 0),
         (seq, player) => {
-          if (this.fired.length > 0) this.bullets.fire(seq, player, this.fired, heldGun(player));
+          if (this.fired.length > 0 && !this.laws.isHeldBack(heldGun(player)))
+            this.bullets.fire(seq, player, this.fired, heldGun(player));
         },
       ) ?? [];
     // Aim follows the mouse at once, not once per tick.

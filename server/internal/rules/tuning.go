@@ -70,7 +70,7 @@ func (c *codec) tuning(t *Tuning) {
 		for _, number := range [...]*float64{&g.Scatter, &g.BulletSpeed, &g.Pace, &g.Blast, &g.Curve, &g.Turn, &g.Recoil, &g.Knock, &g.Size} {
 			c.number(number)
 		}
-		for _, flag := range [...]*bool{&g.Paints, &g.Endless, &g.Ghost, &g.Edges} {
+		for _, flag := range [...]*bool{&g.Paints, &g.Endless, &g.Ghost, &g.Edges, &g.Returns} {
 			c.flag(flag)
 		}
 	}

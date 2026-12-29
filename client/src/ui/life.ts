@@ -10,6 +10,7 @@ type Mood = { style: string; text: string; when(self: Self): boolean };
 const moods: Mood[] = [
   { style: "crowned", text: "You are root. Everybody knows where", when: (s) => s.root > 0 },
   { style: "crowned", text: "You have a wish. Everybody knows where", when: (s) => s.wanted === 1 },
+  { style: "crowned", text: "You accepted cookies. Everybody tracks you", when: (s) => s.tracked === 1 },
   { style: "painted", text: "Stop the world. Garbage is being collected", when: (s) => s.frozen === 1 },
   { style: "boxed", text: "There is a bug on your screen. Shoot it", when: (s) => s.bugged === 1 },
   { style: "safe", text: "Nothing can hurt you. Yet", when: (s) => s.protected === 1 },

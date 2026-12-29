@@ -68,6 +68,7 @@ var gunKnobs = []knob[gun]{
 	{"bounces", 0, 20, "off rocks", func(g *gun) float64 { return float64(g.Bounces) }, func(g *gun, v float64) { g.Bounces = whole(v) }},
 	{"edges", 0, 1, "1 bounces off the edge of the map too", func(g *gun) float64 { return flag(g.Edges) }, func(g *gun, v float64) { g.Edges = v != 0 }},
 	{"ghost", 0, 1, "1 flies through rocks", func(g *gun) float64 { return flag(g.Ghost) }, func(g *gun, v float64) { g.Ghost = v != 0 }},
+	{"returns", 0, 1, "1 is a boomerang: the bullet flies out, about 0.4 * speed * life far, turns, and is back where it was shot when its life is over. Give it a life of 1.2 or more. It cannot hurt who threw it", func(g *gun) float64 { return flag(g.Returns) }, func(g *gun, v float64) { g.Returns = v != 0 }},
 	{"curve", -720, 720, "degrees per second that bullets turn", func(g *gun) float64 { return degrees(g.Curve * second) }, func(g *gun, v float64) { g.Curve = radians(v) / second }},
 	{"turn", -180, 180, "degrees between aim and shot: 180 shoots backwards", func(g *gun) float64 { return degrees(g.Turn) }, func(g *gun, v float64) { g.Turn = radians(v) }},
 	{"size", 0, 80, "radius of a bullet on top of a point", func(g *gun) float64 { return g.Size }, func(g *gun, v float64) { g.Size = v }},
@@ -101,7 +102,7 @@ var screenKnobs = []knob[Screen]{
 // lookNames are the things that can look like something else.
 var lookNames = map[string]string{
 	"player": "everybody else", "self": "one's own character", "rock": "", "bush": "", "crate": "", "grave": "",
-	"medkit": "", "ammo": "", "box": "", "ground": "a color such as #d8c27a",
+	"medkit": "", "ammo": "", "box": "", "cookie": "", "ground": "a color such as #d8c27a",
 }
 
 func find[T any](knobs []knob[T], name string) *knob[T] {

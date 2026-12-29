@@ -105,6 +105,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("cooldown", maxCooldown),
 				netcode.Flag("bugged"),
 				netcode.Count("root", maxCooldown),
+				netcode.Flag("tracked"),
 				netcode.Count("points", 1023),
 				look, label, tint,
 			)},
@@ -130,6 +131,7 @@ func realtime(size float64) netcode.Realtime {
 				netcode.Count("owner", maxID),
 				netcode.Count("born", bornWraps-1),
 				netcode.Count("ended", rules.MaxLife),
+				netcode.Flag("fired"),
 			)},
 			crateKind: {Name: "crate", Fields: still()},
 			graveKind: {Name: "grave", Fields: still(
@@ -192,7 +194,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 			float64(second.Gun), float64(second.Loaded), float64(second.Spare), float64(me.Hands.Pace), float64(me.Hands.Size), bit(me.Frozen),
 			me.PushX, me.PushY, me.SlideX, me.SlideY,
 			float64(me.Health), float64(me.MaxHealth), bit(me.Painted), bit(me.Crowned), bit(me.Wanted), bit(me.Hidden), float64(me.Respawn),
-			float64(me.Runtime), float64(me.Cooldown), bit(me.Bugged), float64(me.Root), float64(me.Points), look, label, tint)
+			float64(me.Runtime), float64(me.Cooldown), bit(me.Bugged), float64(me.Root), bit(me.Tracked), float64(me.Points), look, label, tint)
 	}
 	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y, bit(v.Dark))
 	for i := range v.Players {
@@ -204,7 +206,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 	}
 	for _, b := range v.Bullets {
 		s.Add(bulletKind, b.ID&maxID, b.From.X, b.From.Y, b.Angle, float64(b.By.Gun),
-			float64(b.By.Player), float64(b.Born%bornWraps), float64(b.Ended))
+			float64(b.By.Player), float64(b.Born%bornWraps), float64(b.Ended), bit(b.Fired))
 	}
 	for _, c := range v.Crates {
 		s.Add(crateKind, c.ID&maxID, c.X, c.Y)

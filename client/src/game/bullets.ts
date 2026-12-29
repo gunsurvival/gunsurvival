@@ -77,22 +77,23 @@ export class Bullets {
     const present = new Set<number>();
     const shooters = new Set<string>();
     for (const bullet of seen) {
-      if (bullet.owner === this.selfId) continue;
+      const own = bullet.owner === this.selfId;
+      if (own && bullet.fired) continue;
       present.add(bullet.id);
       const age = modulo(Math.floor(seenTick) - bullet.born, BORN_WRAPS) + (seenTick % 1);
       let flight = this.others.get(bullet.id);
       if (!flight) {
         const { x, y, angle, gun } = bullet;
-        flight = { path: this.rules.flight(x, y, angle, gun), age: 0, over: false, lead, gun, own: false };
+        flight = { path: this.rules.flight(x, y, angle, gun), age: 0, over: false, lead, gun, own };
         this.others.set(bullet.id, flight);
         // All pellets of a shot make one flash and one bang.
         const shot = `${bullet.owner} ${bullet.born} ${x} ${y}`;
-        if (!shooters.has(shot)) this.flash(bullet, angle, gun, false);
+        if (!shooters.has(shot)) this.flash(bullet, angle, gun, own);
         shooters.add(shot);
       }
       if (flight.over) continue;
       if (bullet.ended > 0) flight.path.length = Math.min(flight.path.length, bullet.ended + 1);
-      this.fly(flight, age + flight.lead * Math.min(1, age / CATCH_UP_TICKS), me, []);
+      this.fly(flight, age + flight.lead * Math.min(1, age / CATCH_UP_TICKS), own ? [] : me, own ? me : []);
     }
     for (const id of this.others.keys()) if (!present.has(id)) this.others.delete(id);
 

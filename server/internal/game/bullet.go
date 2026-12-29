@@ -20,6 +20,8 @@ type Bullet struct {
 	Angle float64
 	By    Blame
 	Born  uint32 // tick
+	// Fired tells that a player shot it with their own gun, so their client drew it at once.
+	Fired bool
 	// Ended is how many ticks it flew, 0 while it still does.
 	Ended uint32
 
@@ -31,10 +33,15 @@ type Bullet struct {
 	behind uint32
 }
 
-func (w *World) shoot(shooter ecs.Entity, from rules.Place, angle float64, gun rules.GunKind, by Blame, behind int) {
+// shoot is for whoever is not a player with a gun in their hands.
+func (w *World) shoot(shooter ecs.Entity, from rules.Place, angle float64, gun rules.GunKind, by Blame) {
+	w.newBullet(shooter, from, angle, gun, by, 0, false)
+}
+
+func (w *World) newBullet(shooter ecs.Entity, from rules.Place, angle float64, gun rules.GunKind, by Blame, behind int, fired bool) {
 	w.later(func() {
 		w.bullet.NewEntity(&Bullet{
-			ID: w.newThing().ID, From: from, Angle: angle, By: by, Born: w.tick,
+			ID: w.newThing().ID, From: from, Angle: angle, By: by, Born: w.tick, Fired: fired,
 			flying: rules.NewBullet(from, angle, w.gun(gun)), shooter: shooter,
 			behind: uint32(max(0, min(behind, maxBehind))),
 		})

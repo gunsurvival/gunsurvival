@@ -43,6 +43,8 @@ type GunStats struct {
 	Size   float64 // radius of a bullet
 	Ghost  bool    // flies through rocks
 	Edges  bool    // bounces off the edge of the map
+	// Returns lets a bullet fly out and come back to where it was shot.
+	Returns bool
 }
 
 const (
@@ -81,6 +83,7 @@ type Bullet struct {
 	left         int
 	curve        float64
 	ghost, edges bool
+	returning    int // the ticks of the whole way, 0 for one that does not return
 	bounces      int
 	Bounced      bool
 }
@@ -89,9 +92,14 @@ type Bullet struct {
 func NewBullet(from Place, angle float64, stats *GunStats) Bullet {
 	sin, cos := math.Sincos(angle)
 	step := stats.BulletSpeed / TickRate
+	returning := 0
+	if stats.Returns {
+		returning = stats.Life
+	}
 	return Bullet{
-		Place: Place{from.X + cos*PlayerRadius, from.Y + sin*PlayerRadius},
-		stepX: cos * step, stepY: sin * step, left: stats.Life, bounces: stats.Bounces,
+		returning: returning,
+		Place:     Place{from.X + cos*PlayerRadius, from.Y + sin*PlayerRadius},
+		stepX:     cos * step, stepY: sin * step, left: stats.Life, bounces: stats.Bounces,
 		curve: stats.Curve, ghost: stats.Ghost, edges: stats.Edges,
 	}
 }
@@ -103,21 +111,23 @@ func (b *Bullet) Step(m *Map) bool {
 	}
 	b.left--
 	b.stepX, b.stepY = turned(b.stepX, b.stepY, b.curve)
+	pace := b.pace()
+	stepX, stepY := b.stepX*pace, b.stepY*pace
 	rock, t := Circle{}, float64(never)
 	if !b.ghost {
-		rock, t = m.firstRock(b.Place, b.stepX, b.stepY)
+		rock, t = m.firstRock(b.Place, stepX, stepY)
 	}
 	if t > 1 {
-		b.X += b.stepX
-		b.Y += b.stepY
+		b.X += stepX
+		b.Y += stepY
 		if b.X < 0 || b.Y < 0 || b.X > m.Size || b.Y > m.Size {
 			b.meetEdge(m)
 		}
 		return b.left > 0
 	}
 	// It stops at the rock for the rest of this tick.
-	b.X += b.stepX * t
-	b.Y += b.stepY * t
+	b.X += stepX * t
+	b.Y += stepY * t
 	if b.bounces == 0 {
 		b.left = 0
 		return false
@@ -129,6 +139,18 @@ func (b *Bullet) Step(m *Map) bool {
 	b.stepX -= 2 * into * normalX
 	b.stepY -= 2 * into * normalY
 	return b.left > 0
+}
+
+// pace is 1 on the way out and -1 on the way back, with a smooth turn between them. Over the
+// whole way it adds up to 0.
+func (b *Bullet) pace() float64 {
+	if b.returning == 0 {
+		return 1
+	}
+	const sharp = 1.6
+	flown := (float64(b.returning-b.left) - 0.5) / float64(b.returning)
+	_, cos := math.Sincos(math.Pi * flown) // TinyGo has no math.Cos
+	return max(-1, min(sharp*cos, 1))
 }
 
 func (b *Bullet) meetEdge(m *Map) {

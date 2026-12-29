@@ -119,6 +119,22 @@ func TestStopTheWorldStopsEverybodyButRust(t *testing.T) {
 	}
 }
 
+func TestCookiesHealAndTellEverybody(t *testing.T) {
+	t.Parallel()
+	w := newDuel(DarkSight)
+	w.health.Get(w.seat(target).entity).Now = 5
+	w.dropItem(w.at(target), Item{Kind: CookieItem})
+	w.flush()
+	run(w, 2)
+	if h := w.health.Get(w.seat(target).entity); h.Now != h.Max || len(w.See(shooter).Beacons) != 1 || len(w.See(target).Beacons) != 0 {
+		t.Fatalf("health %d, beacons %v", h.Now, w.See(shooter).Beacons)
+	}
+	run(w, trackTicks)
+	if len(w.See(shooter).Beacons) != 0 {
+		t.Error("the cookie never expires")
+	}
+}
+
 func TestInTheDarkNobodyIsSentFromFarAway(t *testing.T) {
 	t.Parallel()
 	w := newDuel(DarkSight + 50)

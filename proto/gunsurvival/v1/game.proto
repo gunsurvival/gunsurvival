@@ -124,6 +124,8 @@ message Rulebook {
   // The map without its rocks or bushes.
   bool flat = 7;
   bool bare = 8;
+  // Guns that a law keeps from shooting now and then. Clients wait for the server with them.
+  repeated uint32 held_back = 9;
 }
 
 message Law {

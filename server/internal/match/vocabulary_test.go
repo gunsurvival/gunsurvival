@@ -29,7 +29,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 		},
 		"ItemKind": {
 			"Ammo": int(game.AmmoItem), "Medkit": int(game.MedkitItem), "Gun": int(game.GunItem), "Box": int(game.BoxItem),
-			"Runtime": int(game.RuntimeItem), "Sudo": int(game.SudoItem),
+			"Runtime": int(game.RuntimeItem), "Sudo": int(game.SudoItem), "Cookie": int(game.CookieItem),
 		},
 		"Runtime": {
 			"None": int(game.NoRuntime), "Go": int(game.Golang), "Java": int(game.Java), "Node": int(game.Node),
@@ -52,7 +52,7 @@ func TestVocabularyMatchesFixture(t *testing.T) {
 		"Mischief": {
 			"NpmInstall": int(game.NpmInstall), "StandUp": int(game.StandUp), "OnCall": int(game.OnCall),
 			"FridayDeploy": int(game.FridayDeploy), "Docker": int(game.Docker), "MergeConflict": int(game.MergeConflict),
-			"KubectlApply": int(game.KubectlApply), "DarkMode": int(game.DarkMode), "StopTheWorld": int(game.StopTheWorld),
+			"KubectlApply": int(game.KubectlApply), "DarkMode": int(game.DarkMode), "StopTheWorld": int(game.StopTheWorld), "CookieConsent": int(game.CookieConsent),
 			"DropTable": int(game.DropTable), "Sudo": int(game.Sudo), "Wish": int(game.Wish),
 		},
 		"Cause": {

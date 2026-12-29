@@ -287,7 +287,7 @@ func (w *World) clownThinks(self ecs.Entity) {
 	if b.wait == 0 {
 		b.wait = paintEvery
 		for range 3 {
-			w.shoot(self, at, b.Aim+(w.rng.Float64()-0.5)*0.5, rules.PaintGun, Blame{Cause: ByClown, Gun: rules.PaintGun}, 0)
+			w.shoot(self, at, b.Aim+(w.rng.Float64()-0.5)*0.5, rules.PaintGun, Blame{Cause: ByClown, Gun: rules.PaintGun})
 		}
 	}
 }
@@ -297,7 +297,7 @@ func (w *World) clownDied(self ecs.Entity, by Blame) {
 	at := *w.place.Get(self)
 	for i := range 14 {
 		angle := 2 * math.Pi * float64(i) / 14
-		w.shoot(self, at, angle, rules.PaintGun, Blame{Cause: ByClown, Gun: rules.PaintGun}, 0)
+		w.shoot(self, at, angle, rules.PaintGun, Blame{Cause: ByClown, Gun: rules.PaintGun})
 	}
 	w.dropLoot(at, []Item{w.gunItem(rules.PaintGun), {Kind: MedkitItem}, {Kind: AmmoItem}})
 	w.beastGone(self, by)

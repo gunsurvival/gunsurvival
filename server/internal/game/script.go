@@ -454,7 +454,7 @@ func announce(w *World, r *Ruling, name string, args starlark.Tuple, kwargs []st
 
 var mischiefNames = [...]string{
 	NoMischief: "", NpmInstall: "npm_install", StandUp: "clowns", OnCall: "daemons", FridayDeploy: "rockets", Docker: "docker",
-	MergeConflict: "swap_places", KubectlApply: "kubectl", DarkMode: "dark", StopTheWorld: "freeze",
+	MergeConflict: "swap_places", KubectlApply: "kubectl", DarkMode: "dark", StopTheWorld: "freeze", CookieConsent: "cookies",
 }
 
 func startMischief(w *World, r *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {

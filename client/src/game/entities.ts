@@ -17,6 +17,7 @@ export type Self = Predicted &
     crowned: number;
     /** They can pay for a wish, and everybody knows. */
     wanted: number;
+    tracked: number;
     hidden: number;
     /** Ticks until coming back, while dead. */
     respawn: number;
@@ -61,6 +62,8 @@ export type BulletRecord = Point & {
   born: number;
   /** After how many ticks it ended, 0 while it flies. */
   ended: number;
+  /** Whether the owner's client drew it already when they pressed the button. */
+  fired: number;
 };
 
 export type Crate = Point & { id: number };
@@ -107,7 +110,7 @@ export const Gun = {
   PaintGun: 8,
 } as const;
 
-export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4, Sudo: 5 } as const;
+export const ItemKind = { Ammo: 0, Medkit: 1, Gun: 2, Box: 3, Runtime: 4, Sudo: 5, Cookie: 6 } as const;
 
 /** Programming languages, as things to have. */
 export const Runtime = { None: 0, Go: 1, Java: 2, Node: 3, Python: 4, Rust: 5, PHP: 6 } as const;
@@ -139,8 +142,8 @@ export const beastRadius: Record<number, number> = {
 /** What happens to everybody at once. */
 export const Mischief = {
   ...{ NpmInstall: 1, StandUp: 2, OnCall: 3, FridayDeploy: 4, Docker: 5, MergeConflict: 6 },
-  ...{ KubectlApply: 7, DarkMode: 8, StopTheWorld: 9 },
-  ...{ DropTable: 11, Sudo: 12, Wish: 13 },
+  ...{ KubectlApply: 7, DarkMode: 8, StopTheWorld: 9, CookieConsent: 10 },
+  ...{ DropTable: 12, Sudo: 13, Wish: 14 },
 } as const;
 
 export const What = {

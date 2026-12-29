@@ -46,6 +46,8 @@ type legislation struct {
 	calling    uint32 // the law whose code runs
 	spent      usage
 
+	// heldBack are the guns that a law kept from shooting, so clients cannot know when they do.
+	heldBack     [rules.MaxGuns]bool
 	rulesChanged bool
 	foldDue      bool
 	lastFold     uint32
@@ -149,6 +151,9 @@ func BaseBook() *law.Book {
 func (w *World) Book() *law.Book { return w.book }
 
 func (w *World) Rulings() []*Ruling { return w.rulings }
+
+// HeldBack tells whether only the server knows if a gun shoots.
+func (w *World) HeldBack(gun rules.GunKind) bool { return w.heldBack[gun] }
 
 // TakeRulesChanged tells whether the book is another one since the last call.
 func (w *World) TakeRulesChanged() bool {
@@ -262,6 +267,7 @@ func (w *World) fold() {
 	}
 	w.book = law.Fold(w.base, laws, &w.names)
 	w.rulesChanged, w.foldDue, w.lastFold = true, false, w.tick
+	w.heldBack = [rules.MaxGuns]bool{}
 	w.Map.Tune(&w.book.Tuning)
 
 	for _, s := range w.seats {

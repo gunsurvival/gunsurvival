@@ -123,6 +123,7 @@ export class ItemView implements EntityView<Item> {
       this.picture.addChild(sized(new Sprite(textures.guns[which]), 78));
     else if (kind === ItemKind.Runtime && textures.runtimes[which])
       this.picture.addChild(chip(), sized(new Sprite(textures.runtimes[which]), 46));
+    else if (kind === ItemKind.Cookie) this.picture.addChild(cookie());
     else if (kind === ItemKind.Sudo) this.picture.addChild(terminal());
     else this.picture.addChild(ammo());
     this.root.addChild(glow, this.picture);
@@ -142,6 +143,7 @@ function lookOf(laws: Laws, kind: number, which: number): string {
     [ItemKind.Medkit]: "medkit",
     [ItemKind.Ammo]: "ammo",
     [ItemKind.Box]: "box",
+    [ItemKind.Cookie]: "cookie",
   };
   return laws.look(names[kind] ?? "");
 }
@@ -190,6 +192,23 @@ function medkit(): Graphics {
     .rect(-5, -12, 10, 24)
     .rect(-12, -5, 24, 10)
     .fill(0xe5484d);
+}
+
+/** Somebody tried it already. */
+function cookie(): Graphics {
+  return new Graphics()
+    .moveTo(10, -21)
+    .arc(0, 0, 24, -1.1, -0.15, true)
+    .quadraticCurveTo(12, -2, 13, -9)
+    .quadraticCurveTo(4, -11, 10, -21)
+    .fill(0xd99a4e)
+    .stroke({ width: 4, color: OUTLINE, join: "round" })
+    .circle(-9, -9, 4.5)
+    .circle(-11, 7, 4)
+    .circle(2, 13, 4.5)
+    .circle(1, 1, 3.5)
+    .circle(14, 9, 3)
+    .fill(0x5b3216);
 }
 
 function ammo(): Container {

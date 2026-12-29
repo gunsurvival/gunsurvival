@@ -149,6 +149,11 @@ func (m *match) rulebook() *pb.Rulebook {
 			book.Guns = append(book.Guns, &pb.GunLook{Kind: uint32(kind), Name: look.Called(), Held: look.Held, Bullet: look.Bullet})
 		}
 	}
+	for kind := range rules.GunKind(rules.MaxGuns) {
+		if m.world.HeldBack(kind) {
+			book.HeldBack = append(book.HeldBack, uint32(kind))
+		}
+	}
 	for kind := range b.Creatures {
 		if c := &b.Creatures[kind]; c.Changed {
 			book.Creatures = append(book.Creatures, &pb.CreatureLook{

@@ -923,8 +923,10 @@ type Rulebook struct {
 	Looks  map[string]string `protobuf:"bytes,5,rep,name=looks,proto3" json:"looks,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Screen *Screen           `protobuf:"bytes,6,opt,name=screen,proto3" json:"screen,omitempty"`
 	// The map without its rocks or bushes.
-	Flat          bool `protobuf:"varint,7,opt,name=flat,proto3" json:"flat,omitempty"`
-	Bare          bool `protobuf:"varint,8,opt,name=bare,proto3" json:"bare,omitempty"`
+	Flat bool `protobuf:"varint,7,opt,name=flat,proto3" json:"flat,omitempty"`
+	Bare bool `protobuf:"varint,8,opt,name=bare,proto3" json:"bare,omitempty"`
+	// Guns that a law keeps from shooting now and then. Clients wait for the server with them.
+	HeldBack      []uint32 `protobuf:"varint,9,rep,packed,name=held_back,json=heldBack,proto3" json:"held_back,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1013,6 +1015,13 @@ func (x *Rulebook) GetBare() bool {
 		return x.Bare
 	}
 	return false
+}
+
+func (x *Rulebook) GetHeldBack() []uint32 {
+	if x != nil {
+		return x.HeldBack
+	}
+	return nil
 }
 
 type Law struct {
@@ -1675,7 +1684,7 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x06points\x18\a \x01(\rR\x06points\"6\n" +
 	"\bMischief\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x16\n" +
-	"\x06player\x18\x02 \x01(\rR\x06player\"\xe2\x03\n" +
+	"\x06player\x18\x02 \x01(\rR\x06player\"\xff\x03\n" +
 	"\bRulebook\x12'\n" +
 	"\x04laws\x18\x01 \x03(\v2\x13.gunsurvival.v1.LawR\x04laws\x12<\n" +
 	"\x06tuning\x18\x02 \x03(\v2$.gunsurvival.v1.Rulebook.TuningEntryR\x06tuning\x12+\n" +
@@ -1684,7 +1693,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x05looks\x18\x05 \x03(\v2#.gunsurvival.v1.Rulebook.LooksEntryR\x05looks\x12.\n" +
 	"\x06screen\x18\x06 \x01(\v2\x16.gunsurvival.v1.ScreenR\x06screen\x12\x12\n" +
 	"\x04flat\x18\a \x01(\bR\x04flat\x12\x12\n" +
-	"\x04bare\x18\b \x01(\bR\x04bare\x1a9\n" +
+	"\x04bare\x18\b \x01(\bR\x04bare\x12\x1b\n" +
+	"\theld_back\x18\t \x03(\rR\bheldBack\x1a9\n" +
 	"\vTuningEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01\x1a8\n" +

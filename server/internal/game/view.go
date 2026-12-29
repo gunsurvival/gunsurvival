@@ -57,6 +57,7 @@ type Self struct {
 	Cooldown int
 	Bugged   bool
 	Root     int // ticks left
+	Tracked  bool
 	Points   int
 }
 
@@ -123,7 +124,7 @@ type SeenZone struct {
 	Zone
 }
 
-// Beacon is something that everybody can find: who is root, who has a wish, and what laws
+// Beacon is something that everybody can find: who is root, who ate a cookie, who has a wish, and what laws
 // want to be found.
 type Beacon struct {
 	Thing
@@ -154,7 +155,10 @@ func (w *World) See(id PlayerID) *View {
 	}
 	for _, s := range w.seats {
 		w.seePlayer(v, viewer, s, inSight)
-		if s != viewer && w.alive(s) && (s.ID == w.wanted || w.player.Get(s.entity).root > 0) {
+		if s == viewer || !w.alive(s) {
+			continue
+		}
+		if p := w.player.Get(s.entity); s.ID == w.wanted || p.root > 0 || p.tracked > 0 {
 			v.Beacons = append(v.Beacons, Beacon{Thing: *w.thing.Get(s.entity), Place: *w.place.Get(s.entity), Player: s.ID})
 		}
 	}
@@ -242,7 +246,7 @@ func (w *World) self(s *Seat) *Self {
 	self := &Self{
 		ID: s.ID, Place: *w.place.Get(s.entity), Hands: *w.hands.Get(s.entity),
 		Health: w.health.Get(s.entity).Now, MaxHealth: w.health.Get(s.entity).Max, Painted: p.painted > 0, Crowned: s.ID == w.leader, Wanted: s.ID == w.wanted,
-		Runtime: p.runtime, Cooldown: p.cooldown, Bugged: p.bugged > 0, Root: p.root,
+		Runtime: p.runtime, Cooldown: p.cooldown, Bugged: p.bugged > 0, Root: p.root, Tracked: p.tracked > 0,
 		Points: s.Points, Custom: *w.custom.Get(s.entity),
 	}
 	if w.alive(s) {

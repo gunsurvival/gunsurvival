@@ -84,7 +84,7 @@ func (w *World) podThinks(self ecs.Entity) {
 	b.Aim = math.Atan2(target.Y-at.Y, target.X-at.X)
 	if b.wait == 0 {
 		b.wait = podShoots
-		w.shoot(self, at, b.Aim+(w.rng.Float64()-0.5)*0.3, rules.Uzi, Blame{Cause: ByPod, Gun: rules.Uzi}, 0)
+		w.shoot(self, at, b.Aim+(w.rng.Float64()-0.5)*0.3, rules.Uzi, Blame{Cause: ByPod, Gun: rules.Uzi})
 	}
 }
 

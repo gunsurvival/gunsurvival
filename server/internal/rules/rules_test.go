@@ -56,6 +56,19 @@ type flight struct {
 	Path  [][3]float64 `json:"path"` // x, y, bounced
 }
 
+func TestReturningBulletsEndWhereTheyBegan(t *testing.T) {
+	t.Parallel()
+	m := &Map{Size: 5000}
+	b := NewBullet(Place{2000, 2000}, 0.3, &GunStats{BulletSpeed: 900, Life: 80, Returns: true})
+	start, farthest := b.Place, 0.0
+	for b.Step(m) {
+		farthest = max(farthest, start.Distance(b.Place))
+	}
+	if d := start.Distance(b.Place); d > 1e-6 || farthest < 400 || farthest > 600 {
+		t.Errorf("ended %v away, after %v", d, farthest)
+	}
+}
+
 // The client's rules.test.ts replays the same file with its WebAssembly copy of this
 // package. After a change here run make rules and then make fixtures.
 func TestRulesMatchFixture(t *testing.T) {
@@ -74,7 +87,7 @@ func TestRulesMatchFixture(t *testing.T) {
 	odd.PlayerSpeed, odd.Slip, odd.WindX, odd.WindY, odd.Steer = 420, 0.93, 30, -12, 2
 	gun := &odd.Guns[Revolver]
 	gun.Curve, gun.Turn, gun.Recoil, gun.Bounces, gun.Edges, gun.Life = 0.03, math.Pi, 900, 4, true, MaxLife
-	odd.Guns[AWP].Ghost = true
+	odd.Guns[AWP].Ghost, odd.Guns[AK47].Returns = true, true
 	odd.Guns[FirstNewGun] = *gun
 	for _, tuning := range []Tuning{normal, odd} {
 		got.Sessions = append(got.Sessions, play(m, &tuning, Place{got.Start[0], got.Start[1]}))

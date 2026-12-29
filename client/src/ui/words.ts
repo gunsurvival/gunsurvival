@@ -160,6 +160,7 @@ const alarms: Record<number, Alarm> = {
   [Mischief.KubectlApply]: { title: "kubectl apply", text: "3 replicas. Killing one is not enough" },
   [Mischief.DarkMode]: { title: "Dark mode", text: "Everybody asked for it" },
   [Mischief.StopTheWorld]: { title: "Garbage collection", text: "The world stops. Rust does not notice" },
+  [Mischief.CookieConsent]: { title: "This forest uses cookies", text: "Eat one to accept. We value your privacy" },
   [Mischief.Sudo]: { title: "sudo", text: "{who} is root now. This incident was reported" },
   [Mischief.Wish]: { title: "A wish is near", text: "{who} can pay for one. Stop them before they sign" },
   [Mischief.DropTable]: { title: "DROP TABLE guns", text: "Somebody did not sanitize their inputs" },

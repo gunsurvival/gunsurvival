@@ -18,7 +18,9 @@ const (
 	GunItem
 	BoxItem // an empty crate, to wear
 	RuntimeItem
-	SudoItem  // see root.go
+	SudoItem // see root.go
+	// CookieItem heals completely, and then everybody knows where one is.
+	CookieItem
 	takenItem // about to go: nobody else gets it in this tick
 )
 
@@ -108,6 +110,9 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 		if taken = w.uses(player); taken {
 			w.becomeRoot(player)
 		}
+	case CookieItem:
+		w.eatCookie(player)
+		taken = true
 	case takenItem:
 		return
 	default:
@@ -119,6 +124,12 @@ func (w *World) itemTouched(self, player ecs.Entity) {
 		w.remove(self)
 		w.hook("on_pickup", w.thingOf(player), starlark.String(w.nameOfItem(item)))
 	}
+}
+
+func (w *World) eatCookie(player ecs.Entity) {
+	health := w.health.Get(player)
+	health.Now = health.Max
+	w.player.Get(player).tracked = trackTicks
 }
 
 // uses tells once per key press.

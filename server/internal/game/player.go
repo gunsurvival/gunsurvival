@@ -55,6 +55,7 @@ type Player struct {
 	cooldown int // until its power works again
 	bugged   int // a bug sets it as long as it is there
 	root     int // ticks left of it
+	tracked  int // by a cookie, ticks left
 
 	// What laws did to them, in ticks.
 	safe, invisible, frozen int
@@ -131,9 +132,12 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 		gun := hands.Held().Gun
 		if w.hook("on_shoot", w.thingOf(s.entity), starlark.String(w.gunName(gun))) == starlark.False {
 			fired = 0
+			if !w.heldBack[gun] {
+				w.heldBack[gun], w.rulesChanged = true, true
+			}
 		}
 		for i := range fired {
-			w.shoot(s.entity, *at, hands.PelletAngle(i, &w.book.Tuning), gun, Blame{Player: id, Gun: gun}, behind)
+			w.newBullet(s.entity, *at, hands.PelletAngle(i, &w.book.Tuning), gun, Blame{Player: id, Gun: gun}, behind, !w.heldBack[gun])
 		}
 		w.flush()
 	}
@@ -151,6 +155,7 @@ func (w *World) stepPlayers() {
 		p.cooldown = max(0, p.cooldown-1)
 		p.bugged = max(0, p.bugged-1)
 		p.root = max(0, p.root-1)
+		p.tracked = max(0, p.tracked-1)
 		p.safe = max(0, p.safe-1)
 		p.invisible = max(0, p.invisible-1)
 		if p.frozen > 0 {
@@ -214,7 +219,7 @@ func (w *World) hidden(s *Seat) bool {
 		return false
 	}
 	still := p.still >= stillTicks || p.runtime == Python
-	return still && p.root == 0 && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
+	return still && p.root == 0 && p.tracked == 0 && p.noise == 0 && p.painted == 0 && w.Map.InBush(*w.place.Get(s.entity))
 }
 
 // disguised players look like a crate to everyone, until they move.
@@ -223,7 +228,7 @@ func (w *World) disguised(s *Seat) bool {
 		return false
 	}
 	p := w.player.Get(s.entity)
-	return p.still >= stillTicks && p.root == 0
+	return p.still >= stillTicks && p.root == 0 && p.tracked == 0
 }
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

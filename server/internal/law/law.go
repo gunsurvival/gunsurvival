@@ -459,7 +459,7 @@ func (r *reader) things(l *Law) {
 }
 
 // OtherThings are what can lie on the ground besides guns.
-var OtherThings = []string{"ammo", "medkit", "box", "sudo", "go", "java", "node", "python", "rust", "php"}
+var OtherThings = []string{"ammo", "medkit", "box", "sudo", "cookie", "go", "java", "node", "python", "rust", "php"}
 
 // IsThing tells whether something of that name can lie on the ground.
 func (b *Book) IsThing(name string) bool {

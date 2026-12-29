@@ -43,15 +43,17 @@
  "ItemKind": {
   "Ammo": 0,
   "Box": 3,
+  "Cookie": 6,
   "Gun": 2,
   "Medkit": 1,
   "Runtime": 4,
   "Sudo": 5
  },
  "Mischief": {
+  "CookieConsent": 10,
   "DarkMode": 8,
   "Docker": 5,
-  "DropTable": 11,
+  "DropTable": 12,
   "FridayDeploy": 4,
   "KubectlApply": 7,
   "MergeConflict": 6,
@@ -59,8 +61,8 @@
   "OnCall": 3,
   "StandUp": 2,
   "StopTheWorld": 9,
-  "Sudo": 12,
-  "Wish": 13
+  "Sudo": 13,
+  "Wish": 14
  },
  "Runtime": {
   "Go": 1,

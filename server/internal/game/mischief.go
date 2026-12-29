@@ -23,6 +23,7 @@ const (
 	KubectlApply           // three pods, and killing one is not enough
 	DarkMode               // nobody sees far
 	StopTheWorld           // the garbage collector needs everybody to stand still
+	CookieConsent          // free cookies, and nothing is free
 	mischiefs
 
 	// DropTable never comes by itself: somebody has to be called that.
@@ -56,6 +57,9 @@ const (
 	// DarkSight is how far one sees then. Clients draw it.
 	DarkSight = 380
 	stopTicks = 5 * rules.TickRate / 2
+
+	cookies    = 14
+	trackTicks = 12 * rules.TickRate // after a cookie
 )
 
 // schedule says what comes when. Only one thing at a time.
@@ -148,6 +152,12 @@ func (w *World) start(m Mischief) {
 	case StopTheWorld:
 		w.schedule.stopped = stopTicks
 		w.freeze()
+	case CookieConsent:
+		for range cookies {
+			if s := w.someoneAlive(); s != nil {
+				w.dropItem(w.around(*w.place.Get(s.entity), 200, 800, ItemRadius), Item{Kind: CookieItem})
+			}
+		}
 	case NoMischief, mischiefs, Sudo, Wish:
 	default:
 	}

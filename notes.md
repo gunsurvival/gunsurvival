@@ -71,6 +71,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **Stack Overflow:** cái bảng, đứng yên đọc 3 giây thì được súng, hoặc bị "closed as duplicate".
 - **sudo:** 7 giây không ai làm gì được mình, và cả map thấy mình ở đâu.
 - **Dark mode** và **garbage collection** (cả map đứng hình 2,5 giây, trừ ai cài Rust) là hai sự cố mới.
+- **"This forest uses cookies"** (sự cố): bánh quy rơi khắp nơi. Ăn thì đầy máu, đổi lại 12 giây ai cũng có mũi tên chỉ tới mình và không trốn bụi được. Luật cũng dùng được bánh quy.
 - **Nút Chơi** thỉnh thoảng bỏ chạy, một lần.
 - **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người được 5 điểm và cướp một phần năm số điểm họ đang có, giết quái 1 điểm, vào game bắt đầu từ 0. Ai đủ điểm ước thì cả map được báo và có mũi tên chỉ tới, cho tới khi họ ước xong hoặc bị cướp bớt. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
   - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
@@ -82,6 +83,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Luật thấy được bụi, đá, thùng và đồ rơi thật trên map, đẩy được chúng, và dựng được mũi tên chỉ đường ở mép màn hình (cờ, khung thành, trùm). Maintainer có `print` để tự kiểm tra luật khi thử.
   - Mỗi luật có một dòng tình trạng riêng cho từng người ngay dưới tên luật (tỉ số, số khối đang mang, còn bao nhiêu giây), để khỏi treo chữ trên đầu nhân vật.
   - Luật hết hạn thì có bia mộ trong rừng, khắc tên luật và "git blame: <người ước>". Bên dưới có ba món đồ.
+  - Đạn boomerang (`returns`) bay ra rồi quay về đúng chỗ ném. Đạn do luật bắn thay cho mình thì chính mình cũng thấy. Luật không được làm đau ai bằng thứ họ không thấy trước, nhất là bằng đạn của chính họ.
   - Tối đa 3 luật cùng lúc, mỗi luật 20 phút. Không có nút gỡ. Ước để sửa luật của chính mình thì thay luật cũ, không chồng thêm.
   - Giao diện ghi số luật thay cho emoji. Emoji hay dùng trong thế giới được vẽ riêng (59 hình), emoji khác được viền mực.
   - Để thử cho nhanh: chạy server với `-points 300`.
