@@ -21,7 +21,7 @@ type svgInput struct {
 }
 
 type drawInput struct {
-	Prompt string `json:"prompt" jsonschema:"what to draw. Say that it is seen from above and points to the right if it is a gun, and that the background is transparent"`
+	Prompt string `json:"prompt" jsonschema:"what to draw. Say that it is seen from above and lies flat with its front to the left if it is a gun, and that the background is transparent"`
 }
 
 type findInput struct {

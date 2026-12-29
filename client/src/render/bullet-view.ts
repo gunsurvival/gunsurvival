@@ -46,7 +46,9 @@ export class BulletView implements EntityView<Bullet> {
     this.shadow.y = SHADOW_DROP;
     if (look !== "") {
       this.picture = new LookSprite();
-      this.picture.dress(look, Math.max(34, radius * 2.3));
+      const side = Math.max(34, radius * 2.3);
+      this.picture.dress(look, side);
+      this.tail.x = -side / 3; // out of its back, not across it
       this.flying.addChild(this.tail, this.picture);
     } else {
       // A larger bullet is the same one, larger.

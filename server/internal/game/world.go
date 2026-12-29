@@ -74,6 +74,7 @@ func (w *World) Step() {
 	}
 	for _, system := range []func(){
 		w.think,
+		w.spread,
 		w.runLaws,
 		w.followZones,
 		w.stepPlayers,
@@ -104,6 +105,9 @@ func (w *World) Halt(ticks int) {
 	w.flush()
 	w.freeze()
 }
+
+// Halted is how many ticks the world still stands.
+func (w *World) Halted() int { return w.halted }
 
 func (w *World) stayHalted() {
 	w.halted--

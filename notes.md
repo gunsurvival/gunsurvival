@@ -76,7 +76,7 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 - **Luật do người chơi viết** (lấy ý từ Culling Game): 100 điểm đổi một điều ước, bấm L. Giết người được 5 điểm và cướp một phần năm số điểm họ đang có, giết quái 1 điểm, vào game bắt đầu từ 0. Ai đủ điểm ước thì cả map được báo và có mũi tên chỉ tới, cho tới khi họ ước xong hoặc bị cướp bớt. Một trận chỉ khoảng 2 đến 3 luật nên mỗi luật phải ra trò.
   - Gợi ý chỉ điền vào ô chữ, không gửi luôn. Phải giữ nút "Hold to sign" hơn một giây mới ký được.
   - Agent "Maintainer" đóng vai quản trò: nghĩ ý chính, tự vẽ hình (SVG, đúng nét mực của game), viết luật, cho bot chơi thử rồi chỉnh. Điều ước mơ hồ ("làm như Minecraft") thì nó tự chọn phần cốt lõi rồi làm cho kỹ.
-  - Luật ra thì cả thế giới đứng hình 12 giây: mất màu, mực khép lại, hiện số luật, tên, nội dung, ai ước, đóng dấu "In force". Luật cũ hiện phía trên, luật bị thay thì gạch đi.
+  - Luật ra thì cả thế giới đứng hình: mất màu, mực khép lại, chữ hiện từng từ theo nhịp đọc (luật dài thì đứng lâu hơn, khoảng 15 đến 30 giây), có số luật, tên, nội dung, ai ước, đóng dấu "In force". Luật cũ hiện phía trên, luật bị thay thì gạch đi.
   - Lời bình của Maintainer hiện ở góc phải sau khi màn mực mở ra. Ai đang ở menu thì không bị chặn, ai đang gõ dở điều ước thì chữ vẫn còn.
   - Hết 8 phút mà chưa xong thì lấy bản gần nhất đã qua thử, để 100 điểm không mất trắng.
   - Đã thử thật: Minecraft, Mario Kart (đua ba vòng, có vỏ rùa), Liên Minh (đường giữa, trụ, bốn tướng), battle royale (chảo, bo, người chết thành mây bão), dating sim, bất tử (trái tim nằm ngoài người, bắn vỡ là chết được).
@@ -89,6 +89,8 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
   - Để thử cho nhanh: chạy server với `-points 300`.
 
 - [x] **Bot của server khi vắng người** (`-bots 6`, mặc định tắt). Tên là các tiến trình chạy trên server (cron, nginx, zombie process, left-pad...) nên ai cũng hiểu là máy, không giả làm người. Không để dành điểm, giết chỉ được 1 điểm. Có người vào thì bot chết xong sẽ rời đi.
+
+- [x] **Bot biết đánh cận chiến:** cầm vuốt, kiếm thì áp sát thay vì giữ khoảng cách, không đứng mãi trên món đồ không nhặt được, thỉnh thoảng chạy tới chỗ có mũi tên chỉ. Quái không còn đứng chồng lên nhau.
 
 - [x] **Trận có giới hạn người** (`-players 40`, tính cả người đang xem). Đầy thì hiện "503 Forest Unavailable" và tự vào khi có chỗ. Người vừa rớt mạng vẫn về được chỗ cũ.
 

@@ -127,7 +127,7 @@ What keeps it playable, whatever a wish says:
 - The agent runs in den's sandbox without a network. `pictures` fetches for it, never from a private address, and
   every picture is decoded and written again before anybody gets it.
 
-When a law comes into force, `World.Halt` stops the whole world for twelve seconds, and `ui/decree.ts` closes ink
+When a law comes into force, `World.Halt` stops the whole world for as long as it takes to read it, and `ui/decree.ts` closes ink
 over the screen. A second later the law is enacted, so nobody sees the world change, and it is written on the ink.
 
 With each law the agent also writes down what others could ask for next. The client mixes these with its own

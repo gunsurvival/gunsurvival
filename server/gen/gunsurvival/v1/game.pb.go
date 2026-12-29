@@ -1543,7 +1543,9 @@ type PullRequest struct {
 	// The law, once it is merged.
 	Law string `protobuf:"bytes,7,opt,name=law,proto3" json:"law,omitempty"`
 	// What others could wish for next, from the maintainer.
-	Ideas         []string `protobuf:"bytes,8,rep,name=ideas,proto3" json:"ideas,omitempty"`
+	Ideas []string `protobuf:"bytes,8,rep,name=ideas,proto3" json:"ideas,omitempty"`
+	// How long the world stands still from now on, for everybody to read it. In seconds.
+	Halted        float64 `protobuf:"fixed64,9,opt,name=halted,proto3" json:"halted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1632,6 +1634,13 @@ func (x *PullRequest) GetIdeas() []string {
 		return x.Ideas
 	}
 	return nil
+}
+
+func (x *PullRequest) GetHalted() float64 {
+	if x != nil {
+		return x.Halted
+	}
+	return 0
 }
 
 var File_gunsurvival_v1_game_proto protoreflect.FileDescriptor
@@ -1742,7 +1751,7 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\aseconds\x18\x04 \x01(\x01R\aseconds\".\n" +
 	"\x06Status\x12\x10\n" +
 	"\x03law\x18\x01 \x01(\rR\x03law\x12\x12\n" +
-	"\x04text\x18\x02 \x01(\tR\x04text\"\xf3\x02\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\x8b\x03\n" +
 	"\vPullRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1b\n" +
 	"\tauthor_id\x18\x02 \x01(\rR\bauthorId\x12\x16\n" +
@@ -1751,7 +1760,8 @@ const file_gunsurvival_v1_game_proto_rawDesc = "" +
 	"\x05state\x18\x05 \x01(\x0e2!.gunsurvival.v1.PullRequest.StateR\x05state\x12\x18\n" +
 	"\acomment\x18\x06 \x01(\tR\acomment\x12\x10\n" +
 	"\x03law\x18\a \x01(\tR\x03law\x12\x14\n" +
-	"\x05ideas\x18\b \x03(\tR\x05ideas\"\x8f\x01\n" +
+	"\x05ideas\x18\b \x03(\tR\x05ideas\x12\x16\n" +
+	"\x06halted\x18\t \x01(\x01R\x06halted\"\x8f\x01\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +

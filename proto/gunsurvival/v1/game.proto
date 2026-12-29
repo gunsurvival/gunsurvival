@@ -206,6 +206,8 @@ message PullRequest {
   string law = 7;
   // What others could wish for next, from the maintainer.
   repeated string ideas = 8;
+  // How long the world stands still from now on, for everybody to read it. In seconds.
+  double halted = 9;
 
   enum State {
     STATE_UNSPECIFIED = 0;

@@ -1,4 +1,5 @@
 import { Gun, What } from "../game/entities";
+import type { Reading } from "../game/reading";
 import type { Layer } from "./synth";
 
 /** The crack, the body and the boom of a shot. */
@@ -188,22 +189,22 @@ export const halt: Layer[] = [
   { wave: "sine", from: 90, to: 26, ms: 1200, gain: 0.95, at: 760 },
 ];
 
-/** The law is written down, in time with .rules in ui/ui.css. */
-export function writing(clauses: number): Layer[] {
+/** The law is written down, in time with .rules in ui/ui.css and what is written on it. */
+export function writing({ text, clauses, signed, stamp }: Reading): Layer[] {
+  const ms = stamp * 1000;
   return [
     // Something large breathes behind it.
-    { wave: "sine", from: 55, to: 52, ms: 6600, gain: 0.12, attack: 2200, wobble: { hertz: 0.7, depth: 3 } },
-    { wave: "triangle", from: 82, to: 77, ms: 6600, gain: 0.05, attack: 3000, wobble: { hertz: 0.4, depth: 2 } },
+    { wave: "sine", from: 55, to: 52, ms: ms + 400, gain: 0.12, attack: 2200, wobble: { hertz: 0.7, depth: 3 } },
+    { wave: "triangle", from: 82, to: 77, ms: ms + 400, gain: 0.05, attack: 3000, wobble: { hertz: 0.4, depth: 2 } },
     // The number.
     { hiss: "lowpass", from: 2400, to: 90, ms: 380, gain: 0.55, at: 550 },
     { wave: "triangle", from: 150, to: 48, ms: 420, gain: 0.6, at: 550 },
-    ...chalk(800, 450),
-    ...chalk(1450, 850),
-    ...Array.from({ length: clauses }, (_, i) => chalk(2500 + i * 600, 450)).flat(),
-    ...chalk(5200, 500),
+    ...chalk(800, 850),
+    ...[text, ...clauses].flat().flatMap((word) => chalk(word.at * 1000, 70)),
+    ...chalk(signed * 1000, 500),
     // The stamp.
-    { hiss: "bandpass", from: 1500, to: 240, ms: 160, gain: 0.8, at: 6200 },
-    { wave: "sine", from: 170, to: 40, ms: 420, gain: 0.8, at: 6200 },
+    { hiss: "bandpass", from: 1500, to: 240, ms: 160, gain: 0.8, at: ms },
+    { wave: "sine", from: 170, to: 40, ms: 420, gain: 0.8, at: ms },
   ];
 }
 

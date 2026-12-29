@@ -6,6 +6,7 @@ import (
 
 	"github.com/gunsurvival/gunsurvival/server/internal/game"
 	"github.com/gunsurvival/gunsurvival/server/internal/pull"
+	"github.com/gunsurvival/gunsurvival/server/internal/rules"
 )
 
 const wish = `name = "Heavy air"
@@ -36,6 +37,9 @@ func TestTheWorldStopsBeforeANewLaw(t *testing.T) {
 	}
 	for range curtain + 1 {
 		m.Step()
+	}
+	if halted := m.world.Halted(); halted < 6*rules.TickRate || halted > 12*rules.TickRate {
+		t.Errorf("%d ticks to read it", halted)
 	}
 	laws := m.rulebook().GetLaws()
 	if ends != 1 || len(laws) != 1 || !slices.Equal(laws[0].GetClauses(), []string{"Rolling still works."}) {

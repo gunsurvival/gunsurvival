@@ -41,7 +41,7 @@ func (m *match) staff() {
 		m.hire()
 	}
 	for _, b := range c.bots {
-		m.world.Apply(b.id, b.head.Play(func() *game.View { return m.world.See(b.id) }, m.world.Map), 0)
+		m.world.Apply(b.id, b.head.Play(func() *game.View { return m.world.See(b.id) }, m.world.Map, &m.world.Book().Tuning), 0)
 	}
 }
 

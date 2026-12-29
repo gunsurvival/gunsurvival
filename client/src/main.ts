@@ -3,6 +3,7 @@ import { Audio } from "./audio/audio";
 import { Laws, PullRequestState } from "./game/laws";
 import { Match } from "./game/match";
 import { People } from "./game/people";
+import { readingOf } from "./game/reading";
 import { Rules } from "./game/rules";
 import rulesUrl from "./game/rules.wasm?url";
 import { trackControls, turned } from "./input/controls";
@@ -98,7 +99,7 @@ try {
           } else if (request.id === announced) {
             announced = 0; // if it comes again, it is only repaired
             const law = laws.list.find(({ name }) => name === request.law);
-            if (law) audio.write(law.clauses.length);
+            if (law) audio.write(readingOf(law, request.halted));
           }
         },
         onObituary(obituary) {

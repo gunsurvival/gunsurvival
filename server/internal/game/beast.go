@@ -101,6 +101,9 @@ const (
 	pageEvery  = 5 * rules.TickRate
 	honkEvery  = 4 * rules.TickRate
 	reach      = 14 // between two bodies, to bite
+
+	spreadShare = 0.8 // of their size that two creatures keep between them
+	spreadStep  = 1.5 // units per tick
 )
 
 // Beast is a creature that the server moves.
@@ -191,6 +194,42 @@ func (w *World) walk(self ecs.Entity, to rules.Place, pace float64) {
 		next = w.Map.PushOut(side, stats.radius)
 	}
 	*at = next
+}
+
+// spread pushes creatures apart that stand in each other, or a pack becomes one heap. Those that a law
+// put somewhere to stay there do stay.
+func (w *World) spread() {
+	type body struct {
+		at     *rules.Place
+		radius float64
+	}
+	var all []body
+	for q := w.beasts.Query(); q.Next(); {
+		_, at, b, _ := q.Get()
+		mind := b.mind
+		if mind == "" {
+			mind = w.book.Creatures[b.Kind].Mind
+		}
+		if mind != law.MindStill {
+			all = append(all, body{at, w.body.Get(q.Entity()).Radius})
+		}
+	}
+	for i, a := range all {
+		for j, b := range all[:i] {
+			dx, dy := a.at.X-b.at.X, a.at.Y-b.at.Y
+			gap, near := math.Hypot(dx, dy), spreadShare*(a.radius+b.radius)
+			if gap >= near {
+				continue
+			}
+			if gap < 1 {
+				dy, dx = math.Sincos(float64(i*7 + j))
+				gap = 1
+			}
+			push := min(spreadStep, (near-gap)/2) / gap
+			*a.at = w.Map.PushOut(rules.Place{X: a.at.X + dx*push, Y: a.at.Y + dy*push}, a.radius)
+			*b.at = w.Map.PushOut(rules.Place{X: b.at.X - dx*push, Y: b.at.Y - dy*push}, b.radius)
+		}
+	}
 }
 
 // wander strolls from place to place.

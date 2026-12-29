@@ -72,9 +72,9 @@ export function pictureOf(look: string): string {
 
 const ours = new Set(Object.values(familiar).join(""));
 
-/** Emoji of animals and weapons look to the left, everything else here to the right. */
+/** Emoji of animals and weapons look to the left, and so does what the maintainer draws. The game's own pictures look right. */
 export function looksLeft(look: string): boolean {
-  return !look.includes(":") && !ours.has(look);
+  return !look.startsWith("sprite:") && !ours.has(look);
 }
 
 const TEXT_SIZE = 112;

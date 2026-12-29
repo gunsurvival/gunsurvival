@@ -1190,13 +1190,12 @@ canvas {
     color: var(--gold);
     font: 400 clamp(32px, 5vw, 66px) / 1.1 var(--loud);
     text-wrap: balance;
-    animation: write 0.5s 0.8s steps(18) backwards;
+    animation: write 0.9s 0.8s steps(18) backwards;
   }
 
   & .text {
     font-size: clamp(20px, 2.1vw, 28px);
     line-height: 1.25;
-    animation: write 0.9s 1.45s steps(44) backwards;
   }
 
   & .clauses {
@@ -1209,30 +1208,23 @@ canvas {
     text-wrap: pretty;
 
     & li {
-      animation: write 0.55s calc(2.5s + var(--at, 0) * 0.6s) steps(30) backwards;
+      animation: appear 0.2s backwards;
 
       &::marker {
         color: var(--gold);
       }
-
-      &:nth-child(2) {
-        --at: 1;
-      }
-
-      &:nth-child(3) {
-        --at: 2;
-      }
-
-      &:nth-child(4) {
-        --at: 3;
-      }
     }
+  }
+
+  & .word {
+    display: inline-block;
+    animation: appear 0.25s ease-out backwards;
   }
 
   & .signed {
     margin-top: 26px;
     color: var(--muted);
-    animation: write 0.6s 5.2s steps(30) backwards;
+    animation: write 0.6s var(--signed) steps(30) backwards;
 
     & b {
       color: var(--cream);
@@ -1269,7 +1261,7 @@ canvas {
     font: 400 clamp(20px, 2.4vw, 32px) / 1.1 var(--loud);
     translate: -50% 0;
     rotate: -11deg;
-    animation: slam 0.22s 6s cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+    animation: slam 0.22s var(--stamp) cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
   }
 }
 
@@ -1295,7 +1287,7 @@ canvas {
   & .repealed {
     position: relative;
     opacity: 0.6;
-    animation: fade 0.4s 6.25s backwards;
+    animation: fade 0.4s calc(var(--stamp) + 0.25s) backwards;
 
     /* Crossed out right after the stamp has landed. */
     &::after {
@@ -1305,7 +1297,7 @@ canvas {
       height: 4px;
       background: var(--red);
       rotate: -1.5deg;
-      animation: write 0.25s 6.25s backwards;
+      animation: write 0.25s calc(var(--stamp) + 0.25s) backwards;
     }
   }
 }
@@ -1331,6 +1323,13 @@ canvas {
 
   to {
     clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 4px;
   }
 }
 

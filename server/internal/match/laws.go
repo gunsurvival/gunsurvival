@@ -13,12 +13,13 @@ import (
 )
 
 const (
-	// ceremony is how long the world stands still for everybody to read a new law. Clients have
-	// their part in client/src/ui/decree.ts.
-	ceremony = 12 * rules.TickRate
-	// curtain is after how much of it nobody sees the world any more.
-	curtain      = rules.TickRate
-	maxWish      = 300 // characters
+	// curtain is after how long nobody sees the world any more, once it stands.
+	curtain = rules.TickRate
+	// A law is read out as fast as one reads, a word at a time: client/src/game/reading.ts.
+	fanfare      = 5.6   // seconds, around the text
+	perLetter    = 0.055 // seconds
+	perLine      = 8     // letters
+	maxWish      = 300   // characters
 	fewestLetter = 3
 )
 
@@ -40,6 +41,7 @@ func (m *match) Situation() pull.Situation {
 // Enact stops the world first, so that everybody sees it as it was, and puts the law in
 // force when their screens are dark. A repaired law is no news.
 func (m *match) Enact(r *pull.Request, v pull.Verdict, done func(string, error)) {
+	news := r.Failure == nil
 	enact := func() {
 		ruling, err := m.world.Enact(v.Source, r.Author, game.PlayerID(r.AuthorID), v.Instead)
 		if err != nil {
@@ -47,25 +49,37 @@ func (m *match) Enact(r *pull.Request, v pull.Verdict, done func(string, error))
 			done("", err)
 			return
 		}
+		if news {
+			m.world.Halt(readingTime(ruling.Law))
+		}
 		m.requests[ruling.ID] = r
 		m.tellRules() // before the news about it, which name the law
 		done(ruling.Name, nil)
 	}
-	if r.Failure != nil {
+	if !news {
 		enact()
 		return
 	}
 	r.State = pull.Enacting
 	m.Tell(r)
-	m.world.Halt(ceremony)
+	m.world.Halt(2 * curtain) // until it is clear how much there is to read
 	m.enact, m.enactIn = enact, curtain
+}
+
+// readingTime is how long everybody needs for a law, in ticks.
+func readingTime(l *law.Law) int {
+	letters := 0
+	for _, line := range append([]string{l.Text}, l.Clauses...) {
+		letters += utf8.RuneCountInString(line) + perLine
+	}
+	return int((fanfare + perLetter*float64(letters)) * rules.TickRate)
 }
 
 func (m *match) Refund(r *pull.Request) { m.world.Pay(game.PlayerID(r.AuthorID), r.Cost) }
 
-func (m *match) Tell(r *pull.Request) { m.broadcast(pullMessage(r)) }
+func (m *match) Tell(r *pull.Request) { m.broadcast(m.pullMessage(r)) }
 
-func pullMessage(r *pull.Request) *pb.ServerMessage {
+func (m *match) pullMessage(r *pull.Request) *pb.ServerMessage {
 	states := [...]pb.PullRequest_State{
 		pull.Open: pb.PullRequest_STATE_OPEN, pull.Reviewing: pb.PullRequest_STATE_REVIEWING, pull.Merged: pb.PullRequest_STATE_MERGED,
 		pull.Closed: pb.PullRequest_STATE_CLOSED, pull.Reverted: pb.PullRequest_STATE_REVERTED,
@@ -73,6 +87,7 @@ func pullMessage(r *pull.Request) *pb.ServerMessage {
 	}
 	return &pb.ServerMessage{Payload: &pb.ServerMessage_PullRequest{PullRequest: &pb.PullRequest{
 		Id: r.ID, AuthorId: r.AuthorID, Author: r.Author, Text: r.Text, State: states[r.State], Comment: r.Comment, Law: r.Law, Ideas: r.Ideas,
+		Halted: float64(m.world.Halted()) / rules.TickRate,
 	}}}
 }
 

@@ -52,6 +52,8 @@ export type PullRequest = {
   law: string;
   /** What others could wish for next. */
   ideas: string[];
+  /** How long the world stands still from now on, in seconds. */
+  halted: number;
 };
 
 const PLAIN: Screen = { turn: 0, flip: false, zoom: 1, filter: "none", color: "", wobble: 0 };

@@ -167,7 +167,14 @@ export class Ui {
         { text: `: ${request.comment}`, name: false },
       ];
       const onEnd = () => this.feed.add(remark, false, REMARK_MS);
-      this.decree.write({ law, before: this.lawsBefore, after: this.laws.list, cost: this.lawCost, onEnd });
+      this.decree.write({
+        law,
+        before: this.lawsBefore,
+        after: this.laws.list,
+        cost: this.lawCost,
+        halted: request.halted,
+        onEnd,
+      });
     } else if (request.state === PullRequestState.Closed) this.decree.end();
     this.lawsBefore = this.laws.list;
   }

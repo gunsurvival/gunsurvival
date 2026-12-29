@@ -38,11 +38,18 @@ export class PlayerView implements EntityView<PlayerLook> {
   private readonly mascot = new Sprite({ anchor: { x: 0.5, y: 0.78 }, scale: 0.17 });
   private runtime = 0;
   private readonly shield = new Graphics().circle(0, 0, RADIUS + 9).stroke({ width: 4, color: 0xffffff, alpha: 0.75 });
-  // A tint alone turns a cop black. Around them it can be told apart from afar.
+  // A tint alone turns a cop black. Around them it can be told apart from afar. A picture of a law gets a
+  // ring only, because it is often of the same color.
   private readonly colors = new Graphics()
     .circle(0, 0, RADIUS + 9)
     .fill(0xffffff)
     .stroke({ width: 4, color: OUTLINE });
+  private readonly ring = new Graphics()
+    .circle(0, 0, RADIUS + 9)
+    .stroke({ width: 10, color: OUTLINE })
+    .circle(0, 0, RADIUS + 9)
+    .stroke({ width: 5, color: 0xffffff });
+  private readonly hand = drawHand();
   private readonly crown = drawCrown();
   private readonly box: Sprite;
   private readonly legs = new Legs();
@@ -63,12 +70,11 @@ export class PlayerView implements EntityView<PlayerLook> {
     private readonly textures: Textures,
     private readonly isSelf: boolean,
   ) {
-    const hand = drawHand();
-    this.gun.x = hand.x = RADIUS * 1.05;
+    this.gun.x = this.hand.x = RADIUS * 1.05;
     // A little to the side, where a shoulder would be.
     this.arm.y = 7;
     this.thing.x = RADIUS * 1.5;
-    this.arm.addChild(this.gun, this.thing, hand, this.frontHand);
+    this.arm.addChild(this.gun, this.thing, this.hand, this.frontHand);
     this.body.addChild(this.arm, this.face);
 
     this.box = new Sprite({ texture: textures.crate, anchor: 0.5 });
@@ -82,6 +88,7 @@ export class PlayerView implements EntityView<PlayerLook> {
     this.root.addChild(
       this.legs.root,
       this.colors,
+      this.ring,
       this.body,
       this.mascot,
       this.box,
@@ -133,8 +140,12 @@ export class PlayerView implements EntityView<PlayerLook> {
     this.health = health;
     this.flash = Math.max(0, this.flash - elapsed);
     const tint = colorOf(player.tintText);
-    this.colors.tint = tint;
-    this.colors.visible = player.tintText !== "" && boxed === 0;
+    this.colors.tint = this.ring.tint = tint;
+    const tinted = player.tintText !== "" && boxed === 0;
+    this.colors.visible = tinted && fromAbove;
+    this.ring.visible = tinted && !fromAbove;
+    // A hand on a claw is one hand too many.
+    this.hand.visible = fromAbove || !this.thing.visible;
     this.face.tint = this.flash > 0 ? 0xff6b6b : painted ? 0xff9de6 : paler(paler(tint));
 
     this.shieldAge += elapsed;

@@ -1,5 +1,6 @@
 import type { Self } from "../game/entities";
 import { type Frame, heldGun } from "../game/match";
+import type { Reading } from "../game/reading";
 import type { Point } from "../game/rules";
 import * as sounds from "./sounds";
 import { type Layer, Synth } from "./synth";
@@ -60,8 +61,8 @@ export class Audio {
   }
 
   /** And everybody reads it. */
-  write(clauses: number) {
-    this.at(sounds.writing(clauses), { x: 0, y: 0 }, { x: 0, y: 0 });
+  write(reading: Reading) {
+    this.at(sounds.writing(reading), { x: 0, y: 0 }, { x: 0, y: 0 });
   }
 
   /** For whoever did it. */
