@@ -64,7 +64,12 @@ export type BulletRecord = Point & {
 };
 
 export type Crate = Point & { id: number };
-export type Grave = Point & { id: number; owner: number; epitaph: number };
+export type Grave = Point & {
+  id: number;
+  owner: number;
+  epitaph: number /** What is written on it instead. */;
+  law: number;
+};
 export type Item = Point & { id: number; kind: number /** Which gun or runtime. */; which: number };
 export type Beast = Point & Custom & { id: number; kind: number; aim: number; health: number; size: number };
 /** A circle that some law put on the ground. The color and the label are words. */

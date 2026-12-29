@@ -30,6 +30,15 @@ func TestLawsRunOut(t *testing.T) {
 	if len(w.Rulings()) != 0 || w.Book().Tuning.PlayerSpeed != BaseBook().Tuning.PlayerSpeed {
 		t.Error("the law is still in force")
 	}
+	stones := 0
+	for q := w.graves.Query(); q.Next(); {
+		if w.grave.Get(q.Entity()).Law == "Snails\ngit blame: Bean" {
+			stones++
+		}
+	}
+	if stones != 1 {
+		t.Errorf("%d stones", stones)
+	}
 }
 
 func TestNewLawsReplaceTheOldest(t *testing.T) {

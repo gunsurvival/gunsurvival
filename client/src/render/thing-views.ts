@@ -30,7 +30,11 @@ export class GraveView implements EntityView<Grave> {
   readonly root = new Container();
   private readonly text: Text;
 
-  constructor({ grave }: Textures, laws: Laws, inscription: string) {
+  constructor(
+    { grave }: Textures,
+    private readonly laws: Laws,
+    inscription: string,
+  ) {
     const stone = new LookSprite();
     stone.dress(laws.look("grave"), 84, grave);
     this.text = new Text({
@@ -45,7 +49,9 @@ export class GraveView implements EntityView<Grave> {
     this.root.addChild(stone, this.text);
   }
 
-  update({ x, y }: Grave) {
+  update({ x, y, law }: Grave) {
+    const inscription = this.laws.word(law);
+    if (law !== 0 && this.text.text !== inscription) this.text.text = inscription;
     this.root.position.set(x, y);
   }
 

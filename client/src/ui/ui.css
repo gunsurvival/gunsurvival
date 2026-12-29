@@ -405,7 +405,7 @@ canvas {
 .health {
   position: relative;
   box-sizing: border-box;
-  width: min(340px, 44vw);
+  width: min(340px, max(170px, 100vw - 680px)); /* up to the guns */
   height: 34px;
   overflow: hidden;
   border: var(--line);

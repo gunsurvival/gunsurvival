@@ -22,11 +22,13 @@ rules:
 
 # With bots until enough people play: make dev BOTS=0
 BOTS ?= 6
+# Enough for a wish at once. Players of a real server begin with none: make dev POINTS=0
+POINTS ?= 100
 dev:
 	$(MAKE) -j2 dev-server dev-client
 
 dev-server:
-	cd server && go run ./cmd/gunsurvival -bots $(BOTS)
+	cd server && go run ./cmd/gunsurvival -bots $(BOTS) -points $(POINTS)
 
 dev-client:
 	cd client && bun run dev

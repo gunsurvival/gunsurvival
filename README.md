@@ -33,6 +33,7 @@ You need Go 1.27+, [Bun](https://bun.sh), Node.js and [golangci-lint](https://go
 make setup
 make dev         # http://localhost:5173, server on :8787
 make dev BOTS=0  # the same without bots, which leave when others play
+make dev POINTS=0  # earn a wish, instead of beginning with enough points for one
 ```
 
 `make run` builds everything and serves the game from http://localhost:8787.

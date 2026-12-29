@@ -182,7 +182,9 @@ func (w *World) Enact(source, author string, id PlayerID, instead uint32) (*Ruli
 	r.Law = l
 	w.repeal(instead)
 	for len(w.rulings) >= MaxLaws {
-		w.repeal(w.rulings[0].ID)
+		oldest := w.rulings[0]
+		w.repeal(oldest.ID)
+		w.buryLaw(oldest)
 	}
 	w.lastRuling++
 	r.ID = w.lastRuling
@@ -398,6 +400,7 @@ func (w *World) runLaws() {
 		}
 		if w.tick >= r.ends {
 			w.repeal(r.ID)
+			w.buryLaw(r)
 			continue
 		}
 		if len(r.errors) >= maxErrors {

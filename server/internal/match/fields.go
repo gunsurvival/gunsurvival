@@ -135,6 +135,7 @@ func realtime(size float64) netcode.Realtime {
 			graveKind: {Name: "grave", Fields: still(
 				netcode.Count("owner", maxID),
 				netcode.Count("epitaph", game.Epitaphs),
+				netcode.Count("law", maxWord), // instead of an owner
 			)},
 			itemKind: {Name: "item", Fields: still(
 				netcode.Count("kind", maxKind),
@@ -209,7 +210,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 		s.Add(crateKind, c.ID&maxID, c.X, c.Y)
 	}
 	for _, g := range v.Graves {
-		s.Add(graveKind, g.ID&maxID, g.X, g.Y, float64(g.Owner), float64(g.Epitaph))
+		s.Add(graveKind, g.ID&maxID, g.X, g.Y, float64(g.Owner), float64(g.Epitaph), float64(m.world.Word(g.Law)))
 	}
 	for _, i := range v.Items {
 		which := float64(i.Held.Gun)
