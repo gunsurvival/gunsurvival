@@ -69,7 +69,7 @@ func (w *World) push(e ecs.Entity, x, y float64) {
 		hands.Push(x, y)
 		return
 	}
-	if w.beast.Get(e) == nil && w.crate.Get(e) == nil && w.item.Get(e) == nil {
+	if w.standsStill(e) || w.beast.Get(e) == nil && w.crate.Get(e) == nil && w.item.Get(e) == nil {
 		return
 	}
 	// As far as a player would slide in the end.

@@ -47,6 +47,7 @@ export class Match {
   readonly selfId: number;
   private readonly others: Timeline<Entities>;
   private readonly bullets: Bullets;
+  private aim = 0;
   private self: Prediction<Self, Input> | undefined;
   private newest = { tick: 0, inputSeq: 0 };
   private fired: number[] = [];
@@ -91,7 +92,9 @@ export class Match {
         },
       ) ?? [];
     // Aim follows the mouse at once, not once per tick.
-    const self = this.self && { ...this.self.state(now), aim: controls.aim };
+    const own = this.self?.state(now);
+    const self = own && { ...own, aim: still && own.frozen === 1 ? this.aim : controls.aim };
+    this.aim = self?.aim ?? 0;
     const alive = self && self.health > 0 ? self : undefined;
 
     const player = (seen?.player ?? []).filter((p) => p.id !== this.selfId);

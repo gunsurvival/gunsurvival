@@ -108,6 +108,9 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 			}
 		}
 	}
+	if w.stop.left > 0 && !w.stop.moves(s) {
+		in = Input{Aim: hands.Aim} // not even looking around
+	}
 	before := *at
 	fired := rules.Step(at, hands, in.Input, &ground, &w.book.Tuning)
 	if *at == before {

@@ -121,5 +121,5 @@ func (w *World) standsStill(e ecs.Entity) bool {
 		return false
 	}
 	b := w.beast.Get(e)
-	return b == nil || !w.stop.moves(b.owner)
+	return b != nil && !w.stop.moves(b.owner)
 }

@@ -13,12 +13,15 @@ func TestBulletsHangUntilTimeGoesOn(t *testing.T) {
 	from, victim := w.at(shooter), w.at(target)
 	health := w.health.Get(w.seat(target).entity)
 	full := health.Now
-	w.act(target, rules.Input{MoveY: 1})
+	w.act(target, rules.Input{MoveY: 1, Aim: 2})
 	w.act(shooter, rules.Input{Shoot: true})
 	run(w, 30)
 	w.act(shooter, rules.Input{MoveY: 1})
 	if w.at(target) != victim || w.at(shooter) == from {
 		t.Error("the wrong one stands still")
+	}
+	if w.handsOf(target).Aim != 0 {
+		t.Error("they turn around")
 	}
 	v := w.See(target)
 	if len(v.Bullets) != 1 || v.Bullets[0].Fired || v.Bullets[0].Ended > 0 || health.Now != full || !v.Still {
