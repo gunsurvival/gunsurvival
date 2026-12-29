@@ -15,6 +15,8 @@ const kinds = [
 const snapshot = (tick: number, walker: Partial<Walker>) => ({
   tick,
   inputSeq: 0,
+  heardSeq: 0,
+  held: 0,
   entities: { walker: [{ id: 1, x: 0, aim: 0, health: 100, ...walker }] },
 });
 

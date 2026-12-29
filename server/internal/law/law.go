@@ -19,10 +19,10 @@ import (
 const (
 	maxSource = 32 << 10
 	maxName   = 18
-	maxText   = 160
-	maxClause = 90
+	maxText   = 90
+	maxClause = 70
 	// More than that nobody reads while the world waits.
-	mostClauses = 4
+	mostClauses = 2
 	// A file only defines things, which takes few steps.
 	maxLoadSteps = 200_000
 	mostOfAKind  = 12 // guns or creatures in one law

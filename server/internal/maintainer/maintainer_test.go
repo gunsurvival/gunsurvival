@@ -1,13 +1,12 @@
 package maintainer
 
 import (
-	"context"
 	"log/slog"
 	"path"
 	"strings"
 	"testing"
 
-	"github.com/gunsurvival/gunsurvival/server/internal/pull"
+	"github.com/gunsurvival/gunsurvival/server/internal/pictures"
 	"github.com/gunsurvival/gunsurvival/server/internal/trial"
 )
 
@@ -51,27 +50,23 @@ func TestIdeasLeaveOutNonsense(t *testing.T) {
 	}
 }
 
-func TestWhatPassedIsKeptAtTheDeadline(t *testing.T) {
+func TestDrawsWhatALawBrings(t *testing.T) {
 	t.Parallel()
-	m := New(Config{Log: slog.New(slog.DiscardHandler)})
-	good := attempt{source: "good", instead: 3}
-	for name, c := range map[string]struct {
-		turns []attempt
-		want  attempt
-	}{
-		"never passed":         {[]attempt{{}, {}}, attempt{}},
-		"passed":               {[]attempt{good, {}}, good},
-		"passed in the second": {[]attempt{{}, good}, good},
-		"the later one counts": {[]attempt{{source: "old"}, good}, good},
-	} {
-		turns := 0
-		v := m.insist(t.Context(), &pull.Request{}, pull.Situation{}, nil, func(v *review) error {
-			v.passed = c.turns[turns]
-			turns++
-			return context.DeadlineExceeded
-		})
-		if (attempt{v.Source, v.Instead}) != c.want || v.Comment == "" || turns != attempts {
-			t.Errorf("%s: %+v after %d turns", name, v, turns)
+	store := pictures.NewStore(pictures.Painter{}, pictures.Rasterize)
+	v := &review{maintainer: New(&Config{Pictures: store, Log: slog.New(slog.DiscardHandler)}), progress: func(string) {}}
+	got, err := v.draw(t.Context(), `pictures = {"egg": '<circle cx="100" cy="100" r="80" fill="#fff4dd"/>'}
+icon = "pic:egg"
+`)
+	id := strings.TrimSuffix(strings.TrimPrefix(got, "\nicon = \"pic:"), "\"\n")
+	if err != nil || !store.Has(id) {
+		t.Errorf("%q %v", got, err)
+	}
+	if again, err := v.draw(t.Context(), got); again != got || err != nil {
+		t.Error("changed a law without drawings:", again, err)
+	}
+	for _, bad := range []string{`icon = "pic:nobody"`, `pictures = {"a": "<text>hi</text>"}`} {
+		if got, err := v.draw(t.Context(), bad); err == nil {
+			t.Error(got)
 		}
 	}
 }

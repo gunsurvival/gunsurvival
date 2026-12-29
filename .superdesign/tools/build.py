@@ -67,7 +67,10 @@ NEW_LAW = '<button class="new-law ready" type="button"><kbd class="key">L</kbd><
 RUNTIME = f'<div class="runtime"><img src="{sprite("gopher")}" alt=""><div><strong>Go</strong><kbd class="key">F</kbd><span>sends out a goroutine</span></div></div>'
 REVIEW = '<li class="panel"><p class="wish">Khoai Lang: make it a horror game</p><p class="stage">Draws the thing in the fog</p></li>'
 
-BOARD = f"""<section class="panel board"><h2>Most wanted</h2><ol>
+def ping(ms, mood=""):
+    return f'<span class="ping {mood}"><i class="bars"><i></i><i></i><i></i></i><span>{ms} ms</span></span>'
+
+BOARD = f"""<section class="panel board"><header><h2>Most wanted</h2>{ping(24)}</header><ol>
 <li>{CROWN}<span class="who">Uncle Ricochet</span><span>14</span></li>
 <li><span>2</span><span class="who">Khoai Lang</span><span>11</span></li>
 <li class="me"><span>3</span><span class="who">Bean</span><span>9</span></li>
@@ -122,9 +125,12 @@ page("decree", "A new law", f"""<div role="status"><div class="decree">{slab("up
 <b class="number">4</b>
 <div class="rule"><p class="kicker">A rule has been added</p><h2>Something walks</h2>
 <p class="text">Night has fallen, and it only moves where nobody looks.</p>
-<ol class="clauses"><li>Look at it, and it stands still.</li><li>It hunts whoever is most alone.</li><li>Ten rockets kill it. Nobody has ten rockets.</li></ol>
+<ol class="clauses"><li>Look at it, and it stands still.</li><li>Ten rockets kill it. Nobody has ten rockets.</li></ol>
 <p class="signed">Wished for by <b>Bean</b>, who paid 100 points</p></div>
 <div class="emblem"><img src="{emoji("👻")}" alt=""><span class="stamp">In force</span></div></article></div></div>""")
+
+page("ping", "Ping", "".join(f'<div class="left-column" style="top:{y}px">{BOARD.replace(ping(24), p)}</div>'
+    for y, p in ((16, ping(24)), (156, ping(112, "fair")), (296, ping(238, "bad")))))
 
 page("death", "Dead", f"""{left()}{feed(("<b>Khoai Lang</b> mailed <b>Bean</b> a rocket", True))}
 <div class="death"><div class="wasted"><span>Wasted</span></div>

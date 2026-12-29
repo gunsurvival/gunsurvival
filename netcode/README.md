@@ -55,6 +55,7 @@ const connection = await connect(firstThatWorks(webTransport(infoUrl), webSocket
 - **Your own player** moves at once. The step function you give `Prediction` must do what `Apply` does on the
   server; the library makes sure both get the same numbers.
 - **Lost inputs** cost nothing: each packet repeats the previous ones.
+- **The round trip** is measured with the inputs and snapshots themselves, without pings: `connection.roundTrip`.
 - **Lost snapshots** are not sent again. The next one differs in more places.
 - **Uneven arrival** is hidden by two buffers that find their own length, one for inputs on the server and one
   for snapshots in the browser.

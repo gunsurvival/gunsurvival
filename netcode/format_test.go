@@ -31,6 +31,8 @@ type snapshotCase struct {
 	Ack      uint32          `json:"ack"`
 	Tick     uint32          `json:"tick"`
 	InputSeq uint32          `json:"input_seq"`
+	HeardSeq uint32          `json:"heard_seq"`
+	Held     uint32          `json:"held"`
 	Entities []fixtureEntity `json:"entities"`
 	Bytes    []byte          `json:"bytes"`
 }
@@ -53,8 +55,8 @@ func TestSnapshotsMatchFixture(t *testing.T) {
 		return fixtureEntity{Kind: 1, ID: id, Values: []float64{open}}
 	}
 	got := snapshotFixture{Kinds: testKinds(), Cases: []snapshotCase{
-		{Name: "first, nothing to build on", Tick: 1000, InputSeq: 40, Entities: []fixtureEntity{player(1, 1000, 1000, 0, 100), player(2, 40, 1960, 3, 1), door(1, 0)}},
-		{Name: "nothing changed", Ack: 1000, Tick: 1002, InputSeq: 42, Entities: []fixtureEntity{player(1, 1000, 1000, 0, 100), player(2, 40, 1960, 3, 1), door(1, 0)}},
+		{Name: "first, nothing to build on", Tick: 1000, InputSeq: 40, HeardSeq: 40, Entities: []fixtureEntity{player(1, 1000, 1000, 0, 100), player(2, 40, 1960, 3, 1), door(1, 0)}},
+		{Name: "nothing changed", Ack: 1000, Tick: 1002, InputSeq: 42, HeardSeq: 45, Held: 13, Entities: []fixtureEntity{player(1, 1000, 1000, 0, 100), player(2, 40, 1960, 3, 1), door(1, 0)}},
 		{Name: "a small step, a turn, a hit, a door", Ack: 1000, Tick: 1004, Entities: []fixtureEntity{player(1, 990, 1010, 0, 75), player(2, 40, 1960, -3, 1), door(1, 1)}},
 		{Name: "several steps", Ack: 1002, Tick: 1006, Entities: []fixtureEntity{player(1, 872, 1127.9375, 1, 75), player(2, 56.0625, 1960, 3, 1), door(1, 1)}},
 		{Name: "a teleport and newcomers on both sides", Ack: 1006, Tick: 1008, Entities: []fixtureEntity{door(9, 1), player(300, 4000, -100, 0.01, 0), player(2, 40, 1960, 3, 1), player(1, 3000, 0, 1, 75), door(1, 1)}},
@@ -72,7 +74,7 @@ func TestSnapshotsMatchFixture(t *testing.T) {
 		}
 		s.sort()
 		s.inputSeq = c.InputSeq
-		c.Bytes = e.encode(s, c.Ack)
+		c.Bytes = e.encode(s, c.Ack, echo{c.HeardSeq, c.Held})
 		// The file holds what a client should get: rounded, and in order.
 		c.Entities = c.Entities[:0:0]
 		for kind, list := range s.entities {
@@ -198,7 +200,7 @@ func BenchmarkSnapshot(b *testing.B) {
 					angle := float64(id) + float64(tick)/120
 					s.Add(0, uint32(id+1), 1000+500*math.Cos(angle), 1000+500*math.Sin(angle), float64(tick/12*uint32(id%3))/9, 100)
 				}
-				bytes += len(e.encode(s, tick-min(tick, 8)))
+				bytes += len(e.encode(s, tick-min(tick, 8), echo{}))
 			}
 			b.ReportMetric(float64(bytes)/float64(b.N), "bytes/snapshot")
 		})

@@ -31,9 +31,11 @@ const (
 	maxComment = 160
 	// attempts is how often a turn is started again after the gateway failed.
 	attempts = 2
+	// longest is what one turn may take. Most take half a minute.
+	longest = 2 * time.Minute
 )
 
-var picturePattern = regexp.MustCompile(`pic:([0-9a-f]*)`)
+var picturePattern = regexp.MustCompile(`pic:[a-z0-9_]*`)
 
 // Try plays a law somewhere where it can do no harm.
 type Try func(ctx context.Context, c trial.Case) (*trial.Report, error)
@@ -43,7 +45,9 @@ type Config struct {
 	// URL of den, such as http://127.0.0.1:8786.
 	URL string
 	// Model at den's gateway, "" for den's default.
-	Model    string
+	Model string
+	// Effort is how much the model thinks, "" for its default.
+	Effort   string
 	Try      Try
 	Pictures *pictures.Store
 	// PictureURL is where den gets a picture to look at, before "<id>.png".
@@ -59,8 +63,8 @@ type Maintainer struct {
 }
 
 // New does not talk to den yet.
-func New(c Config) *Maintainer {
-	return &Maintainer{config: c, den: &client.Client{URL: strings.TrimSuffix(c.URL, "/") + "/invocations", Log: c.Log}, instructions: instructions()}
+func New(c *Config) *Maintainer {
+	return &Maintainer{config: *c, den: &client.Client{URL: strings.TrimSuffix(c.URL, "/") + "/invocations", Log: c.Log}, instructions: instructions()}
 }
 
 // Review runs one turn of the agent. It ends as soon as the agent merged or closed.
@@ -71,7 +75,6 @@ func (m *Maintainer) Review(ctx context.Context, r *pull.Request, now pull.Situa
 func (m *Maintainer) insist(ctx context.Context, r *pull.Request, now pull.Situation, progress func(string), turn func(*review) error) pull.Verdict {
 	log := m.config.Log.With("pull_request", r.ID)
 	began := time.Now()
-	var passed attempt
 	for i := range attempts {
 		v := &review{maintainer: m, now: now, author: r.AuthorID, progress: progress}
 		err := turn(v)
@@ -80,27 +83,20 @@ func (m *Maintainer) insist(ctx context.Context, r *pull.Request, now pull.Situa
 			return *v.verdict
 		}
 		log.WarnContext(ctx, "review failed", "attempt", i, "err", err, "tests", v.tests)
-		if v.passed.source != "" {
-			passed = v.passed
-		}
 		if ctx.Err() != nil {
 			break
 		}
-	}
-	// It was still polishing. What passed is better than nothing for a hundred points.
-	if passed.source != "" {
-		return pull.Verdict{Source: passed.source, Instead: passed.instead, Comment: "Shipped at the deadline, like everything else."}
 	}
 	return pull.Verdict{Comment: "The Maintainer is on vacation. Points refunded."}
 }
 
 func (m *Maintainer) turn(ctx context.Context, r *pull.Request, now pull.Situation, v *review) error {
-	ctx, cancel := context.WithCancel(ctx)
+	ctx, cancel := context.WithTimeout(ctx, longest)
 	defer cancel()
 	request := api.TurnRequest{
 		ConversationID: rand.Text() + rand.Text(), TurnID: rand.Text(), Instructions: m.instructions,
 		History: []agent.Message{{Role: agent.RoleUser, Context: contextOf(now), Content: wishOf(r)}},
-		Model:   m.config.Model, Vision: m.config.Model != "",
+		Model:   m.config.Model, Vision: m.config.Model != "", Effort: m.config.Effort,
 	}
 	if deadline, ok := ctx.Deadline(); ok {
 		request.Deadline = deadline
@@ -138,24 +134,12 @@ type review struct {
 	done       func()
 
 	tests   int
-	passed  attempt // that passed last
 	verdict *pull.Verdict
-}
-
-// attempt is a law on trial.
-type attempt struct {
-	source  string
-	instead uint32
-}
-
-type testInput struct {
-	File    client.File `json:"file"              jsonschema:"the law, such as /workspace/law.star"`
-	Instead uint32      `json:"instead,omitempty" jsonschema:"the number of a law in force by the same author that this one replaces. Leave it out for a law on top of the others"`
 }
 
 type mergeInput struct {
 	File    client.File `json:"file"              jsonschema:"the law, such as /workspace/law.star"`
-	Instead uint32      `json:"instead,omitempty" jsonschema:"as in test"`
+	Instead uint32      `json:"instead,omitempty" jsonschema:"the number of a law in force by the same author that this one replaces. Leave it out for a law on top of the others"`
 	Comment string      `json:"comment"           jsonschema:"one short sentence to the author, in their language"`
 	Ideas   string      `json:"ideas"             jsonschema:"three wishes that others could make next, split by |"`
 }
@@ -164,34 +148,18 @@ type closeInput struct {
 	Comment string `json:"comment" jsonschema:"one short sentence to the author that says why, in their language"`
 }
 
-type reportOutput struct {
-	Report string `json:"report"`
-}
-
 func (v *review) lawTools() *client.Source {
 	return client.NewSource("law",
-		client.NewTool("test", "Check a law and play it with bots. Reports problems and what became different.", func(ctx context.Context, in testInput) (reportOutput, error) {
-			source, err := read(ctx, in.File)
-			if err != nil {
-				return reportOutput{}, err
-			}
-			report, err := v.try(ctx, attempt{source, in.Instead})
-			return reportOutput{report}, err
-		}),
-		client.NewTool("merge", "Put a law that passed the test in force, and end the review.", func(ctx context.Context, in mergeInput) (struct{}, error) {
+		client.NewTool("merge", "Play a law with bots. If it passes, it is in force and the review ends. If not, it says why.", func(ctx context.Context, in mergeInput) (struct{}, error) {
 			source, err := read(ctx, in.File)
 			if err != nil {
 				return struct{}{}, err
 			}
-			tried := attempt{source, in.Instead}
-			if tried != v.passed {
-				report, err := v.try(ctx, tried)
-				if err != nil {
-					return struct{}{}, err
-				}
-				if tried != v.passed {
-					return struct{}{}, fmt.Errorf("not merged, the test failed:\n%s", report)
-				}
+			if source, err = v.draw(ctx, source); err != nil {
+				return struct{}{}, err
+			}
+			if err = v.try(ctx, source, in.Instead); err != nil {
+				return struct{}{}, err
 			}
 			v.end(&pull.Verdict{Source: source, Instead: in.Instead, Comment: in.Comment, Ideas: ideasOf(in.Ideas)})
 			return struct{}{}, nil
@@ -221,32 +189,65 @@ func (v *review) end(verdict *pull.Verdict) {
 	v.done() // whatever the model would still say, nobody reads it
 }
 
-func (v *review) try(ctx context.Context, a attempt) (string, error) {
-	own := func(l pull.Law) bool { return l.ID == a.instead && l.AuthorID == v.author }
-	if a.instead != 0 && !slices.ContainsFunc(v.now.Laws, own) {
-		return fmt.Sprintf("FAILED\nproblem: law %d is not in force, or somebody else wrote it. Leave out instead", a.instead), nil
+// What a drawing in a law leaves out, because it is the same in all of them.
+const canvas = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#20262b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">%s</svg>`
+
+// draw makes pictures of the drawings in a law, and names those in it instead.
+func (v *review) draw(ctx context.Context, source string) (string, error) {
+	source, drawings, err := law.CutDrawings(source)
+	if err != nil {
+		return "", fmt.Errorf("not merged: %w", err)
+	}
+	if len(drawings) > 0 {
+		v.progress("Drawing")
+	}
+	looks := map[string]string{}
+	for name, shapes := range drawings {
+		picture, err := v.maintainer.config.Pictures.Render(ctx, fmt.Sprintf(canvas, shapes))
+		if err != nil {
+			return "", fmt.Errorf("not merged, the picture %s: %w", name, err)
+		}
+		looks[name] = picture.ID
+	}
+	unknown := ""
+	source = picturePattern.ReplaceAllStringFunc(source, func(look string) string {
+		name := strings.TrimPrefix(look, "pic:")
+		if id, ok := looks[name]; ok {
+			return "pic:" + id
+		}
+		if !v.maintainer.config.Pictures.Has(name) {
+			unknown = look
+		}
+		return look
+	})
+	if unknown != "" {
+		return "", fmt.Errorf("not merged: there is no picture %s", unknown)
+	}
+	return source, nil
+}
+
+// try fails if a law must not come into force.
+func (v *review) try(ctx context.Context, source string, instead uint32) error {
+	own := func(l pull.Law) bool { return l.ID == instead && l.AuthorID == v.author }
+	if instead != 0 && !slices.ContainsFunc(v.now.Laws, own) {
+		return fmt.Errorf("not merged: law %d is not in force, or somebody else wrote it. Leave out instead", instead)
 	}
 	v.tests++
 	v.progress("Testing it on bots")
-	for _, look := range picturePattern.FindAllStringSubmatch(a.source, -1) {
-		if !v.maintainer.config.Pictures.Has(look[1]) {
-			return fmt.Sprintf("FAILED\nproblem: there is no picture %s. Only the pictures tool makes them", look[0]), nil
-		}
-	}
-	c := trial.Case{Law: a.source, Players: v.now.Players}
+	c := trial.Case{Law: source, Players: v.now.Players}
 	for _, l := range v.now.Laws {
-		if l.ID != a.instead {
+		if l.ID != instead {
 			c.Laws = append(c.Laws, l.Source)
 		}
 	}
 	report, err := v.maintainer.config.Try(ctx, c)
 	if err != nil {
-		return "", fmt.Errorf("test: %w", err)
+		return fmt.Errorf("test: %w", err)
 	}
-	if report.OK() {
-		v.passed = a
+	if !report.OK() {
+		return fmt.Errorf("not merged, the test failed:\n%s", report)
 	}
-	return report.String(), nil
+	return nil
 }
 
 func read(ctx context.Context, f client.File) (string, error) {

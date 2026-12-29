@@ -2,9 +2,9 @@ import type { Law } from "./laws";
 
 // Before the first word: the number and the name. After the last one: who wished for it, the
 // stamp, and a moment to look at all of it. Together they are fanfare in server/internal/match/laws.go.
-const INTRO = 1.9;
-const OUTRO = 3.7;
-const STAMP_AFTER = 0.9;
+const INTRO = 1;
+const OUTRO = 2.4;
+const STAMP_AFTER = 0.5;
 // Eyes rest at the end of a line and at a comma, for as long as so many letters take.
 const LINE_REST = 8;
 const COMMA_REST = 4;

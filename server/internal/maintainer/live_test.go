@@ -1,6 +1,7 @@
 package maintainer
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
 	"net/http"
@@ -31,8 +32,8 @@ func TestLive(t *testing.T) { //nolint:paralleltest // it takes the port of the 
 	srv := &http.Server{Addr: strings.TrimPrefix(origin, "http://"), Handler: mux, ReadHeaderTimeout: time.Second}
 	go func() { _ = srv.ListenAndServe() }()
 	defer srv.Close()
-	m := New(Config{
-		URL: url, Model: os.Getenv("MODEL"), Pictures: store, PictureURL: origin + "/pictures/", Log: slog.New(slog.NewTextHandler(os.Stderr, nil)),
+	m := New(&Config{
+		URL: url, Model: os.Getenv("MODEL"), Effort: cmp.Or(os.Getenv("EFFORT"), "low"), Pictures: store, PictureURL: origin + "/pictures/", Log: slog.New(slog.NewTextHandler(os.Stderr, nil)),
 		Try: func(_ context.Context, c trial.Case) (*trial.Report, error) {
 			r := trial.Run(c)
 			t.Log(r)

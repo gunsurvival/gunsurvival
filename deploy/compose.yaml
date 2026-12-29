@@ -12,6 +12,7 @@ services:
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL: ${MODEL:-}
+      EFFORT: ${EFFORT:-}
       IMAGE_MODEL: ${IMAGE_MODEL:-}
     # A law may eat memory faster than its step limit notices. Then only the match is lost.
     mem_limit: 1g

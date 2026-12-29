@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"log/slog"
 	"net"
@@ -28,8 +29,8 @@ func lawyers(log *slog.Logger, mux *http.ServeMux, addr string) (pull.Maintainer
 		URL: os.Getenv("MODEL_BASE_URL"), Key: os.Getenv("MODEL_API_KEY"), Model: os.Getenv("IMAGE_MODEL"),
 	}, paintInChild)
 	mux.Handle("GET /pictures/{file}", store)
-	return maintainer.New(maintainer.Config{
-		URL: url, Model: os.Getenv("MODEL"), Try: tryInChild, Pictures: store,
+	return maintainer.New(&maintainer.Config{
+		URL: url, Model: os.Getenv("MODEL"), Effort: cmp.Or(os.Getenv("EFFORT"), "low"), Try: tryInChild, Pictures: store,
 		PictureURL: "http://127.0.0.1:" + port + "/pictures/", Log: log,
 	}), nil
 }

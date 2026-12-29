@@ -94,6 +94,10 @@ Rủi ro lớn nhất của thế giới mở là vào mà không có ai, nên P
 
 - [x] **Trận có giới hạn người** (`-players 40`, tính cả người đang xem). Đầy thì hiện "503 Forest Unavailable" và tự vào khi có chỗ. Người vừa rớt mạng vẫn về được chỗ cũ.
 
+- [x] **Luật ngắn và nhanh:** một câu tối đa 60 chữ cái, thêm nhiều nhất hai dòng. Agent viết luật và hình trong một file, nộp một lần (khoảng 15 giây thay vì 2 phút), chữ chạy xong trong khoảng 7 giây.
+
+- [x] **Hiện ping** cạnh "Most wanted": vàng từ 80 ms, đỏ từ 150 ms (từ đó server không bù trễ nữa).
+
 ### Chưa làm, đang gợi ý
 
 - **Bỏ phiếu cho luật:** người khác góp điểm để luật được duyệt trước, hoặc sống lâu hơn.

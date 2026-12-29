@@ -38,7 +38,7 @@ func TestTheWorldStopsBeforeANewLaw(t *testing.T) {
 	for range curtain + 1 {
 		m.Step()
 	}
-	if halted := m.world.Halted(); halted < 6*rules.TickRate || halted > 12*rules.TickRate {
+	if halted := m.world.Halted(); halted < 4*rules.TickRate || halted > 8*rules.TickRate {
 		t.Errorf("%d ticks to read it", halted)
 	}
 	laws := m.rulebook().GetLaws()

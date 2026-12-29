@@ -6,6 +6,10 @@ export type Snapshot<Entities extends Record<string, Entity>> = {
   tick: number;
   /** The last of the player's own inputs that this snapshot includes. */
   inputSeq: number;
+  /** The last of them that has arrived. */
+  heardSeq: number;
+  /** How long ago that was when this was sent, in milliseconds. */
+  held: number;
   /** By the name of their kind. */
   entities: { [Name in keyof Entities]: Entities[Name][] };
 };
@@ -30,6 +34,8 @@ export class SnapshotDecoder<Entities extends Record<string, Entity>> {
     const tick = r.number();
     const age = r.number();
     const inputSeq = r.number();
+    const heardSeq = inputSeq + r.number();
+    const held = r.number();
     const base = age === 0 ? [] : this.received.get(tick - age);
     if (!base) return undefined;
 
@@ -49,7 +55,7 @@ export class SnapshotDecoder<Entities extends Record<string, Entity>> {
       }));
     });
     // The server described these fields; Entities is the game's own name for the same.
-    return { tick, inputSeq, entities: entities as Snapshot<Entities>["entities"] };
+    return { tick, inputSeq, heardSeq, held, entities: entities as Snapshot<Entities>["entities"] };
   }
 }
 

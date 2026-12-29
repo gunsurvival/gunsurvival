@@ -37,12 +37,14 @@ seriously and never explains a joke.
 - **HUD.** The middle belongs to the fight. Who leads is top left, deaths top right, health bottom middle, guns bottom
   right, as in other shooters of this kind, so nobody has to learn it. Moods (hidden, painted, crowned) are above the
   health because they change what is safe to do.
+- **Ping.** Bars and milliseconds in the heading of the board, not a panel: it is fine most of the time. Gold from
+  80 ms; red from 150, where the server stops making up for it.
 - **Laws.** In force by their number, like articles of a tournament: number and up to three words under the board, the
   rest after a click. No icons there. The dialog is one box and a button that has to be held down, because a wish costs
   a hundred points; ideas are plain lines below that only fill the box.
 - **Decree.** A new law stops the world. It loses its colour, two torn slabs of ink close, and the law is written on
   them: rules in force on top (the one that has to go is struck out), a giant plaid number, name, sentence, clauses,
-  who paid, and a stamp. Ink `#14191d` is only used here. Twelve seconds, then the slabs part.
+  who paid, and a stamp. Ink `#14191d` is only used here. The words come as fast as one reads: seven seconds or so, then the slabs part.
 - **Death.** The camera stays with the killer, so the screen only darkens at the edges. WASTED, one line that says
   what happened, and the seconds until coming back.
 - **No server.** A joke, the truth, and one button.

@@ -10,7 +10,7 @@ const bytes = (base64: string) => Uint8Array.from(Buffer.from(base64, "base64"))
 
 test("decodes the server's snapshots", () => {
   const decoder = new SnapshotDecoder<Record<string, Entity>>(kinds);
-  for (const { name, tick, input_seq, entities, bytes: data } of fixture.cases) {
+  for (const { name, tick, input_seq, heard_seq, held, entities, bytes: data } of fixture.cases) {
     const expected = Object.fromEntries(
       kinds.map((kind, k) => [
         kind.name,
@@ -19,7 +19,10 @@ test("decodes the server's snapshots", () => {
           .map((e) => ({ id: e.id, ...Object.fromEntries(kind.fields.map((f, i) => [f.name, e.values[i]])) })),
       ]),
     );
-    expect({ name, ...decoder.decode(bytes(data)) }).toEqual({ name, tick, inputSeq: input_seq, entities: expected });
+    expect({ name, ...decoder.decode(bytes(data)) }).toEqual({
+      ...{ name, tick, inputSeq: input_seq, heardSeq: heard_seq, held },
+      entities: expected,
+    });
     expect(decoder.ack).toBe(tick);
   }
 });

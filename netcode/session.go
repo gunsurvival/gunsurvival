@@ -7,13 +7,14 @@ import (
 	"fmt"
 	"log/slog"
 	"sync/atomic"
+	"time"
 )
 
 // MaxMessageBytes is the longest message a client may send.
 const MaxMessageBytes = 16 << 10
 
 // protocolVersion changes with the format of anything the library itself sends.
-const protocolVersion = 2
+const protocolVersion = 3
 
 // Conn is a connection to a client. The packages ws and wt make them. Read is called from
 // one goroutine and the Send methods from another.
@@ -75,16 +76,33 @@ func Serve(ctx context.Context, conn Conn, r *Room, ticket string, log *slog.Log
 
 	running, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
-	var ack atomic.Uint32
-	go func() { cancel(write(running, conn, s, &ack)) }()
-	err = r.read(running, conn, s, &ack)
+	var heard atomic.Pointer[report]
+	heard.Store(&report{at: time.Now()})
+	go func() { cancel(write(running, conn, s, &heard)) }()
+	err = r.read(running, conn, s, &heard)
 	if cause := context.Cause(running); cause != nil {
 		err = cause // writing failed first, and stopped the reading
 	}
 	log.InfoContext(ctx, "player left", "reason", err)
 }
 
-func (r *Room) read(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32) error {
+// report is what the client said last.
+type report struct {
+	ack uint32 // tick of the newest snapshot it has
+	seq uint32 // its newest input
+	at  time.Time
+}
+
+// add leaves out what is older: packets can overtake each other.
+func (r report) add(p *inputPacket) *report {
+	r.ack = max(r.ack, p.ack)
+	if n := len(p.inputs); n > 0 && p.inputs[n-1].seq > r.seq {
+		r.seq, r.at = p.inputs[n-1].seq, time.Now()
+	}
+	return &r
+}
+
+func (r *Room) read(ctx context.Context, conn Conn, s *seat, heard *atomic.Pointer[report]) error {
 	for {
 		frame, err := conn.Read(ctx)
 		if err != nil {
@@ -101,14 +119,12 @@ func (r *Room) read(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32)
 		if err != nil {
 			return err
 		}
-		if packet.ack > ack.Load() { // packets can overtake each other
-			ack.Store(packet.ack)
-		}
+		heard.Store(heard.Load().add(&packet))
 		r.queue(s, packet.inputs)
 	}
 }
 
-func write(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32) error {
+func write(ctx context.Context, conn Conn, s *seat, heard *atomic.Pointer[report]) error {
 	encoder := snapshotEncoder{}
 	for {
 		select {
@@ -124,7 +140,9 @@ func write(ctx context.Context, conn Conn, s *seat, ack *atomic.Uint32) error {
 				return err
 			}
 		case snapshot := <-s.snapshots:
-			if err := conn.SendPacket(ctx, encoder.encode(snapshot, ack.Load())); err != nil {
+			last := heard.Load()
+			held := uint32(time.Since(last.at).Milliseconds()) //nolint:gosec // a connection does not last for weeks
+			if err := conn.SendPacket(ctx, encoder.encode(snapshot, last.ack, echo{last.seq, held})); err != nil {
 				return err
 			}
 		}

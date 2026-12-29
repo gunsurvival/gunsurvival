@@ -1,5 +1,6 @@
 import type { People, Person } from "../game/people";
 import { el } from "./dom";
+import { Ping } from "./ping";
 
 const SHOWN = 3;
 const CROWN =
@@ -8,7 +9,13 @@ const CROWN =
 /** The best players, and one's own place below them. */
 export class Board {
   private readonly list = el("ol");
-  readonly root = el("section.panel.board", {}, el("h2", {}, "Most wanted"), this.list);
+  readonly ping = new Ping();
+  readonly root = el(
+    "section.panel.board",
+    {},
+    el("header", {}, el("h2", {}, "Most wanted"), this.ping.root),
+    this.list,
+  );
 
   constructor(private readonly selfId: number) {}
 

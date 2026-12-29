@@ -16,8 +16,8 @@ const (
 	// curtain is after how long nobody sees the world any more, once it stands.
 	curtain = rules.TickRate
 	// A law is read out as fast as one reads, a word at a time: client/src/game/reading.ts.
-	fanfare      = 5.6   // seconds, around the text
-	perLetter    = 0.055 // seconds
+	fanfare      = 3.4   // seconds, around the text
+	perLetter    = 0.028 // seconds
 	perLine      = 8     // letters
 	maxWish      = 300   // characters
 	fewestLetter = 3

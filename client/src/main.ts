@@ -64,7 +64,7 @@ try {
         const frame = match.frame(performance.now(), isTurned(laws.screen) ? onTurnedScreen : controls);
         connection.sendInputs(frame.inputs, frame.saw);
         scene.draw(frame, deltaMS);
-        screen.draw(frame);
+        screen.draw(frame, connection.roundTrip);
         audio.play(frame);
       });
       let announced = 0; // the wish that the world stands still for

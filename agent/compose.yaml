@@ -14,7 +14,7 @@ services:
       LISTEN: 127.0.0.1:${DEN_PORT:-8786}
       MODEL_BASE_URL: ${MODEL_BASE_URL:?set it in .env}
       MODEL_API_KEY: ${MODEL_API_KEY:?set it in .env}
-      MODEL: ${MODEL:-claude-opus-5-6}
+      MODEL: ${MODEL:-claude-sonnet-5-6}
       MODEL_VISION: "true"
       ATTACHMENT_ORIGINS: ${PICTURE_ORIGIN:-http://127.0.0.1:8787}
       OUTPUT_INLINE_BYTES: "24000"

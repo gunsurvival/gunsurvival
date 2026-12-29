@@ -2,7 +2,7 @@
 icon = "🪃"
 name = "Boomerangs"
 text = "Every bullet flies out, turns around, and comes back to where it was thrown."
-clauses = ["It hits on the way out and on the way back.", "Stand where it lands to catch it: that gives back the round.", "Your own never hurts you."]
+clauses = ["Catch it to get the round back.", "Your own never hurts you."]
 guns = {"all": {"bullet": "🪃", "returns": 1, "speed": 1000, "life": 1.3, "size": 20, "scatter": 2, "bounces": 0}}
 
 def show(p):

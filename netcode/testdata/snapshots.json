@@ -50,6 +50,8 @@
       "ack": 0,
       "tick": 1000,
       "input_seq": 40,
+      "heard_seq": 40,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -79,13 +81,15 @@
           ]
         }
       ],
-      "bytes": "2A+AhQiAPsBEAIAsAAWAAZFeIAQ="
+      "bytes": "2A+ABQAiAPoAEwEAsgAUAAZEeoEQAA=="
     },
     {
       "name": "nothing changed",
       "ack": 1000,
       "tick": 1002,
       "input_seq": 42,
+      "heard_seq": 45,
+      "held": 13,
       "entities": [
         {
           "kind": 0,
@@ -115,13 +119,15 @@
           ]
         }
       ],
-      "bytes": "2g+hBQAA"
+      "bytes": "2g+hxWgAAA=="
     },
     {
       "name": "a small step, a turn, a hit, a door",
       "ack": 1000,
       "tick": 1004,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -151,13 +157,15 @@
           ]
         }
       ],
-      "bytes": "3A8CCuxAcRm5EGgA"
+      "bytes": "3A8CACiwA8Vl5EKgAQ=="
     },
     {
       "name": "several steps",
       "ack": 1002,
       "tick": 1006,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -187,13 +195,15 @@
           ]
         }
       ],
-      "bytes": "3g8CGgDe/8kolxUQQAM="
+      "bytes": "3g8CAGgAeP8no1xWQAANAA=="
     },
     {
       "name": "a teleport and newcomers on both sides",
       "ack": 1006,
       "tick": 1008,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -240,13 +250,15 @@
           ]
         }
       ],
-      "bytes": "8A8BOuDugQxQ/yJwGQD0AQAcAEBIAQ=="
+      "bytes": "8A8BAOiAuwcyQP2LwGUA0AcAcAAAIQU="
     },
     {
       "name": "one left",
       "ack": 1008,
       "tick": 1010,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -276,13 +288,15 @@
           ]
         }
       ],
-      "bytes": "8g8BDAwA"
+      "bytes": "8g8BADAwAA=="
     },
     {
       "name": "an entity with a lower ID appears",
       "ack": 1010,
       "tick": 1011,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -322,13 +336,15 @@
           ]
         }
       ],
-      "bytes": "848ACAcKANLALhcA"
+      "bytes": "848AACAcKABIA7tcAAA="
     },
     {
       "name": "the acknowledged one is unknown",
       "ack": 7,
       "tick": 1012,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [
         {
           "kind": 0,
@@ -341,15 +357,17 @@
           ]
         }
       ],
-      "bytes": "9A8AQgDcBTLAKEsA"
+      "bytes": "9A8AAAgBcBfIAKMsAQ=="
     },
     {
       "name": "nobody",
       "ack": 1012,
       "tick": 1014,
       "input_seq": 0,
+      "heard_seq": 0,
+      "held": 0,
       "entities": [],
-      "bytes": "9g8BBgA="
+      "bytes": "9g8BABgA"
     }
   ]
 }

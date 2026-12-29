@@ -3,11 +3,16 @@ import { encodeInputs, MAX_INPUTS, type Numbered } from "./input";
 import { type Snapshot, SnapshotDecoder } from "./snapshot";
 import type { OpenTransport, Transport } from "./transport";
 
-const PROTOCOL_VERSION = 2;
+const PROTOCOL_VERSION = 3;
 
 // How often a packet repeats an input that the server may have missed: enough for a
 // burst of losses. A quarter of a second later the server would drop it anyway.
 const REPEATS = 8;
+
+// For how many inputs to remember when they left: over four seconds at 60 per second.
+const REMEMBERED = 256;
+// How much one more measurement counts.
+const SMOOTH = 0.1;
 
 /** The first message on every connection: hello in netcode/session.go. */
 type Hello = {
@@ -36,7 +41,13 @@ export class Connection {
   readonly tickRate: number;
   readonly inputFields: Field[];
   readonly kinds: Kind[];
+  /**
+   * How long a packet takes to the server and back, in milliseconds, without the time it waits there.
+   * undefined until the first one is back.
+   */
+  roundTrip: number | undefined;
   private recent: Numbered<Record<string, number>>[] = [];
+  private readonly left: { seq: number; at: number }[] = [];
 
   constructor(
     hello: Hello,
@@ -69,11 +80,21 @@ export class Connection {
    * @param saw the tick on screen, from {@link Timeline.tick}, so that the server knows what the player acted on
    */
   sendInputs(inputs: Numbered<Record<string, number>>[], saw: number) {
-    if (inputs.length === 0) return;
+    const newest = inputs.at(-1);
+    if (!newest) return;
+    this.left[newest.seq % REMEMBERED] = { seq: newest.seq, at: performance.now() };
     this.recent = this.transport.lossy ? [...this.recent, ...inputs].slice(-Math.max(REPEATS, inputs.length)) : inputs;
     this.transport.sendPacket(
       encodeInputs(this.inputFields, this.ack(), Math.round(saw), this.recent.slice(-MAX_INPUTS)),
     );
+  }
+
+  /** Runs with every snapshot. */
+  measure({ heardSeq, held }: Pick<Snapshot<never>, "heardSeq" | "held">) {
+    const left = this.left[heardSeq % REMEMBERED];
+    if (left?.seq !== heardSeq) return;
+    const took = Math.max(0, performance.now() - left.at - held);
+    this.roundTrip = this.roundTrip === undefined ? took : this.roundTrip + (took - this.roundTrip) * SMOOTH;
   }
 
   close() {
@@ -98,6 +119,7 @@ export async function connect<Entities extends Record<string, Entity> = Record<s
   return new Promise((resolve, reject) => {
     let decoder: SnapshotDecoder<Entities> | undefined;
     let handlers: Handlers<Entities> | undefined;
+    let connection: Connection | undefined;
     let newest = 0;
     transport.listen({
       onMessage(data) {
@@ -112,7 +134,7 @@ export async function connect<Entities extends Record<string, Entity> = Record<s
           return;
         }
         decoder = new SnapshotDecoder(hello.entities ?? []);
-        const connection = new Connection(hello, transport, () => decoder?.ack ?? 0);
+        connection = new Connection(hello, transport, () => decoder?.ack ?? 0);
         handlers = start(connection);
         resolve(connection);
       },
@@ -121,6 +143,7 @@ export async function connect<Entities extends Record<string, Entity> = Record<s
         const snapshot = decoder?.decode(data);
         if (!snapshot || snapshot.tick <= newest) return;
         newest = snapshot.tick;
+        connection?.measure(snapshot);
         handlers?.onSnapshot?.(snapshot);
       },
       onClose() {

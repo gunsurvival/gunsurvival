@@ -47,7 +47,8 @@ and an OpenAI-compatible gateway, named in `.env` next to this file:
 DEN_URL=http://127.0.0.1:8786
 MODEL_BASE_URL=https://gateway.example/v1
 MODEL_API_KEY=...
-MODEL=claude-opus-5-6          # optional, the stronger the better the laws
+MODEL=claude-sonnet-5-6        # optional: a law takes this one 15 seconds, Opus 35
+EFFORT=low                     # optional, how much it thinks
 IMAGE_MODEL=gpt-image-2.5      # optional, for pictures that nobody can find
 ```
 

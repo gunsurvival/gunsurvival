@@ -58,10 +58,16 @@ type snapshotEncoder struct {
 	next int
 }
 
+// echo lets a client measure how far away the server is.
+type echo struct {
+	seq  uint32 // newest input that arrived, played or not
+	held uint32 // milliseconds since then
+}
+
 // encode writes: tick, how many ticks older the base is (0 for none), the player's own
-// newest input, then for each kind the changes to each entity of the base and the new
+// newest input, how many newer ones have arrived, how many milliseconds ago the last of them did, then for each kind the changes to each entity of the base and the new
 // entities.
-func (e *snapshotEncoder) encode(s *Snapshot, ack uint32) []byte {
+func (e *snapshotEncoder) encode(s *Snapshot, ack uint32, heard echo) []byte {
 	base := e.find(ack)
 	e.sent[e.next%keptSnapshots] = s
 	e.next++
@@ -74,6 +80,8 @@ func (e *snapshotEncoder) encode(s *Snapshot, ack uint32) []byte {
 		w.number(s.tick - base.tick)
 	}
 	w.number(s.inputSeq)
+	w.number(max(heard.seq, s.inputSeq) - s.inputSeq)
+	w.number(heard.held)
 	for kind, k := range s.kinds {
 		var old []entity
 		if base != nil {

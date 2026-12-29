@@ -110,8 +110,10 @@ export class Ui {
     } else this.menu.focus();
   }
 
-  draw(frame: Frame) {
+  /** @param roundTrip to the server, in milliseconds, if it is known yet */
+  draw(frame: Frame, roundTrip: number | undefined) {
     const { self } = frame;
+    this.board.ping.show(roundTrip, performance.now());
     setHidden(this.hud, !self || self.health === 0);
     if (!self) return;
     this.death.show(self);

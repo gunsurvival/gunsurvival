@@ -272,6 +272,12 @@ canvas {
 .board {
   padding: 9px 12px 8px;
 
+  & header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
   & h2 {
     margin: 0 0 4px;
     color: var(--gold);
@@ -282,6 +288,54 @@ canvas {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+}
+
+/* Next to the heading of the board: no panel of its own for something that is fine most of the time. */
+.ping {
+  --signal: var(--leaf);
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font: 700 14px / 1 var(--plain);
+  font-variant-numeric: tabular-nums;
+
+  & .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  & .bars i {
+    width: 4px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--signal);
+
+    &:nth-child(2) {
+      height: 9px;
+    }
+
+    &:nth-child(3) {
+      height: 13px;
+    }
+  }
+
+  &.fair {
+    --signal: var(--gold);
+  }
+
+  &.bad {
+    --signal: var(--red);
+
+    color: var(--cream);
+  }
+
+  &.fair .bars i:nth-child(3),
+  &.bad .bars i:not(:first-child) {
+    background: rgb(255 244 221 / 22%);
   }
 }
 
@@ -1072,6 +1126,14 @@ canvas {
   .board {
     font-size: 14px;
 
+    & h2 {
+      font-size: 13px;
+    }
+
+    & .bars {
+      display: none;
+    }
+
     & li:nth-child(n + 4):not(.me) {
       display: none;
     }
@@ -1190,7 +1252,7 @@ canvas {
     color: var(--gold);
     font: 400 clamp(32px, 5vw, 66px) / 1.1 var(--loud);
     text-wrap: balance;
-    animation: write 0.9s 0.8s steps(18) backwards;
+    animation: write 0.5s 0.4s steps(18) backwards;
   }
 
   & .text {
@@ -1224,7 +1286,7 @@ canvas {
   & .signed {
     margin-top: 26px;
     color: var(--muted);
-    animation: write 0.6s var(--signed) steps(30) backwards;
+    animation: write 0.4s var(--signed) steps(30) backwards;
 
     & b {
       color: var(--cream);
@@ -1239,7 +1301,7 @@ canvas {
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--forest);
-    animation: drop-in 0.3s 1.05s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation: drop-in 0.3s 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 
     & img {
       width: 66%;
