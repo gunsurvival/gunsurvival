@@ -788,11 +788,9 @@ canvas {
 
 .laws .status {
   margin: 1px 0 2px;
-  overflow: hidden;
   color: var(--gold);
   font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
 
   &:empty {
     display: none;
