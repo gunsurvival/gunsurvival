@@ -232,6 +232,7 @@ func (w *World) repeal(id uint32) {
 			w.refresh(q.Entity())
 		}
 	}
+	w.startTime()
 	for _, s := range w.seats {
 		if s.entity != (ecs.Entity{}) {
 			p := w.player.Get(s.entity)

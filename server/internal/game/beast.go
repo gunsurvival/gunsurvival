@@ -199,6 +199,9 @@ func (w *World) walk(self ecs.Entity, to rules.Place, pace float64) {
 // spread pushes creatures apart that stand in each other, or a pack becomes one heap. Those that a law
 // put somewhere to stay there do stay.
 func (w *World) spread() {
+	if w.stop.left > 0 {
+		return
+	}
 	type body struct {
 		at     *rules.Place
 		radius float64

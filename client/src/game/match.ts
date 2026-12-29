@@ -25,6 +25,8 @@ export type Frame = { [Name in keyof Seen]: Seen[Name][] } & {
   saw: number;
   camera: Point;
   dark: boolean;
+  /** Time stands still for all but a few. */
+  still: boolean;
   /** The player's own character, dead or alive. Undefined while watching. */
   self: Self | undefined;
   bullets: Bullet[];
@@ -76,12 +78,15 @@ export class Match {
   frame(now: number, controls: Controls): Frame {
     const seen = this.others.sample(now);
     const saw = this.others.tick;
+    const still = seen?.focus[0]?.still === 1;
+    // From here on the server says where these are.
+    if (still) this.bullets.forgetOwn();
     const inputs =
       this.self?.advance(
         now,
         () => controls.read(this.self?.state(now).slot ?? 0),
         (seq, player) => {
-          if (this.fired.length > 0 && !this.laws.isHeldBack(heldGun(player)))
+          if (this.fired.length > 0 && !still && !this.laws.isHeldBack(heldGun(player)))
             this.bullets.fire(seq, player, this.fired, heldGun(player));
         },
       ) ?? [];
@@ -95,6 +100,7 @@ export class Match {
       ownTick: this.self?.tick(now) ?? 0,
       seenTick: saw,
       lead: this.lead(now),
+      still,
       self: alive && { x: alive.x, y: alive.y, radius: (PLAYER_RADIUS * alive.size) / 100 },
       targets: [
         ...player.map(asTarget),
@@ -112,6 +118,7 @@ export class Match {
       ...{ inputs, saw, self, player, crate, grave, item, beast, sign, beacon, zone, bullets, effects, happenings },
       camera: { x: camera.x, y: camera.y },
       dark: seen?.focus[0]?.dark === 1,
+      still,
     };
   }
 

@@ -110,7 +110,7 @@ func realtime(size float64) netcode.Realtime {
 				look, label, tint,
 			)},
 			// Where the camera looks while the player does not live.
-			focusKind: {Name: "focus", Fields: place(netcode.Flag("dark"))},
+			focusKind: {Name: "focus", Fields: place(netcode.Flag("dark"), netcode.Flag("still"))},
 			playerKind: {Name: "player", Fields: place(
 				netcode.Angle("aim"),
 				fixed(netcode.Count("health", mostHealth)), fixed(netcode.Count("maxHealth", mostHealth)),
@@ -196,7 +196,7 @@ func (m *match) see(v *game.View, s *netcode.Snapshot) {
 			float64(me.Health), float64(me.MaxHealth), bit(me.Painted), bit(me.Crowned), bit(me.Wanted), bit(me.Hidden), float64(me.Respawn),
 			float64(me.Runtime), float64(me.Cooldown), bit(me.Bugged), float64(me.Root), bit(me.Tracked), float64(me.Points), look, label, tint)
 	}
-	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y, bit(v.Dark))
+	s.Add(focusKind, 1, v.Focus.X, v.Focus.Y, bit(v.Dark), bit(v.Still))
 	for i := range v.Players {
 		p := &v.Players[i]
 		look, label, tint := m.words(&p.Custom)

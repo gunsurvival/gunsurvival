@@ -11,6 +11,7 @@ export type Effect = Point & { kind: "shot" | "impact" | "hit"; angle: number; g
 export type Target = Circle & { flesh: boolean };
 
 const BORN_WRAPS = 256; // bornWraps in server/internal/match
+const SNAPSHOT_EVERY = 2; // snapshotEvery there, in ticks
 // Bullets of others catch up with the present over this many ticks.
 const CATCH_UP_TICKS = 12;
 // The server goes back this far to where a target was on screen (maxBehind in
@@ -30,6 +31,8 @@ export type Surroundings = {
   seenTick: number;
   /** How many ticks the player is ahead of that world. */
   lead: number;
+  /** Time stands still, and bullets hang in the air. */
+  still: boolean;
   /** The player, if alive. */
   self: Circle | undefined;
   /** Everything else that stops bullets, as on screen. */
@@ -64,8 +67,12 @@ export class Bullets {
     this.flash(from, angles[0] ?? 0, gun, true);
   }
 
+  forgetOwn() {
+    this.own.clear();
+  }
+
   /** @param seen the bullets of the world on screen */
-  frame(seen: BulletRecord[], { ownTick, seenTick, lead, self, targets }: Surroundings) {
+  frame(seen: BulletRecord[], { ownTick, seenTick, lead, still, self, targets }: Surroundings) {
     const inTheWay = targets.filter((t) => !t.flesh || lead <= COMPENSATED_TICKS);
     const me = self ? [{ ...self, flesh: true }] : [];
     for (const [id, flight] of this.own) {
@@ -80,20 +87,24 @@ export class Bullets {
       const own = bullet.owner === this.selfId;
       if (own && bullet.fired) continue;
       present.add(bullet.id);
-      const age = modulo(Math.floor(seenTick) - bullet.born, BORN_WRAPS) + (seenTick % 1);
+      const whole = modulo(Math.floor(seenTick) - bullet.born, BORN_WRAPS);
+      // One that hangs in the air is born anew each tick, maybe just after the one on screen.
+      const age = whole > BORN_WRAPS - 8 ? 0 : whole + (seenTick % 1);
       let flight = this.others.get(bullet.id);
       if (!flight) {
         const { x, y, angle, gun } = bullet;
-        flight = { path: this.rules.flight(x, y, angle, gun), age: 0, over: false, lead, gun, own };
+        flight = { path: this.rules.flight(x, y, angle, gun), age: 0, over: false, lead: still ? 0 : lead, gun, own };
         this.others.set(bullet.id, flight);
         // All pellets of a shot make one flash and one bang.
         const shot = `${bullet.owner} ${bullet.born} ${x} ${y}`;
-        if (!shooters.has(shot)) this.flash(bullet, angle, gun, own);
+        if (!shooters.has(shot) && age < CATCH_UP_TICKS) this.flash(bullet, angle, gun, own);
         shooters.add(shot);
       }
       if (flight.over) continue;
       if (bullet.ended > 0) flight.path.length = Math.min(flight.path.length, bullet.ended + 1);
-      this.fly(flight, age + flight.lead * Math.min(1, age / CATCH_UP_TICKS), own ? [] : me, own ? me : []);
+      // Where one hangs is only known as of the last snapshot. One step further may be into somebody.
+      const caughtUp = still ? age - SNAPSHOT_EVERY : age + flight.lead * Math.min(1, age / CATCH_UP_TICKS);
+      this.fly(flight, caughtUp, own ? [] : me, own ? me : []);
     }
     for (const id of this.others.keys()) if (!present.has(id)) this.others.delete(id);
 
@@ -113,6 +124,8 @@ export class Bullets {
    * @param afterBounce what it can hit only after a rock
    */
   private fly(flight: Flight, to: number, targets: Target[], afterBounce: Target[]) {
+    // It hangs in the air while time stands still, and touches nobody.
+    if (to <= flight.age) return;
     const { path, gun, own } = flight;
     const last = path.length - 1;
     const size = this.rules.bulletSize(gun);

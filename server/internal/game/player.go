@@ -122,12 +122,13 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 		w.happen(Taunt, *at)
 		w.hook("on_taunt", w.thingOf(s.entity))
 	}
-	if in.Power && !hands.Boxed {
+	if in.Power && !hands.Boxed && !hands.Frozen {
 		w.usePower(s)
 		w.hook("on_power", w.thingOf(s.entity))
 		w.flush()
 	}
 	if fired > 0 {
+		drawn := w.stop.left == 0 && !w.stop.seen(w.tick-uint32(min(max(behind, 0), int(w.tick)))) //nolint:gosec // small
 		p.noise = shotNoise
 		gun := hands.Held().Gun
 		if w.hook("on_shoot", w.thingOf(s.entity), starlark.String(w.gunName(gun))) == starlark.False {
@@ -137,7 +138,7 @@ func (w *World) Apply(id PlayerID, in Input, behind int) {
 			}
 		}
 		for i := range fired {
-			w.newBullet(s.entity, *at, hands.PelletAngle(i, &w.book.Tuning), gun, Blame{Player: id, Gun: gun}, behind, !w.heldBack[gun])
+			w.newBullet(s.entity, *at, hands.PelletAngle(i, &w.book.Tuning), gun, Blame{Player: id, Gun: gun}, behind, drawn && !w.heldBack[gun])
 		}
 		w.flush()
 	}
@@ -160,7 +161,9 @@ func (w *World) stepPlayers() {
 		p.invisible = max(0, p.invisible-1)
 		if p.frozen > 0 {
 			p.frozen--
-			w.hands.Get(s.entity).Frozen = p.frozen > 0
+			if p.frozen == 0 {
+				w.freeze()
+			}
 		}
 		if w.alive(s) && p.still == 0 && p.runtime != Python && w.tick%rustleEvery == 0 {
 			if at := *w.place.Get(s.entity); w.Map.InBush(at) {

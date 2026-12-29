@@ -189,6 +189,19 @@ export const halt: Layer[] = [
   { wave: "sine", from: 90, to: 26, ms: 1200, gain: 0.95, at: 760 },
 ];
 
+/** A clock that is held, and the last tick of it. */
+export const timeStops: Layer[] = [
+  { wave: "sine", from: 70, to: 30, ms: 1100, gain: 0.9 },
+  { hiss: "bandpass", from: 5200, to: 160, ms: 700, gain: 0.5, attack: 30 },
+  { wave: "sawtooth", from: 700, to: 40, ms: 620, gain: 0.16 },
+  { wave: "square", from: 1900, to: 1900, ms: 22, gain: 0.16, at: 900 },
+];
+export const timeGoesOn: Layer[] = [
+  { wave: "square", from: 1900, to: 1900, ms: 22, gain: 0.16 },
+  { hiss: "bandpass", from: 160, to: 5200, ms: 420, gain: 0.4, attack: 260, at: 40 },
+  { wave: "sawtooth", from: 40, to: 600, ms: 380, gain: 0.14, attack: 200, at: 40 },
+];
+
 /** The law is written down, in time with .rules in ui/ui.css and what is written on it. */
 export function writing({ text, clauses, signed, stamp }: Reading): Layer[] {
   const ms = stamp * 1000;

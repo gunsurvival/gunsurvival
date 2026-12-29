@@ -85,7 +85,7 @@ export type Happening = Point & { id: number; what: number };
 /** Every kind of entity that the server sends. */
 export type Entities = {
   self: Self;
-  focus: Point & { id: number; dark: number };
+  focus: Point & { id: number; dark: number; still: number };
   player: Player;
   bullet: BulletRecord;
   crate: Crate;

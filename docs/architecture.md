@@ -130,6 +130,9 @@ What keeps it playable, whatever a wish says:
 When a law comes into force, `World.Halt` stops the whole world for as long as it takes to read it, and `ui/decree.ts` closes ink
 over the screen. A second later the law is enacted, so nobody sees the world change, and it is written on the ink.
 
+`stop_time` of a law is something else (`game/timestop.go`): the world goes on without most of those in it. Bullets are
+born one tick later in each tick, so they keep their age, and clients draw them where they hang.
+
 With each law the agent also writes down what others could ask for next. The client mixes these with its own
 ideas (`ui/ideas.ts`), different ones for each player. They only fill the text box: a wish is signed by hand.
 

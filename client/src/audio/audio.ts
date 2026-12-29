@@ -21,6 +21,7 @@ export class Audio {
   private output: { context: AudioContext; synth: Synth; master: GainNode } | undefined;
   private recent: number[] = [];
   private before: Self | undefined;
+  private still = false;
 
   constructor() {
     // Browsers are silent until the player does something.
@@ -39,7 +40,9 @@ export class Audio {
   }
 
   /** Call once per drawn frame. */
-  play({ self, effects, happenings, camera }: Frame) {
+  play({ self, effects, happenings, camera, still }: Frame) {
+    if (still !== this.still) this.at(still ? sounds.timeStops : sounds.timeGoesOn, camera, camera);
+    this.still = still;
     for (const { kind, gun, own, ...at } of effects) {
       const from = own ? camera : at;
       if (kind === "shot") this.at(sounds.shots[gun], from, camera);

@@ -35,6 +35,8 @@ type View struct {
 	Zones      []SeenZone
 	// Dark tells that the viewer sees no further than DarkSight.
 	Dark bool
+	// Still tells that time does not pass, see timeStop.
+	Still bool
 }
 
 // Self is what only the player themselves gets to know.
@@ -144,7 +146,7 @@ func (w *World) See(id PlayerID) *View {
 	if viewer == nil {
 		return &View{}
 	}
-	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0 || w.book.World.Dark}
+	v := &View{Focus: w.focus(viewer), Dark: w.schedule.dark > 0 || w.book.World.Dark, Still: w.stop.left > 0}
 	near := func(at rules.Place) bool {
 		return math.Abs(at.X-v.Focus.X) < viewX && math.Abs(at.Y-v.Focus.Y) < viewY
 	}

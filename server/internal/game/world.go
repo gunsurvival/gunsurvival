@@ -41,6 +41,7 @@ type World struct {
 	queue  []func()
 	news   []News
 	halted int // ticks left, see Halt
+	stop   timeStop
 
 	rosterChanged bool
 	schedule      schedule
@@ -83,6 +84,7 @@ func (w *World) Step() {
 		w.stepBullets,
 		w.age,
 		w.mischief,
+		w.passTime,
 		func() { w.populate(false) },
 	} {
 		system()
@@ -96,6 +98,7 @@ func (w *World) Step() {
 // or it would hit somebody who could not get out of the way.
 func (w *World) Halt(ticks int) {
 	w.halted = ticks
+	w.startTime()
 	if w.schedule.at > 0 && ticks > 0 {
 		w.schedule.at += uint32(ticks) //nolint:gosec // small
 	}
@@ -151,7 +154,9 @@ func (w *World) think() {
 		minds = append(minds, q.Entity())
 	}
 	for _, e := range minds {
-		w.mind.Get(e).Think(w, e)
+		if !w.standsStill(e) {
+			w.mind.Get(e).Think(w, e)
+		}
 	}
 }
 

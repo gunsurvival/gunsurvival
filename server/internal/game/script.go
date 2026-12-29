@@ -116,6 +116,22 @@ func init() { //nolint:gochecknoinits // the table refers to functions that read
 		"change":      {"(world={}, guns={}, creatures={}, looks={}, screen={})", "other settings from now on, on top of those of the file. The next call replaces all of them, so change() takes them back. At most twice per second", changeSettings},
 		"after":       {"(seconds, function, *args)", "calls it once, later", later},
 		"every":       {"(seconds, function, *args)", "calls it again and again", repeatedly},
+		"stop_time": {"(p, seconds=3)", "everything stands still but this player and their creatures: players, creatures, bullets, all in gray. What p shoots meanwhile hangs in the air in front of its target, and flies on when time does. At most 8 seconds, and then not again for 3", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+			var who starlark.Value
+			var seconds starlark.Value = starlark.MakeInt(3)
+			if err := starlark.UnpackArgs(name, args, kwargs, "p", &who, "seconds?", &seconds); err != nil {
+				return nil, err
+			}
+			s, errWho := w.playerOf(who)
+			length, errSeconds := within(0, 600)(seconds)
+			if err := errors.Join(errWho, errSeconds); err != nil {
+				return nil, fmt.Errorf("stop_time: %w", err)
+			}
+			if w.alive(s) {
+				w.later(func() { w.stopTime(s, inTicks(length)) })
+			}
+			return starlark.None, nil
+		}},
 		"seconds": {"()", "since the server started", func(w *World, _ *Ruling, name string, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			return number(float64(w.tick) / rules.TickRate), starlark.UnpackArgs(name, args, kwargs)
 		}},

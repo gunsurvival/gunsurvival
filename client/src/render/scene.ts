@@ -175,7 +175,7 @@ export class Scene {
     this.paintedScreen.update(alive?.painted === 1, width, height, elapsed);
     this.bugScreen.update(alive?.bugged === 1, width, height, elapsed);
     this.moveCamera(camera, alive !== undefined, elapsed);
-    this.lens.update(this.laws.screen, width, height, elapsed);
+    this.lens.update(this.laws.screen, frame.still, width, height, elapsed);
     const eye = this.camera ?? camera;
     this.darkness.update(frame.dark, eye, elapsed);
     this.beacons.root.position.set(width / 2, height / 2);

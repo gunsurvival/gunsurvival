@@ -26,6 +26,7 @@ type Bullet struct {
 	Ended uint32
 
 	flying  rules.Bullet
+	hangs   bool // in the air, see timeStop
 	shooter ecs.Entity
 	hit     ecs.Entity // whom it ended at
 	// behind is how old the world was on the shooter's screen. The bullet flies through that
@@ -61,7 +62,7 @@ func (w *World) stepBullets() {
 		}
 	}
 	for _, e := range flying {
-		if b := w.bullet.Get(e); !w.fly(b) {
+		if b := w.bullet.Get(e); !w.hang(b) && !w.fly(b) {
 			b.Ended = w.tick - b.Born
 			if w.hooked("on_bullet_end") {
 				w.hook("on_bullet_end", w.bulletValue(b))

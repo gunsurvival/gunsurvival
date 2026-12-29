@@ -75,6 +75,9 @@ type schedule struct {
 
 // mischief is a system.
 func (w *World) mischief() {
+	if w.stop.left > 0 {
+		return
+	}
 	s := &w.schedule
 	if s.rain > 0 {
 		s.rain--
@@ -119,7 +122,7 @@ func (w *World) freeze() {
 	for _, s := range w.seats {
 		if w.alive(s) {
 			p := w.player.Get(s.entity)
-			w.hands.Get(s.entity).Frozen = w.halted > 0 || w.schedule.stopped > 0 && p.runtime != Rust || p.frozen > 0
+			w.hands.Get(s.entity).Frozen = w.halted > 0 || w.stop.left > 0 && !w.stop.moves(s) || w.schedule.stopped > 0 && p.runtime != Rust || p.frozen > 0
 		}
 	}
 }
